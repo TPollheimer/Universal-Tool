@@ -1,5 +1,10 @@
 # Universal Tool
 
+<p align="center">
+  <a href="https://commons.wikimedia.org/wiki/File:Observable_universe_pbudassi.png"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Observable_universe_pbudassi.png/500px-Observable_universe_pbudassi.png" width="360" alt="The observable universe in one circle, with the Sun in the middle"></a><br>
+  <sub>Picture: <a href="https://commons.wikimedia.org/wiki/File:Observable_universe_pbudassi.png">Observable universe</a> by Pablo Carlos Budassi, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></sub>
+</p>
+
 Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game mode: your gaming mouse's settings in game, an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, and server packs that stay loaded.
 
 Split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool) (its 1.20.0). The first start takes your saved accounts, mouse backups, themes and these settings over from it.

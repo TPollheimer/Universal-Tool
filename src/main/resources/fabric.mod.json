@@ -12,6 +12,7 @@
     "issues": "https://github.com/TPollheimer/Universal-Tool/issues"
   },
   "license": "GPL-3.0",
+  "icon": "assets/universal-tool/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

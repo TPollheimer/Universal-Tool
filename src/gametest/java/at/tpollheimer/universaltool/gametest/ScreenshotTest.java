@@ -23,6 +23,9 @@ public class ScreenshotTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// The icon that launchers and Mod Menu show
+		var mod = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("universal-tool").orElseThrow();
+		if (mod.getMetadata().getIconPath(128).flatMap(mod::findPath).isEmpty()) throw new AssertionError("The mod's icon is missing");
 		context.runOnClient(mc -> mc.options.guiScale().set(3));
 		context.getInput().resizeWindow(1920, 1080);
 		context.waitTicks(10);
