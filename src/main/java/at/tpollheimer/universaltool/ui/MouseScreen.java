@@ -20,7 +20,7 @@ import at.tpollheimer.universaltool.mouse.MouseService;
 import at.tpollheimer.universaltool.theme.Theme;
 
 /**
- * {@code /ght mouse}: the ROCCAT Kone Aimo's settings, like ROCCAT Swarm, in game (Linux). Changes are made here and
+ * {@code /ut mouse}: the ROCCAT Kone Aimo's settings, like ROCCAT Swarm, in game (Linux). Changes are made here and
  * only written to the mouse with "Save to mouse"; the mouse keeps them (all apps, no mod needed afterwards).
  */
 public class MouseScreen extends BaseScreen {

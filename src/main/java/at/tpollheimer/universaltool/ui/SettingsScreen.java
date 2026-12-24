@@ -19,7 +19,7 @@ import at.tpollheimer.universaltool.theme.Themes;
 import at.tpollheimer.universaltool.util.Fmt;
 
 /**
- * {@code /ght settings}: everything you can turn off or adjust. Topics on the left, the chosen topic's settings on the
+ * {@code /ut}: everything you can turn off or adjust. Topics on the left, the chosen topic's settings on the
  * right, grouped under small headings.
  */
 public class SettingsScreen extends BaseScreen {

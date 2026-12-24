@@ -29,4 +29,11 @@ class ZoomKeysTest {
 		assertFalse(ZoomMath.shouldZoom(22.5, 24, 61, true));
 		assertTrue(ZoomMath.shouldZoom(3.0, 0, 61, false)); // "always": any block in reach
 	}
+
+	@Test
+	void slowerMouseWhileZoomed() {
+		assertEquals(1f, ZoomMath.mouseFactor(0, 50), 1e-4);
+		assertEquals(0.5f, ZoomMath.mouseFactor(1, 50), 1e-4);
+		assertEquals(1f, ZoomMath.mouseFactor(1, 100), 1e-4);
+	}
 }
