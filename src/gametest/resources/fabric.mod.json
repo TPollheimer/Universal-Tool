@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "universal-tool-test",
+  "version": "1.0.0",
+  "name": "Universal Tool in-game tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "at.tpollheimer.universaltool.gametest.ScreenshotTest",
+      "at.tpollheimer.universaltool.gametest.ZoomTest",
+      "at.tpollheimer.universaltool.gametest.CursorTest"
+    ]
+  },
+  "depends": {
+    "universal-tool": "*"
+  }
+}

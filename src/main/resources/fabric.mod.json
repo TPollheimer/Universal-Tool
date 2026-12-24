@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "universal-tool",
+  "version": "${version}",
+  "name": "Universal Tool",
+  "description": "Client tools for Minecraft 26.x: your gaming mouse's settings in game (DPI, lighting, buttons), an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, and server packs that stay loaded.",
+  "authors": [
+    "TPollheimer"
+  ],
+  "contact": {
+    "sources": "https://github.com/TPollheimer/Universal-Tool",
+    "issues": "https://github.com/TPollheimer/Universal-Tool/issues"
+  },
+  "license": "GPL-3.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "at.tpollheimer.universaltool.UniversalTool"
+    ]
+  },
+  "mixins": [
+    "universal-tool.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_dependency}",
+    "java": ">=25"
+  },
+  "suggests": {}
+}

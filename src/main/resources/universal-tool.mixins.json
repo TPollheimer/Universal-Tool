@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "at.tpollheimer.universaltool.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "MinecraftAccessor",
+    "MinecraftMixin",
+    "ServerPackMixin",
+    "PackSourceMixin",
+    "PackStatusMixin",
+    "CameraMixin",
+    "MouseMixin",
+    "CursorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

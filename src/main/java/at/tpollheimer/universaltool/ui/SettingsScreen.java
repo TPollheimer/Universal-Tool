@@ -1,0 +1,383 @@
+package at.tpollheimer.universaltool.ui;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import at.tpollheimer.universaltool.UniversalTool;
+import at.tpollheimer.universaltool.compat.BaseScreen;
+import at.tpollheimer.universaltool.compat.Gfx;
+import at.tpollheimer.universaltool.compat.Platform;
+import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.theme.Theme;
+import at.tpollheimer.universaltool.theme.Themes;
+import at.tpollheimer.universaltool.util.Fmt;
+
+/**
+ * {@code /ght settings}: everything you can turn off or adjust. Topics on the left, the chosen topic's settings on the
+ * right, grouped under small headings.
+ */
+public class SettingsScreen extends BaseScreen {
+	private static final int ROW_H = 24;
+	private static final int SIDE_ITEM_H = 20;
+
+	/** The topics in the sidebar, in order, with the line shown under the topic's title. */
+	private static final String[][] PAGES = {
+			{"General", "Look, menus, server textures and the mod's files"},
+			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
+			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
+			{"Accounts", "Switching Minecraft accounts"}};
+
+	/** Groups that share a topic; every other group is its own topic. */
+	private static final java.util.Map<String, String> PAGE_OF = java.util.Map.ofEntries(
+			java.util.Map.entry("Look", "General"), java.util.Map.entry("Server textures", "General"), java.util.Map.entry("Files", "General"),
+			java.util.Map.entry("Menus", "General"));
+
+	/** The topic you had open last time. */
+	private static String lastPage = PAGES[0][0];
+
+	/** A row's control on the right. */
+	private sealed interface Control permits Toggle, Choice, Stepper, Action {
+	}
+
+	private record Toggle(BooleanSupplier get, Consumer<Boolean> set) implements Control {
+	}
+
+	/** Click: next value. */
+	private record Choice(Supplier<String> value, Runnable next) implements Control {
+	}
+
+	private record Stepper(Supplier<String> value, Runnable minus, Runnable plus) implements Control {
+	}
+
+	private record Action(Supplier<String> label, Runnable run, boolean danger) implements Control {
+	}
+
+	/** A section heading (control == null) or a setting. */
+	private record Row(String label, String help, Control control) {
+	}
+
+	private final Screen parent;
+	private final Hits hits = new Hits();
+	private final java.util.Map<String, List<Row>> pages = new java.util.LinkedHashMap<>();
+	private List<Row> rows;
+	private String page;
+	private double scroll;
+	private long resetArmedUntil;
+	private String toast;
+	private long toastUntil;
+
+	public SettingsScreen(Screen parent) {
+		this(parent, lastPage);
+	}
+
+	/** Opens on one topic (e.g. "Memes"). */
+	public SettingsScreen(Screen parent, String page) {
+		super(Component.literal("Universal Tool settings"));
+		this.parent = parent;
+		for (String[] pg : PAGES) pages.put(pg[0], new ArrayList<>());
+		build();
+		select(pages.containsKey(page) ? page : PAGES[0][0]);
+	}
+
+	private void select(String name) {
+		if (!name.equals(page)) scroll = 0;
+		page = name;
+		lastPage = name;
+		rows = pages.get(name);
+	}
+
+	private void build() {
+		ModConfig cfg = ModConfig.get();
+		section("Look");
+		rows.add(new Row("Theme", "How the windows look", new Choice(() -> Themes.current().name, () -> {
+			Theme next = Themes.next();
+			Themes.select(next.id);
+			cfg.theme = next.id;
+		})));
+
+		section("Menus");
+		rows.add(new Row("Cursor in the middle", "Menus open with the cursor in the middle, even if you were still moving the mouse",
+				toggle(() -> cfg.centerCursor, v -> cfg.centerCursor = v)));
+
+		section("Server textures");
+		rows.add(new Row("Keep server packs loaded", "Server resource packs (like SkyBlock's) stay loaded between servers instead of reloading each time",
+				toggle(() -> cfg.keepServerPacks, v -> cfg.keepServerPacks = v)));
+
+		section("Files");
+		rows.add(new Row("Config folder", "Settings, custom themes, mouse backups", new Action(() -> "Open", () -> Platform.openUri(UniversalTool.configDir().toUri().toString()), false)));
+
+		section("Mouse");
+		rows.add(new Row("ROCCAT Kone Aimo", "DPI stages, polling rate, lighting and button layout, saved on the mouse (Linux)",
+				new Action(() -> "Open", () -> Platform.setScreen(new MouseScreen(this)), false)));
+
+		section("Etherwarp zoom");
+		rows.add(new Row("Zoom in for etherwarp", "Sneak with an AOTE/AOTV with Etherwarp Merger or the Etherwarp Conduit (SkyBlock)",
+				toggle(() -> cfg.etherZoom, v -> cfg.etherZoom = v)));
+		rows.add(new Row("Only from", "Zoom only when the block you aim at is at least this far away (always: any block you can warp to)", new Stepper(
+				() -> cfg.etherZoomMinDistance <= 0 ? "always" : cfg.etherZoomMinDistance + " blocks",
+				() -> cfg.etherZoomMinDistance = Math.max(0, cfg.etherZoomMinDistance - 2),
+				() -> cfg.etherZoomMinDistance = Math.min(50, cfg.etherZoomMinDistance + 2))));
+		rows.add(new Row("Up to", "No zoom past this or when you don't aim at a block: etherwarp reaches 57 blocks, 61 with Tuned Transmission", new Stepper(
+				() -> cfg.etherZoomMaxDistance + " blocks",
+				() -> cfg.etherZoomMaxDistance = Math.max(cfg.etherZoomMinDistance + 1, cfg.etherZoomMaxDistance - 1),
+				() -> cfg.etherZoomMaxDistance = Math.min(61, cfg.etherZoomMaxDistance + 1))));
+		rows.add(new Row("How far", "How much closer it gets (percent less field of view)", new Stepper(
+				() -> cfg.etherZoomPercent + "%", () -> cfg.etherZoomPercent = Math.max(5, cfg.etherZoomPercent - 5),
+				() -> cfg.etherZoomPercent = Math.min(80, cfg.etherZoomPercent + 5))));
+		rows.add(new Row("Mouse while zoomed", "Slower turning while zoomed in, for precise aim (100% = unchanged)", new Stepper(
+				() -> cfg.etherZoomMouse + "%", () -> cfg.etherZoomMouse = Math.max(10, cfg.etherZoomMouse - 10),
+				() -> cfg.etherZoomMouse = Math.min(100, cfg.etherZoomMouse + 10))));
+		rows.add(new Row("How smooth", "How long zooming in and out takes", new Stepper(
+				() -> cfg.etherZoomTime <= 0 ? "instant" : String.format(java.util.Locale.ROOT, "%.2f s", cfg.etherZoomTime),
+				() -> cfg.etherZoomTime = Math.max(0, Math.round((cfg.etherZoomTime - 0.05) * 100) / 100.0),
+				() -> cfg.etherZoomTime = Math.min(1, Math.round((cfg.etherZoomTime + 0.05) * 100) / 100.0))));
+
+		section("Accounts");
+		rows.add(new Row("Accounts button", "On the title screen and the server list", toggle(() -> cfg.accountsButtonOnTitle, v -> cfg.accountsButtonOnTitle = v)));
+		rows.add(new Row("Manage accounts", "Add, import from Prism, switch", new Action(() -> "Accounts…", () -> Platform.setScreen(new AccountsScreen(this)), false)));
+	}
+
+	/** Starts a group of settings: under its topic, with a small heading if the topic has more than one group. */
+	private void section(String name) {
+		String pg = PAGE_OF.getOrDefault(name, name);
+		rows = pages.computeIfAbsent(pg, k -> new ArrayList<>());
+		if (!pg.equals(name)) rows.add(new Row(name, null, null));
+	}
+
+	private static Toggle toggle(BooleanSupplier get, Consumer<Boolean> set) {
+		return new Toggle(get, set);
+	}
+
+
+
+
+
+
+
+	private void showToast(String text) {
+		toast = text;
+		toastUntil = System.currentTimeMillis() + 2500;
+	}
+
+	@Override
+	protected void draw(Gfx g, int mx, int my, float delta) {
+		hits.begin();
+		Painter p = new Painter(g, hits, mx, my);
+		Theme t = p.t;
+		p.backdrop(width, height);
+		int w = Math.min(600, width - 24);
+		int x0 = (width - w) / 2, x1 = x0 + w, y0 = 14, y1 = height - 14;
+		if (t.hasFrame) p.frame(x0 - 8, y0 - 8, x1 + 8, y1 + 8);
+		p.panel(t.panel, x0, y0, x1, y1);
+		p.title("SETTINGS", x0 + 10, y0 + 8);
+		p.rightText("Universal Tool " + UniversalTool.version(), x1 - 10, y0 + 8, t.textFaint);
+
+		int top = y0 + 26, bottom = y1 - 28;
+		g.fill(x0 + 6, top - 3, x1 - 6, top - 2, Painter.alpha(t.chipBorder, 0x80));
+
+		// ---- Topics on the left
+		int sideW = w < 420 ? 92 : 124;
+		int sx0 = x0 + 6, sx1 = sx0 + sideW;
+		int sy = top + 4;
+		for (String[] pg : PAGES) {
+			String name = pg[0];
+			boolean sel = name.equals(page);
+			boolean hover = p.hover(sx0, sy, sideW, SIDE_ITEM_H);
+			p.row(sx0, sy, sx1, SIDE_ITEM_H, 0, sel, hover && !sel);
+			if (sel) g.fill(sx0, sy, sx0 + 2, sy + SIDE_ITEM_H - 1, t.accentPrimary | 0xFF000000);
+			int count = 0;
+			for (Row r : pages.get(name)) if (r.control != null) count++;
+			String n = String.valueOf(count);
+			g.text(g.clip(name, sideW - 18 - g.width(n)), sx0 + 7, sy + 6, sel ? t.heading : t.textSecondary, t.textShadow);
+			g.text(n, sx1 - 5 - g.width(n), sy + 6, t.textFaint, false);
+			if (!sel) hits.add(sx0, sy, sideW, SIDE_ITEM_H, () -> select(name), null);
+			sy += SIDE_ITEM_H + 1;
+		}
+		g.fill(sx1 + 5, top, sx1 + 6, bottom, Painter.alpha(t.chipBorder, 0x60));
+
+		// ---- The chosen topic on the right
+		int cx0 = sx1 + 12, cx1 = x1 - 8, cw = cx1 - cx0;
+		String blurb = "";
+		for (String[] pg : PAGES) if (pg[0].equals(page)) blurb = pg[1];
+		g.text(page, cx0 + 2, top + 4, t.heading, t.textShadow);
+		g.text(g.clip(blurb, cw - 4), cx0 + 2, top + 15, t.textFaint, false);
+		int listTop = top + 28;
+		g.fill(cx0, listTop - 3, cx1, listTop - 2, Painter.alpha(t.chipBorder, 0x50));
+
+		int total = 0;
+		for (Row r : rows) total += height(g, r, cw);
+		double max = Math.max(0, total - (bottom - listTop));
+		scroll = Math.max(0, Math.min(scroll, max));
+		g.scissor(cx0, listTop, cx1, bottom);
+		boolean mouseIn = my >= listTop && my < bottom && mx >= cx0;
+		int y = listTop - (int) scroll;
+		int i = 0;
+		boolean first = true;
+		for (Row r : rows) {
+			int h = height(g, r, cw);
+			if (y + h >= listTop && y <= bottom) {
+				if (r.control == null) {
+					// A group heading: a gap above (not for the first), the name, a rule under it
+					int hy = y + (first ? 2 : 8);
+					p.label(r.label, cx0 + 2, hy);
+					g.fill(cx0, hy + 10, cx1, hy + 11, Painter.alpha(t.accentPrimary, 0x70));
+				} else {
+					boolean hover = mouseIn && p.hover(cx0, y, cw, h);
+					p.row(cx0, y, cx1, h, i, false, hover);
+					int ctrlW = drawControl(p, r.control, cx1 - 6, y + (h - 12) / 2, mouseIn, listTop, bottom);
+					int textW = cw - 18 - ctrlW;
+					g.text(g.clip(r.label, textW), cx0 + 6, y + 4, t.heading, t.textShadow);
+					int ly = y + 15;
+					for (String line : wrap(g, r.help, textW)) {
+						g.text(line, cx0 + 6, ly, t.textFaint, false);
+						ly += 10;
+					}
+				}
+			}
+			if (r.control != null) i++;
+			y += h;
+			first = false;
+		}
+		g.endScissor();
+		p.scrollbar(cx1 + 3, listTop, bottom, scroll, max);
+
+		int doneW = Math.max(50, g.width(t.chipLabel("Done")) + 12);
+		p.button(x1 - 10 - doneW, y1 - 22, doneW, "Done", t.accentPrimary, true, true, this::onClose, null);
+		if (toast != null && System.currentTimeMillis() < toastUntil) g.text(toast, cx0 + 2, y1 - 18, t.good, t.textShadow);
+	}
+
+	/** A row's height: headings are short, settings grow by a line when their help text needs two. */
+	private int height(Gfx g, Row r, int contentW) {
+		if (r.control == null) return r == rows.get(0) ? 16 : 22;
+		int lines = wrap(g, r.help, contentW - 18 - controlWidth(g, r.control)).size();
+		return Math.max(ROW_H, 17 + lines * 10);
+	}
+
+	/** Roughly the width a control takes (for laying out before drawing). */
+	private int controlWidth(Gfx g, Control c) {
+		Theme t = at.tpollheimer.universaltool.theme.Themes.current();
+		return switch (c) {
+			case Toggle tg -> Math.max(28, g.width(t.chipLabel("Off")) + 8);
+			case Choice ch -> g.width(t.chipLabel(ch.value().get() + "  ▸")) + 8;
+			case Stepper st -> Math.max(70, g.width(st.value().get()) + 8) + g.width("+") + g.width("−") + 20;
+			case Action a -> g.width(t.chipLabel(a.label().get())) + 8;
+		};
+	}
+
+	/** Splits help text into at most two lines that fit {@code w} (the second ends in … if it still doesn't). */
+	private static List<String> wrap(Gfx g, String text, int w) {
+		List<String> out = new ArrayList<>();
+		if (text == null || text.isEmpty()) return out;
+		if (g.width(text) <= w) {
+			out.add(text);
+			return out;
+		}
+		StringBuilder line = new StringBuilder();
+		String[] words = text.split(" ");
+		int k = 0;
+		for (; k < words.length; k++) {
+			String next = line.isEmpty() ? words[k] : line + " " + words[k];
+			if (g.width(next) > w && !line.isEmpty()) break;
+			line.setLength(0);
+			line.append(next);
+		}
+		out.add(line.toString());
+		if (k < words.length) out.add(g.clip(String.join(" ", java.util.Arrays.copyOfRange(words, k, words.length)), w));
+		return out;
+	}
+
+	/** Draws a control right-aligned at {@code right}; returns its width. Clicks only count inside the list area. */
+	private int drawControl(Painter p, Control c, int right, int y, boolean mouseIn, int top, int bottom) {
+		Theme t = p.t;
+		Gfx g = p.g;
+		boolean clickable = y - 2 >= top && y + 12 <= bottom;
+		switch (c) {
+			case Toggle tg -> {
+				boolean on = tg.get().getAsBoolean();
+				String label = on ? "On" : "Off";
+				int cw = Math.max(28, g.width(t.chipLabel(label)) + 8);
+				int x = right - cw;
+				p.chip(x, y, label, on, t.accentBoard, clickable ? () -> {
+					tg.set().accept(!on);
+					ModConfig.save();
+				} : null);
+				return cw;
+			}
+			case Choice ch -> {
+				String label = ch.value().get() + "  ▸";
+				int cw = g.width(t.chipLabel(label)) + 8;
+				p.chip(right - cw, y, label, true, t.accentSort, clickable ? () -> {
+					ch.next().run();
+					ModConfig.save();
+				} : null);
+				return cw;
+			}
+			case Stepper st -> {
+				String value = st.value().get();
+				int vw = Math.max(70, g.width(value) + 8);
+				int plusW = g.width("+") + 8, minusW = g.width("−") + 8;
+				int x = right - plusW;
+				p.chip(x, y, "+", false, t.accentBoard, clickable ? () -> {
+					st.plus().run();
+					ModConfig.save();
+				} : null);
+				x -= vw + 2;
+				g.text(value, x + (vw - g.width(value)) / 2, y + 2, t.text, t.textShadow);
+				x -= minusW + 2;
+				p.chip(x, y, "−", false, t.accentBoard, clickable ? () -> {
+					st.minus().run();
+					ModConfig.save();
+				} : null);
+				return right - x;
+			}
+			case Action a -> {
+				String label = a.label().get();
+				int cw = g.width(t.chipLabel(label)) + 8;
+				p.chip(right - cw, y, label, false, a.danger() ? t.accentDanger : t.accentPrimary, clickable ? a.run() : null);
+				return cw;
+			}
+		}
+	}
+
+	@Override
+	protected boolean click(double x, double y, int button) {
+		return button == 0 && hits.click(x, y);
+	}
+
+	@Override
+	protected boolean scroll(double x, double y, double amount) {
+		scroll -= amount * ROW_H;
+		return true;
+	}
+
+	/** Up/down (arrow keys) switch topics. */
+	@Override
+	protected boolean key(int key, boolean shift) {
+		int dir = key == KEY_UP ? -1 : key == KEY_DOWN ? 1 : 0;
+		if (dir == 0) return false;
+		for (int k = 0; k < PAGES.length; k++) {
+			if (PAGES[k][0].equals(page)) {
+				select(PAGES[Math.floorMod(k + dir, PAGES.length)][0]);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public void onClose() {
+		Platform.setScreen(parent);
+	}
+
+	@Override
+	public void removed() {
+		ModConfig.save();
+		super.removed();
+	}
+}

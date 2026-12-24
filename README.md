@@ -1,0 +1,89 @@
+# Universal Tool
+
+Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game mode: your gaming mouse's settings in game, an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, and server packs that stay loaded.
+
+Split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool) (its 1.20.0). The first start takes your saved accounts, mouse backups, themes and these settings over from it.
+
+## Requirements
+
+| | 26.2 | 26.3 |
+|---|---|---|
+| Jar | `universal-tool-<ver>+26.2.jar` | `universal-tool-<ver>+26.3.jar` |
+| Fabric Loader | 0.19.3+ | 0.20.1+ |
+
+Plus Fabric API and Java 25. No other mods needed.
+
+## Using it
+
+| Command | What it does |
+|---|---|
+| `/ut` | Settings (also bindable to a key under Controls) |
+| `/ut mouse` | Your mouse's settings |
+| `/ut accounts` | Switch Minecraft accounts |
+| `/ut theme [id]` | List or pick a theme |
+
+`/universaltool` works the same as `/ut`.
+
+### Mouse settings
+
+`/ut mouse` changes the **ROCCAT Kone Aimo Remastered / 16K** (USB `1e7d:2e2c`) like ROCCAT Swarm does, but in game: the 5 on-mouse profiles and which one is in use, 5 DPI stages and the start stage, polling rate, lighting (effect, speed, brightness, colours for wheel, sides and underglow) and all 12 buttons plus their Easy-Shift layer (clicks, scrolling, DPI and profile switching, media keys, one keyboard key with Ctrl/Shift/Alt). Everything is saved on the mouse, so it keeps working in every app without the mod. Linux for now; more brands and Windows are being added.
+
+- **Setup, once:** Linux only lets programs open the mouse with a udev rule. The screen shows the command and copies it for you; run it in a terminal (it asks for your password: that's `sudo`), then replug the mouse:
+
+  ```
+  echo 'KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1e7d", ATTRS{idProduct}=="2e2c", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/70-roccat-kone-aimo.rules && sudo udevadm control --reload && sudo udevadm trigger
+  ```
+
+- **Safety:** before the first write ever, all 5 profiles are backed up to `config/universal-tool/mouse-backups/` ("Back up now" makes more, "Restore last backup" writes the newest back). Only the settings and button reports are written, never firmware; each write is read back and compared. The scroll wheel's slots can't be disabled, and saving a profile without any left click asks twice.
+- **Other mice:** a ROCCAT or Turtle Beach mouse the mod can't change yet is named ("Found Turtle Beach Kone II Air: not supported yet"), with read-only details to copy for adding support. Nothing is sent to it.
+- No macros: one action per button, so nothing plays itself.
+- Java may print a one-line "restricted method" warning in the log the first time the mod opens the mouse. That's expected.
+
+### Switching accounts without restarting
+
+Click **Accounts: <name>** in the top-left of the title screen or the server list (or run `/ut accounts`).
+
+- **Import from Prism** copies the Microsoft accounts you're already signed in to in Prism Launcher (read from Prism's `accounts.json`; nothing in Prism changes).
+- **Add account** signs in with Microsoft: open microsoft.com/link, enter the code shown, sign in. The game never sees your password.
+- Select an account and press **Switch** (or double-click it). Switching works from the menus; leave a server first.
+- The account the launcher started the game with is listed too, so you can switch back during the session.
+
+Saved accounts live in `config/universal-tool/accounts.dat`, encrypted with a key tied to this computer and OS user (`accounts.key`). That keeps a copied file from working elsewhere, but programs running as you can still read it, like Prism's own `accounts.json`. **Never share your config folder.**
+
+Sign-in uses Prism Launcher's Microsoft app id, since Mojang only lets approved apps sign in to Minecraft. If you get your own app approved, set `msaClientId` in `config/universal-tool/config.json`.
+
+### Etherwarp zoom (Hypixel SkyBlock)
+
+Sneak with an Aspect of the End/Void that has the Etherwarp Merger and the view zooms in smoothly; let go and it zooms back out. It only zooms when you aim at a block you could warp to: at least 24 blocks away (adjustable) and at most 61 (etherwarp's reach with Tuned Transmission). Settings → Etherwarp zoom: on/off, distances, how far (default 60 %), how smooth (default 0.10 s) and how fast the mouse turns while zoomed (default 50 %). Only the field of view changes. It stacks with Zoomify and other zoom mods, and stays out of the way while their zoom key is held.
+
+### Menus open with the cursor in the middle
+
+When a menu opens while you're still moving the mouse, movement that's still on its way in could drag the cursor off. For the next frame after a menu opens from playing (at most 50 ms), that movement is dropped and the cursor stays in the middle. Moving between menus keeps the cursor where it was. Settings → General → Menus.
+
+### Server textures stay loaded
+
+Server resource packs (like Hypixel's SkyBlock textures) stay loaded when you leave or switch servers, instead of being unloaded and loaded again each time. Settings → General → Server textures.
+
+## Staying within Hypixel's rules
+
+Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+
+## Building and testing
+
+```sh
+./gradlew build                          # both versions, with unit tests
+./gradlew :26.2:runClientGameTest        # start the game, open every screen, save screenshots
+```
+
+Jars end up in `versions/<mc>/build/libs/`. GitHub Actions builds both on every push, runs the in-game tests (with the real Zoomify loaded for the zoom test) and pushes screenshots to the `screenshots-<mc>` branches. Pushing a tag like `v1.0.0` publishes a release with both jars.
+
+Shared code lives in `src/`; everything that depends on the Minecraft version is in `versions/<mc>/` (`compat/Gfx.java`, `compat/BaseScreen.java`, `compat/Platform.java`, `compat/Sessions.java` and `mixin/MinecraftAccessor.java`).
+
+## Credits
+
+- ROCCAT Kone Aimo protocol: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0, phiph-s), which credits libratbag PR #1883 and OpenRGB.
+- Account sign-in: Prism Launcher's Microsoft app id and device-code flow.
+
+## License
+
+GPL-3.0 (see `LICENSE`).
