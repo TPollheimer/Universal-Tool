@@ -31,7 +31,7 @@ public final class MouseFinder {
 		}
 
 		public boolean supported() {
-			return vendor == KoneAimo.VID && product == KoneAimo.PID;
+			return MouseDrivers.supports(vendor, product);
 		}
 
 		/** Everything for a support request, as plain text. */

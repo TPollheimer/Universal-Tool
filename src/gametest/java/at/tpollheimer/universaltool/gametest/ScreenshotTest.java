@@ -93,6 +93,21 @@ public class ScreenshotTest implements FabricClientGameTest {
 			context.setScreen(() -> new MouseScreen(null));
 			context.waitTicks(6);
 			context.takeScreenshot("mouse-unsupported");
+			// A simpler mouse: every tab asked for, but only what it has may be drawn (anything else throws)
+			context.runOnClient(mc -> {
+				MouseService.unsupportedForTest(null);
+				MouseService.useDriverForTest(SmallMouse::new);
+			});
+			var small = context.computeOnClient(mc -> new MouseScreen(null));
+			context.setScreen(() -> small);
+			for (int i = 0; i < 40 && context.computeOnClient(mc -> MouseService.state()) != MouseService.State.READY; i++) context.waitTicks(2);
+			if (context.computeOnClient(mc -> MouseService.state()) != MouseService.State.READY) throw new AssertionError("The simple mouse didn't connect");
+			for (int tab = 0; tab < 3; tab++) {
+				final int tb = tab;
+				context.runOnClient(mc -> small.showForTest(tb, true, tb == 2 ? 1 : -1, false));
+				context.waitTicks(2);
+			}
+			context.takeScreenshot("mouse-simple");
 			context.runOnClient(mc -> {
 				MouseService.unsupportedForTest(null);
 				MouseService.useForTest(null);

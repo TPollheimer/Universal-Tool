@@ -31,20 +31,6 @@ public final class KoneAimo implements AimoDevice {
 	static final int SELECT_SETTINGS = 0x80, SELECT_BUTTONS = 0x90;
 	private static final int O_RDWR = 2, EACCES = 13, ENOENT = 2;
 
-	/** Why the mouse can't be used. */
-	public static final class Problem extends IOException {
-		public enum Kind {
-			NOT_LINUX, NOT_FOUND, NOT_SUPPORTED, NO_PERMISSION, FAILED
-		}
-
-		public final Kind kind;
-
-		Problem(Kind kind, String message) {
-			super(message);
-			this.kind = kind;
-		}
-	}
-
 	private static final Linker LINKER = Linker.nativeLinker();
 	private static final StructLayout CAPTURE = Linker.Option.captureStateLayout();
 	private static final VarHandle ERRNO = CAPTURE.varHandle(MemoryLayout.PathElement.groupElement("errno"));
@@ -59,25 +45,25 @@ public final class KoneAimo implements AimoDevice {
 	}
 
 	/** Finds and opens the mouse. */
-	public static KoneAimo open() throws Problem {
-		if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux")) throw new Problem(Problem.Kind.NOT_LINUX, "Only on Linux");
+	public static KoneAimo open() throws MouseProblem {
+		if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("linux")) throw new MouseProblem(MouseProblem.Kind.NOT_LINUX, "Only on Linux");
 		String node = findNode();
-		if (node == null) throw new Problem(Problem.Kind.NOT_FOUND, "No ROCCAT Kone Aimo (1e7d:2e2c) plugged in");
+		if (node == null) throw new MouseProblem(MouseProblem.Kind.NOT_FOUND, "No ROCCAT Kone Aimo (1e7d:2e2c) plugged in");
 		bind();
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment state = arena.allocate(CAPTURE);
 			int fd = (int) open.invokeExact(state, arena.allocateFrom(node), O_RDWR, 0);
 			if (fd < 0) {
 				int errno = (int) ERRNO.get(state, 0L);
-				if (errno == EACCES) throw new Problem(Problem.Kind.NO_PERMISSION, "No permission to open " + node);
-				if (errno == ENOENT) throw new Problem(Problem.Kind.NOT_FOUND, node + " is gone");
-				throw new Problem(Problem.Kind.FAILED, "Couldn't open " + node + " (errno " + errno + ")");
+				if (errno == EACCES) throw new MouseProblem(MouseProblem.Kind.NO_PERMISSION, "No permission to open " + node);
+				if (errno == ENOENT) throw new MouseProblem(MouseProblem.Kind.NOT_FOUND, node + " is gone");
+				throw new MouseProblem(MouseProblem.Kind.FAILED, "Couldn't open " + node + " (errno " + errno + ")");
 			}
 			return new KoneAimo(node, fd);
-		} catch (Problem p) {
+		} catch (MouseProblem p) {
 			throw p;
 		} catch (Throwable t) {
-			throw new Problem(Problem.Kind.FAILED, "Couldn't open " + node + ": " + t);
+			throw new MouseProblem(MouseProblem.Kind.FAILED, "Couldn't open " + node + ": " + t);
 		}
 	}
 

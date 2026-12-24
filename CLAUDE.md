@@ -41,7 +41,7 @@ The owner decided:
 
 Suggested order:
 
-1. **A general driver interface.** `AimoDevice`, `AimoSettings`, `AimoButtons` and `MouseScreen` are built around the Kone Aimo. Put an interface in front that says what a mouse can do (profiles, DPI stages and range, polling rates, light zones and effects, buttons), and let the screen draw only that. Make the Kone Aimo the first driver, with its tests unchanged.
+1. **A general driver interface: done.** See "Mouse drivers" below.
 2. **hidapi through Java's FFM**, the way `KoneAimo` calls libc now. Check hidapi's license terms, bundle only the needed binaries, unpack them to the config folder, and measure the jar size. Keep the hidraw path until hidapi does the same on Linux.
 3. **Find every mouse.** `MouseFinder` knows two vendors (`1e7d`, `10f5`) and reads Linux sysfs. Extend it to all HID mice, and to Windows.
 4. **Drivers, one brand at a time.** Places to read (check the license of each first): libratbag and Solaar (Logitech HID++), OpenRazer (Razer), rivalcfg (SteelSeries), libratbag for others. Start with DPI and polling rate, then lighting, then buttons.
@@ -57,10 +57,18 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protoco
 |---|---|
 | `UniversalTool` | Start, commands, key, tick |
 | `config/ModConfig`, `util/Migration` | Settings, and taking them over from Greenhouse Tool once |
-| `mouse/` | `MouseService` (one worker thread, states, backups, read-back check), `KoneAimo` (hidraw through FFM), `AimoSettings` / `AimoButtons` (reports to and from bytes), `MouseFinder`, `FakeAimo` (tests) |
+| `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (hidraw through FFM), `AimoSettings` / `AimoButtons` (reports to and from bytes), `MouseFinder`, `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
+
+### Mouse drivers
+
+- `MouseCaps` says what a mouse has; `MouseScreen` draws only that. `MouseProfile` holds the settings being changed, `MouseDriver` talks to the mouse. To add a mouse: write a driver and add its line to `MouseDrivers.ALL`.
+- Every driver backs up before the first write, writes only what changed, and reads it back. Keep each model's backups in a folder of its own; the files directly in `mouse-backups/` are the Kone Aimo's.
+- `MouseService.Session` and `MouseService.Profile` are the Kone Aimo's own saving and backup code. They stay there so `KoneAimoTest` runs unchanged.
+- `AimoDriverTest` checks that the driver makes the same calls with the same bytes as that code. `SmallMouse` (in-game test) checks that the screen leaves out what a mouse doesn't have.
+- Still written for the Kone Aimo only: the "not found" and "Linux only" texts, the udev command and the row in the settings. Change them with steps 3 and 5.
 
 ### Kone Aimo protocol
 

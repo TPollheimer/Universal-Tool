@@ -23,15 +23,15 @@ import at.tpollheimer.universaltool.util.SafeFiles;
 
 /**
  * Talks to the mouse for the Mouse screen, off the game thread (the mouse takes up to a second per write). Before the
- * first write ever, every profile is backed up (same JSON as phiph-s/roccat-kone-aimo-linux's tools/backup.py);
- * after each write the report is read back and compared, so a change that didn't stick is reported.
+ * first write ever, every profile is backed up; after each write it's read back and compared, so a change that didn't
+ * stick is reported. Which mouse it is and how it's done is up to the {@link MouseDriver}.
  */
 public final class MouseService {
 	public enum State {
 		IDLE, WORKING, READY, PROBLEM
 	}
 
-	/** One profile as read from the mouse. */
+	/** One profile as read from a Kone Aimo. */
 	public record Profile(AimoSettings settings, AimoButtons buttons) {
 	}
 
@@ -45,13 +45,13 @@ public final class MouseService {
 
 	private static volatile State state = State.IDLE;
 	private static volatile String message = "";
-	private static volatile KoneAimo.Problem.Kind problem;
-	private static volatile Profile[] profiles = new Profile[AimoDevice.PROFILES];
+	private static volatile MouseProblem.Kind problem;
+	private static volatile MouseProfile[] profiles = {};
 	private static volatile int active = -1;
 	/** ROCCAT / Turtle Beach mice found that the mod can't change (yet). */
 	private static volatile List<MouseFinder.Found> unsupported = List.of();
-	private static Session session;
-	private static Supplier<AimoDevice> testDevice;
+	private static volatile MouseDriver driver;
+	private static Supplier<MouseDriver> testDriver;
 	private static MouseFinder.Found testUnsupported;
 
 	private MouseService() {
@@ -66,7 +66,7 @@ public final class MouseService {
 		return message;
 	}
 
-	public static KoneAimo.Problem.Kind problem() {
+	public static MouseProblem.Kind problem() {
 		return problem;
 	}
 
@@ -74,17 +74,33 @@ public final class MouseService {
 		return unsupported;
 	}
 
-	public static Profile profile(int p) {
-		return profiles[p];
+	/** The opened mouse's name, or null. */
+	public static String mouseName() {
+		MouseDriver d = driver;
+		return d == null ? null : d.name();
+	}
+
+	/** A profile as last read, or null. Shared: change a {@link MouseProfile#copy()}. */
+	public static MouseProfile profile(int p) {
+		MouseProfile[] all = profiles;
+		return p >= 0 && p < all.length ? all[p] : null;
 	}
 
 	public static int activeProfile() {
 		return active;
 	}
 
-	/** For the in-game test: a stand-in mouse instead of the real one (a supplier giving null: no permission). */
+	/** For the in-game test: a stand-in Kone Aimo instead of the real mouse (a supplier giving null: no permission). */
 	public static void useForTest(Supplier<AimoDevice> device) {
-		testDevice = device;
+		useDriverForTest(device == null ? null : () -> {
+			AimoDevice dev = device.get();
+			return dev == null ? null : new AimoDriver(dev, backupDir());
+		});
+	}
+
+	/** For the tests: any stand-in mouse (null: back to normal). */
+	public static void useDriverForTest(Supplier<MouseDriver> supplier) {
+		testDriver = supplier;
 		state = State.IDLE;
 	}
 
@@ -98,36 +114,36 @@ public final class MouseService {
 	public static void connect() {
 		if (state == State.WORKING) return;
 		// Forget the last connection's profiles first: if this one fails, nothing stale is shown or saved
-		profiles = new Profile[AimoDevice.PROFILES];
+		profiles = new MouseProfile[0];
 		active = -1;
 		run("Reading the mouse…", () -> {
-			if (session != null) session.dev.close();
-			session = null;
-			AimoDevice dev;
+			if (driver != null) driver.close();
+			driver = null;
+			MouseDriver dev;
 			try {
-				if (testUnsupported != null) throw new KoneAimo.Problem(KoneAimo.Problem.Kind.NOT_FOUND, "test");
-				dev = testDevice != null ? testDevice.get() : KoneAimo.open();
-			} catch (KoneAimo.Problem e) {
-				if (e.kind != KoneAimo.Problem.Kind.NOT_FOUND) throw e;
-				// Not the Kone Aimo: is another ROCCAT / Turtle Beach mouse plugged in? Name it
+				if (testUnsupported != null) throw new MouseProblem(MouseProblem.Kind.NOT_FOUND, "test");
+				dev = testDriver != null ? testDriver.get() : MouseDrivers.open(backupDir());
+			} catch (MouseProblem e) {
+				if (e.kind != MouseProblem.Kind.NOT_FOUND) throw e;
+				// Nothing with a driver: is another ROCCAT / Turtle Beach mouse plugged in? Name it
 				List<MouseFinder.Found> others = testUnsupported != null ? List.of(testUnsupported)
 						: MouseFinder.find().stream().filter(f -> !f.supported()).toList();
 				unsupported = others;
 				if (others.isEmpty()) throw e;
-				throw new KoneAimo.Problem(KoneAimo.Problem.Kind.NOT_SUPPORTED, "Found " + others.getFirst().name() + " (USB " + others.getFirst().usbId() + "): not supported yet");
+				throw new MouseProblem(MouseProblem.Kind.NOT_SUPPORTED, "Found " + others.getFirst().name() + " (USB " + others.getFirst().usbId() + "): not supported yet");
 			}
-			if (dev == null) throw new KoneAimo.Problem(KoneAimo.Problem.Kind.NO_PERMISSION, "No permission to open /dev/hidraw-test");
-			session = new Session(dev, backupDir());
-			Path made = session.ensureBackup();
+			if (dev == null) throw new MouseProblem(MouseProblem.Kind.NO_PERMISSION, "No permission to open /dev/hidraw-test");
+			driver = dev;
+			Path made = dev.ensureBackup();
 			reload();
-			return made != null ? "Connected. Backed up all 5 profiles first: " + made.getFileName() : "Connected (" + dev.node() + ")";
+			return made != null ? "Connected. Backed up " + dev.caps().everything() + " first: " + made.getFileName() : "Connected (" + dev.node() + ")";
 		});
 	}
 
-	/** Saves a profile's changes (only the reports that changed), then reads them back. */
-	public static void save(int p, AimoSettings settings, AimoButtons buttons) {
+	/** Saves a profile's changes (only what changed), then reads them back. */
+	public static void save(int p, MouseProfile changed) {
 		run("Saving to the mouse…", () -> {
-			String result = session.save(p, settings, buttons, profiles[p]);
+			String result = driver.save(p, changed, profiles[p]);
 			reload();
 			return result;
 		});
@@ -135,22 +151,21 @@ public final class MouseService {
 
 	public static void setActive(int p) {
 		run("Switching profile…", () -> {
-			session.dev.setActiveProfile(p);
-			active = session.dev.activeProfile();
+			driver.setActiveProfile(p);
+			active = driver.activeProfile();
 			return active == p ? "Profile " + (p + 1) + " is in use now" : "The mouse stayed on profile " + (active + 1);
 		});
 	}
 
 	public static void backupNow() {
-		run("Backing up…", () -> "Backed up all 5 profiles: " + session.backup().getFileName());
+		run("Backing up…", () -> "Backed up " + driver.caps().everything() + ": " + driver.backup().getFileName());
 	}
 
 	/** Writes the newest backup back into every profile. */
 	public static void restoreLatest() {
 		run("Restoring the backup…", () -> {
-			Path latest = session.latestBackup();
+			Path latest = driver.restoreLatest();
 			if (latest == null) return "There's no backup yet";
-			session.restore(latest);
 			reload();
 			return "Restored " + latest.getFileName();
 		});
@@ -161,10 +176,10 @@ public final class MouseService {
 	}
 
 	private static void reload() throws IOException {
-		Profile[] fresh = new Profile[AimoDevice.PROFILES];
-		for (int p = 0; p < fresh.length; p++) fresh[p] = session.load(p);
+		MouseProfile[] fresh = new MouseProfile[driver.caps().profiles()];
+		for (int p = 0; p < fresh.length; p++) fresh[p] = driver.read(p);
 		profiles = fresh;
-		active = session.dev.activeProfile();
+		active = driver.activeProfile();
 	}
 
 	private interface Job {
@@ -179,20 +194,23 @@ public final class MouseService {
 				message = job.run();
 				state = State.READY;
 				problem = null;
-			} catch (KoneAimo.Problem e) {
+			} catch (MouseProblem e) {
 				problem = e.kind;
 				message = e.getMessage();
 				state = State.PROBLEM;
 			} catch (Exception e) {
 				UniversalTool.LOGGER.warn("Mouse: {}", e.toString());
 				message = "Didn't work: " + e.getMessage();
-				state = session == null ? State.PROBLEM : State.READY;
-				if (session == null) problem = KoneAimo.Problem.Kind.FAILED;
+				state = driver == null ? State.PROBLEM : State.READY;
+				if (driver == null) problem = MouseProblem.Kind.FAILED;
 			}
 		});
 	}
 
-	/** The work itself, without threads (the unit tests use it directly). */
+	/**
+	 * The Kone Aimo's saving, checking and backups, without threads (the unit tests use it directly). {@link AimoDriver}
+	 * puts it behind the general interface. Backups are the same JSON as phiph-s/roccat-kone-aimo-linux's tools/backup.py.
+	 */
 	public static final class Session {
 		final AimoDevice dev;
 		private final Path backups;
