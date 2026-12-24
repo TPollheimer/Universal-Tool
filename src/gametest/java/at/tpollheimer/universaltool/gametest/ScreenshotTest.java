@@ -93,6 +93,19 @@ public class ScreenshotTest implements FabricClientGameTest {
 			context.setScreen(() -> new MouseScreen(null));
 			context.waitTicks(6);
 			context.takeScreenshot("mouse-unsupported");
+			// Windows: marked as untested
+			context.runOnClient(mc -> at.tpollheimer.universaltool.mouse.Os.useForTest(at.tpollheimer.universaltool.mouse.Os.WINDOWS));
+			context.waitTicks(2);
+			context.takeScreenshot("mouse-untested-system");
+			context.runOnClient(mc -> at.tpollheimer.universaltool.mouse.Os.useForTest(null));
+			// No mouse at all (the test machine has none)
+			context.runOnClient(mc -> {
+				MouseService.unsupportedForTest(null);
+				MouseService.useDriverForTest(null);
+			});
+			context.setScreen(() -> new MouseScreen(null));
+			context.waitTicks(6);
+			context.takeScreenshot("mouse-not-found");
 			// A simpler mouse: every tab asked for, but only what it has may be drawn (anything else throws)
 			context.runOnClient(mc -> {
 				MouseService.unsupportedForTest(null);

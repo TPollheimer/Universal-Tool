@@ -26,16 +26,18 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
 
 ### Mouse settings
 
-`/ut mouse` changes the **ROCCAT Kone Aimo Remastered / 16K** (USB `1e7d:2e2c`) like ROCCAT Swarm does, but in game: the 5 on-mouse profiles and which one is in use, 5 DPI stages and the start stage, polling rate, lighting (effect, speed, brightness, colours for wheel, sides and underglow) and all 12 buttons plus their Easy-Shift layer (clicks, scrolling, DPI and profile switching, media keys, one keyboard key with Ctrl/Shift/Alt). Everything is saved on the mouse, so it keeps working in every app without the mod. Linux for now; more brands and Windows are being added.
+`/ut mouse` changes the **ROCCAT Kone Aimo Remastered / 16K** (USB `1e7d:2e2c`) like ROCCAT Swarm does, but in game: the 5 on-mouse profiles and which one is in use, 5 DPI stages and the start stage, polling rate, lighting (effect, speed, brightness, colours for wheel, sides and underglow) and all 12 buttons plus their Easy-Shift layer (clicks, scrolling, DPI and profile switching, media keys, one keyboard key with Ctrl/Shift/Alt). Everything is saved on the mouse, so it keeps working in every app without the mod. More brands are being added.
 
-- **Setup, once:** Linux only lets programs open the mouse with a udev rule. The screen shows the command and copies it for you; run it in a terminal (it asks for your password: that's `sudo`), then replug the mouse:
+- **Systems:** made for Linux, Windows and macOS. **Windows and macOS haven't been tried with a real mouse yet**, and the screen says so. If something doesn't work there, click that note to report it.
+
+- **Setup on Linux, once:** Linux only lets programs open the mouse with a udev rule. The screen shows the command and copies it for you; run it in a terminal (it asks for your password: that's `sudo`), then replug the mouse:
 
   ```
   echo 'KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1e7d", ATTRS{idProduct}=="2e2c", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/70-roccat-kone-aimo.rules && sudo udevadm control --reload && sudo udevadm trigger
   ```
 
 - **Safety:** before the first write ever, all 5 profiles are backed up to `config/universal-tool/mouse-backups/` ("Back up now" makes more, "Restore last backup" writes the newest back). Only the settings and button reports are written, never firmware; each write is read back and compared. The scroll wheel's slots can't be disabled, and saving a profile without any left click asks twice.
-- **Other mice:** a ROCCAT or Turtle Beach mouse the mod can't change yet is named ("Found Turtle Beach Kone II Air: not supported yet"), with read-only details to copy for adding support. Nothing is sent to it.
+- **Other mice:** any other USB or Bluetooth mouse is named with a warning that it isn't supported yet. **Report on GitHub** copies its read-only details and opens a new issue in your browser, where you paste them and decide whether to send it. The mod sends nothing by itself and writes nothing to the mouse.
 - No macros: one action per button, so nothing plays itself.
 - Java may print a one-line "restricted method" warning in the log the first time the mod opens the mouse. That's expected.
 
@@ -82,6 +84,7 @@ Shared code lives in `src/`; everything that depends on the Minecraft version is
 ## Credits
 
 - ROCCAT Kone Aimo protocol: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0, phiph-s), which credits libratbag PR #1883 and OpenRGB.
+- How to reach mice on Windows and macOS: read in [hidapi](https://github.com/libusb/hidapi) (GPL-3.0 / BSD, among others). The mod has its own code and doesn't include hidapi.
 - Account sign-in: Prism Launcher's Microsoft app id and device-code flow.
 
 ## License

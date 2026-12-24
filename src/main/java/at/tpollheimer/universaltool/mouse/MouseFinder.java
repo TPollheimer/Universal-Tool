@@ -1,25 +1,19 @@
 package at.tpollheimer.universaltool.mouse;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HexFormat;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
-import java.util.stream.Stream;
 
 /**
- * Finds ROCCAT and Turtle Beach mice, supported or not, read-only: it only reads what Linux publishes about each HID
- * device under /sys (name, USB ids, the report descriptor). Nothing is sent to the mouse and no permission is needed.
- * For a mouse the mod can't change yet, {@link Found#details()} is what it would take to look into supporting it.
+ * Finds every USB and Bluetooth mouse, supported or not, and only reads what the system says about it (name, USB ids,
+ * the reports it declares). Nothing is written to a mouse. For one the mod can't change yet, {@link Found#details()}
+ * is what it takes to look into supporting it.
  */
 public final class MouseFinder {
-	/** ROCCAT and Turtle Beach. */
-	static final int[] VENDORS = {0x1E7D, 0x10F5};
-
 	/** One HID interface of a found device. */
 	public record Interface(String node, int number, String descriptorSummary, String descriptorHex) {
 	}
@@ -41,7 +35,7 @@ public final class MouseFinder {
 			for (Interface i : interfaces) {
 				b.append("interface ").append(i.number()).append(" ").append(i.node()).append(":\n");
 				b.append(i.descriptorSummary().indent(2));
-				b.append("  descriptor: ").append(i.descriptorHex()).append('\n');
+				if (!i.descriptorHex().isEmpty()) b.append("  descriptor: ").append(i.descriptorHex()).append('\n');
 			}
 			return b.toString();
 		}
@@ -50,33 +44,32 @@ public final class MouseFinder {
 	private MouseFinder() {
 	}
 
-	/** Every ROCCAT / Turtle Beach HID device plugged in. */
+	/** Every mouse that's plugged in, the most likely ones first. */
 	public static List<Found> find() {
-		Map<String, Found> devices = new LinkedHashMap<>();
-		try (Stream<Path> dirs = Files.list(Path.of("/sys/class/hidraw"))) {
-			for (Path p : dirs.sorted().toList()) {
-				try {
-					Map<String, String> ev = uevent(Files.readString(p.resolve("device/uevent")));
-					int[] id = hidId(ev.get("HID_ID"));
-					if (id == null || !knownVendor(id[0])) continue;
-					byte[] desc = Files.readAllBytes(p.resolve("device/report_descriptor"));
-					String phys = ev.getOrDefault("HID_PHYS", "");
-					int iface = interfaceNumber(phys);
-					String key = id[0] + ":" + id[1] + "@" + phys.replaceAll("/input\\d+$", "");
-					Found f = devices.computeIfAbsent(key, k -> new Found(cleanName(ev.getOrDefault("HID_NAME", "Unknown")), id[0], id[1], new ArrayList<>()));
-					f.interfaces().add(new Interface("/dev/" + p.getFileName(), iface, summarize(desc), HexFormat.of().formatHex(desc)));
-				} catch (IOException ignored) {
-				}
-			}
-		} catch (IOException e) {
-			return List.of();
-		}
-		return new ArrayList<>(devices.values());
+		HidSystem system = HidSystem.current();
+		return system == null ? List.of() : group(system.list());
 	}
 
-	static boolean knownVendor(int vendor) {
-		for (int v : VENDORS) if (v == vendor) return true;
-		return false;
+	/**
+	 * Puts the interfaces of each device together and keeps the devices that have a mouse among them. Keyboards may
+	 * have one too, but not as their first interface: those come last.
+	 */
+	static List<Found> group(List<HidSystem.Raw> all) {
+		Map<String, Found> devices = new LinkedHashMap<>();
+		Set<String> mice = new HashSet<>(), surely = new HashSet<>();
+		for (HidSystem.Raw r : all) {
+			devices.computeIfAbsent(r.group(), k -> new Found(cleanName(r.name()), r.vendor(), r.product(), new ArrayList<>())).interfaces()
+					.add(new Interface(r.node(), r.number(), r.summary(), r.descriptorHex()));
+			if (r.mouse()) mice.add(r.group());
+			if (r.mouse() && r.number() <= 0) surely.add(r.group());
+		}
+		List<Found> out = new ArrayList<>();
+		for (boolean first : new boolean[] {true, false}) {
+			devices.forEach((k, f) -> {
+				if (mice.contains(k) && surely.contains(k) == first) out.add(f);
+			});
+		}
+		return out;
 	}
 
 	/** KEY=value lines. */
@@ -117,6 +110,29 @@ public final class MouseFinder {
 		String[] w = name.trim().split("\\s+");
 		if (w.length >= 2 && w[0].equalsIgnoreCase(w[1])) return name.trim().substring(w[0].length()).trim();
 		return name.trim();
+	}
+
+	/** Whether a report descriptor declares a mouse: an application collection with usage Generic Desktop / Mouse. */
+	static boolean isMouse(byte[] d) {
+		int page = 0, usage = -1;
+		for (int i = 0; i < d.length;) {
+			int prefix = d[i] & 0xFF;
+			if (prefix == 0xFE) { // long item: skip
+				i += 3 + (i + 1 < d.length ? d[i + 1] & 0xFF : 0);
+				continue;
+			}
+			int size = new int[] {0, 1, 2, 4}[prefix & 0x03], value = 0;
+			for (int k = 0; k < size && i + 1 + k < d.length; k++) value |= (d[i + 1 + k] & 0xFF) << (8 * k);
+			int tag = prefix & 0xFC;
+			if (tag == 0x04) page = value;
+			else if (tag == 0x08) usage = size == 4 ? value : page << 16 | value;
+			else if (tag == 0xA0) {
+				if (value == 1 && usage == 0x00010002) return true;
+				usage = -1;
+			}
+			i += 1 + size;
+		}
+		return false;
 	}
 
 	/**

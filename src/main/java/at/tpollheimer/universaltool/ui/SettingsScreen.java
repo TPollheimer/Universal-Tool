@@ -113,7 +113,7 @@ public class SettingsScreen extends BaseScreen {
 		rows.add(new Row("Config folder", "Settings, custom themes, mouse backups", new Action(() -> "Open", () -> Platform.openUri(UniversalTool.configDir().toUri().toString()), false)));
 
 		section("Mouse");
-		rows.add(new Row("ROCCAT Kone Aimo", "DPI stages, polling rate, lighting and button layout, saved on the mouse (Linux)",
+		rows.add(new Row("Your mouse", "DPI stages, polling rate, lighting and button layout, saved on the mouse (only supported mice)",
 				new Action(() -> "Open", () -> Platform.setScreen(new MouseScreen(this)), false)));
 
 		section("Etherwarp zoom");

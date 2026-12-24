@@ -10,6 +10,7 @@ README.md describes the features for players. This file is what you need to work
 
 - **Stay inside Hypixel's rules.** The mod never plays for the user: no clicks, movement, macros or automation, and no extra packets. A mouse button gets one action, never a sequence.
 - **Test before releasing.** Write a test that shows the bug or the feature, get CI green on both versions, and look at the screenshots.
+- **Linux, Windows and macOS.** Everything in the mod should work on all three where possible. The owner tests on Linux only: mark what nobody has tried on the others as untested, and let players report problems.
 - **Keep it small.** Support many mice "without taking up too much space, storage or memory".
 - **Mice:** only write to a mouse whose protocol is known. For any other mouse, show its name and read-only details and send it nothing. Never write firmware.
 - Don't run downloaded third-party code. Read its source and write your own byte tests. Credit protocol sources in the README and check that their license fits GPL-3.0.
@@ -23,7 +24,8 @@ README.md describes the features for players. This file is what you need to work
 
 | Feature | Checked how |
 |---|---|
-| Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux only | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
+| Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
+| Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
@@ -34,16 +36,16 @@ README.md describes the features for players. This file is what you need to work
 The owner decided:
 
 - Brands: Logitech, Razer, SteelSeries, more ROCCAT / Turtle Beach, and as many other big ones as fit.
-- Systems: Linux and Windows.
-- USB access: bundle **hidapi**.
-- A mouse without a driver: name it and show read-only details with "Copy details".
+- Systems: Linux, Windows and macOS.
+- USB access: **no library**. Call what each system already has (hidraw, `hid.dll`, IOKit) through Java's FFM.
+- A mouse without a driver: name it with a warning, show read-only details, and offer "Report on GitHub" (opens a prefilled issue, the player submits it).
 - The same screen for every mouse. Changes to the screen itself come later.
 
 Suggested order:
 
 1. **A general driver interface: done.** See "Mouse drivers" below.
-2. **hidapi through Java's FFM**, the way `KoneAimo` calls libc now. Check hidapi's license terms, bundle only the needed binaries, unpack them to the config folder, and measure the jar size. Keep the hidraw path until hidapi does the same on Linux.
-3. **Find every mouse.** `MouseFinder` knows two vendors (`1e7d`, `10f5`) and reads Linux sysfs. Extend it to all HID mice, and to Windows.
+2. **USB access on Linux, Windows and macOS: done**, without a library.
+3. **Find every mouse: done** (USB and Bluetooth).
 4. **Drivers, one brand at a time.** Places to read (check the license of each first): libratbag and Solaar (Logitech HID++), OpenRazer (Razer), rivalcfg (SteelSeries), libratbag for others. Start with DPI and polling rate, then lighting, then buttons.
 5. **Permissions.** On Linux each vendor needs a udev rule; the screen already shows and copies one. On Windows, check whether the vendor's own app holds the device.
 
@@ -57,7 +59,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protoco
 |---|---|
 | `UniversalTool` | Start, commands, key, tick |
 | `config/ModConfig`, `util/Migration` | Settings, and taking them over from Greenhouse Tool once |
-| `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (hidraw through FFM), `AimoSettings` / `AimoButtons` (reports to and from bytes), `MouseFinder`, `FakeAimo` (tests) |
+| `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (its reports), `AimoSettings` / `AimoButtons` (reports to and from bytes), `HidSystem` / `HidDevice` with `LinuxHid`, `WindowsHid`, `MacHid`, `Os`, `MouseFinder` (all mice), `MouseReport` (issue links), `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
@@ -68,7 +70,9 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protoco
 - Every driver backs up before the first write, writes only what changed, and reads it back. Keep each model's backups in a folder of its own; the files directly in `mouse-backups/` are the Kone Aimo's.
 - `MouseService.Session` and `MouseService.Profile` are the Kone Aimo's own saving and backup code. They stay there so `KoneAimoTest` runs unchanged.
 - `AimoDriverTest` checks that the driver makes the same calls with the same bytes as that code. `SmallMouse` (in-game test) checks that the screen leaves out what a mouse doesn't have.
-- Still written for the Kone Aimo only: the "not found" and "Linux only" texts, the udev command and the row in the settings. Change them with steps 3 and 5.
+- Still written for the Kone Aimo only: the udev command, and the list of supported mice in the "not found" text. Change them with the next driver.
+- Windows: mice open with no access rights (0), feature buffers are as long as the longest feature report, and one interface is split into parts (`&col01`).
+- When a system was tried with a real mouse, set `tested` in `Os`; the note on the screen goes away.
 
 ### Kone Aimo protocol
 

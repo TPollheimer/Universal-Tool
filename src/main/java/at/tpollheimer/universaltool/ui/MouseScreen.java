@@ -7,14 +7,18 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
+import at.tpollheimer.universaltool.UniversalTool;
 import at.tpollheimer.universaltool.compat.BaseScreen;
 import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.mouse.HidKeys;
 import at.tpollheimer.universaltool.mouse.MouseCaps;
+import at.tpollheimer.universaltool.mouse.MouseFinder;
 import at.tpollheimer.universaltool.mouse.MouseProblem;
 import at.tpollheimer.universaltool.mouse.MouseProfile;
+import at.tpollheimer.universaltool.mouse.MouseReport;
 import at.tpollheimer.universaltool.mouse.MouseService;
+import at.tpollheimer.universaltool.mouse.Os;
 import at.tpollheimer.universaltool.theme.Theme;
 
 /**
@@ -62,10 +66,13 @@ public class MouseScreen extends BaseScreen {
 	private String confirming;
 	private long confirmUntil;
 	private boolean copied;
+	/** Which of several unsupported mice is shown. */
+	private int shown;
 
 	public MouseScreen(Screen parent) {
 		super(Component.literal("Mouse"));
 		this.parent = parent;
+		MouseService.refresh();
 	}
 
 	@Override
@@ -85,6 +92,9 @@ public class MouseScreen extends BaseScreen {
 		if (t.hasFrame) p.frame(x0 - 8, y0 - 8, x1 + 8, y1 + 8);
 		p.panel(t.panel, x0, y0, x1, y1);
 		p.title("MOUSE", x0 + 10, y0 + 8);
+		if (!Os.current().tested) {
+			p.chip(x0 + 70, y0 + 5, "⚠ Untested on " + Os.current().label + ": report problems", false, t.warn, MouseScreen::reportProblem);
+		}
 		p.rightText(mouseName(), x1 - 10, y0 + 8, t.textFaint);
 		int top = y0 + 26;
 		g.fill(x0 + 6, top - 3, x1 - 6, top - 2, Painter.alpha(t.chipBorder, 0x80));
@@ -142,28 +152,41 @@ public class MouseScreen extends BaseScreen {
 			return;
 		}
 		MouseProblem.Kind kind = MouseService.problem();
+		List<MouseFinder.Found> others = kind == MouseProblem.Kind.NOT_SUPPORTED ? MouseService.unsupported() : List.of();
+		MouseFinder.Found other = others.isEmpty() ? null : others.get(Math.min(shown, others.size() - 1));
 		String head, body;
 		switch (kind == null ? MouseProblem.Kind.FAILED : kind) {
-			case NOT_LINUX -> {
-				head = "Linux only";
-				body = "The mod changes the mouse through Linux's hidraw. On Windows, use ROCCAT Swarm.";
+			case NO_SYSTEM -> {
+				head = "Not on this system";
+				body = "Mouse settings work on Linux, Windows and macOS.";
 			}
 			case NOT_FOUND -> {
-				head = "No Kone Aimo found";
-				body = "Plug in the ROCCAT Kone Aimo (Remastered / 16K, USB 1e7d:2e2c) and press Try again. Other ROCCAT mice aren't supported yet.";
+				head = "No mouse found that the mod can change";
+				body = "Plug it in and press Try again. Supported so far: ROCCAT Kone Aimo (Remastered / 16K, USB 1e7d:2e2c). Is your mouse plugged in but not found? Please report it.";
 			}
 			case NOT_SUPPORTED -> {
-				var f = MouseService.unsupported().isEmpty() ? null : MouseService.unsupported().getFirst();
-				head = "Found " + (f == null ? "a ROCCAT / Turtle Beach mouse" : f.name() + " (USB " + f.usbId() + ")") + ": not supported yet";
-				body = "Every model stores its settings its own way, and this one's hasn't been published yet, so the mod won't write to it. "
-						+ "The details below are read-only (nothing was sent to the mouse); they show which protocol it uses. Copy them and send them over to look into supporting it.";
-				if (f != null && f.name().toLowerCase(java.util.Locale.ROOT).contains("kone ii")) {
+				head = "⚠ " + (other == null ? "This mouse" : other.name() + " (USB " + other.usbId() + ")") + " isn't supported yet";
+				body = "The mod can't change this mouse, so it doesn't write anything to it. Want it supported? \"Report on GitHub\" copies the details below and opens a new issue "
+						+ "in your browser: paste them there and submit it (needs a GitHub account). Nothing is sent by itself.";
+				if (other != null && other.name().toLowerCase(java.util.Locale.ROOT).contains("kone ii")) {
 					body += " Meanwhile, without any app: hold the left, middle and right buttons and the DPI button (DPI+ on the wired Kone II) for 3 seconds to change DPI, polling rate and lighting on the mouse itself (Turtle Beach's driverless setup).";
 				}
 			}
 			case NO_PERMISSION -> {
-				head = "Linux needs to let you open the mouse (once)";
-				body = "Run this in a terminal one time (it asks for your password; that's sudo, not the game), then unplug the mouse, plug it back in and press Try again:";
+				switch (Os.current()) {
+					case WINDOWS -> {
+						head = "Windows didn't let the game open the mouse";
+						body = "Another program may be holding it. Close the mouse's own app (like ROCCAT Swarm), also next to the clock, and press Try again.";
+					}
+					case MAC -> {
+						head = "macOS didn't let the game open the mouse";
+						body = "Allow your launcher under System Settings → Privacy & Security → Input Monitoring, restart it, and close the mouse's own app if it's running. Then press Try again.";
+					}
+					default -> {
+						head = "Linux needs to let you open the mouse (once)";
+						body = "Run this in a terminal one time (it asks for your password; that's sudo, not the game), then unplug the mouse, plug it back in and press Try again:";
+					}
+				}
 			}
 			default -> {
 				head = "That didn't work";
@@ -176,7 +199,7 @@ public class MouseScreen extends BaseScreen {
 			g.text(line, x, y, t.text, false);
 			y += 10;
 		}
-		if (kind == MouseProblem.Kind.NO_PERMISSION) {
+		if (kind == MouseProblem.Kind.NO_PERMISSION && Os.current() == Os.LINUX) {
 			y += 4;
 			g.fill(x - 2, y - 2, x1 - 14, y + 34, Painter.alpha(0x000000, 0x80));
 			for (FormattedCharSequence line : g.wrap(UDEV_COMMAND, textW - 4)) {
@@ -190,10 +213,26 @@ public class MouseScreen extends BaseScreen {
 			}, "It adds a udev rule that lets the logged-in user (you) open this mouse, nothing else");
 			y += 22;
 		}
-		if (kind == MouseProblem.Kind.NOT_SUPPORTED && !MouseService.unsupported().isEmpty()) {
-			var f = MouseService.unsupported().getFirst();
+		if (other != null) {
 			y += 4;
-			for (var i : f.interfaces()) {
+			if (others.size() > 1) {
+				int cx = x;
+				for (int i = 0; i < others.size(); i++) {
+					int idx = i;
+					String name = g.clip(others.get(i).name(), 150);
+					if (cx > x && cx + g.width(t.chipLabel(name)) + 12 > x1 - 14) {
+						cx = x;
+						y += 16;
+					}
+					cx += p.chip(cx, y, name, others.get(i) == other, t.accentBoard, () -> {
+						shown = idx;
+						copied = false;
+					}) + 4;
+				}
+				y += 18;
+			}
+			for (var i : other.interfaces()) {
+				if (y > y1 - 80) break;
 				g.text("Interface " + i.number() + " (" + i.node() + ")", x, y, t.textSecondary, false);
 				y += 10;
 				for (String line : i.descriptorSummary().split("\n")) {
@@ -203,15 +242,25 @@ public class MouseScreen extends BaseScreen {
 				}
 			}
 			y += 6;
-			p.button(x, y, 0, copied ? "Copied ✔" : "Copy details", t.accentPlots, false, true, () -> {
-				StringBuilder all = new StringBuilder();
-				for (var m : MouseService.unsupported()) all.append(m.details()).append('\n');
-				Platform.copy(all.toString());
+			int bx = x;
+			bx += p.button(bx, y, 0, "Report on GitHub", t.accentPrimary, true, true, () -> {
+				Platform.copy(other.details());
 				copied = true;
-			}, "Name, USB ids and what the mouse says about its data reports (read from Linux, not from the mouse)");
+				Platform.openUri(MouseReport.support(other, versions()));
+			}, "Copies the details and opens a new issue in your browser. You decide there whether to send it") + 4;
+			p.button(bx, y, 0, copied ? "Copied ✔" : "Copy details", t.accentPlots, false, true, () -> {
+				Platform.copy(other.details());
+				copied = true;
+			}, "Name, USB ids and what the mouse says about its data reports. Nothing was written to the mouse");
 			y += 22;
 		}
-		if (kind != MouseProblem.Kind.NOT_LINUX) p.button(x, y + 6, 0, "Try again", t.accentPrimary, false, true, MouseService::connect, null);
+		if (kind != MouseProblem.Kind.NO_SYSTEM) {
+			int bx = x;
+			bx += p.button(bx, y + 6, 0, "Try again", t.accentPrimary, false, true, MouseService::connect, null) + 4;
+			if (kind == MouseProblem.Kind.NOT_FOUND || kind == MouseProblem.Kind.FAILED) {
+				p.button(bx, y + 6, 0, "Report on GitHub", t.text, false, true, MouseScreen::reportProblem, "Opens a new issue in your browser. You decide there whether to send it");
+			}
+		}
 	}
 
 	// ---- Profiles and tabs ---------------------------------------------------------------------------------------------
@@ -472,10 +521,18 @@ public class MouseScreen extends BaseScreen {
 		if (dirty) p.button(dx - 8 - saveW - undoW, y, undoW, "Undo changes", t.text, false, true, () -> loadedFrom = null, null);
 	}
 
-	/** The connected mouse, or the first supported one while there's none. */
+	private static void reportProblem() {
+		Platform.openUri(MouseReport.problem(MouseService.mouseName(), MouseService.message(), versions()));
+	}
+
+	private static String versions() {
+		return "Universal Tool " + UniversalTool.version() + ", Minecraft " + Platform.MC_VERSION;
+	}
+
+	/** The connected mouse's name, empty while there's none. */
 	private static String mouseName() {
 		String name = MouseService.mouseName();
-		return name == null ? "ROCCAT Kone Aimo" : name;
+		return name == null ? "" : name;
 	}
 
 	/** First click arms, a second within 4 s does it. */

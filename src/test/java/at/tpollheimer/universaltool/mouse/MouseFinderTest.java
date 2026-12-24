@@ -19,9 +19,6 @@ class MouseFinderTest {
 		assertEquals("Turtle Beach Kone II Air", MouseFinder.cleanName("Turtle Beach Kone II Air"));
 		assertNull(MouseFinder.hidId("garbage"));
 		assertEquals(-1, MouseFinder.interfaceNumber("usb-0000:00:14.0-2"));
-		assertTrue(MouseFinder.knownVendor(0x1E7D));
-		assertTrue(MouseFinder.knownVendor(0x10F5));
-		assertFalse(MouseFinder.knownVendor(0x046D)); // Logitech
 	}
 
 	@Test

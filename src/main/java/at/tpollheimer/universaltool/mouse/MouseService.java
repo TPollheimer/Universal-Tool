@@ -48,9 +48,11 @@ public final class MouseService {
 	private static volatile MouseProblem.Kind problem;
 	private static volatile MouseProfile[] profiles = {};
 	private static volatile int active = -1;
-	/** ROCCAT / Turtle Beach mice found that the mod can't change (yet). */
+	/** Mice found that the mod can't change (yet), the most likely one first. */
 	private static volatile List<MouseFinder.Found> unsupported = List.of();
 	private static volatile MouseDriver driver;
+	/** The last job failed: the mouse may be unplugged. */
+	private static volatile boolean failed;
 	private static Supplier<MouseDriver> testDriver;
 	private static MouseFinder.Found testUnsupported;
 
@@ -110,6 +112,11 @@ public final class MouseService {
 		state = State.IDLE;
 	}
 
+	/** When the screen opens: if the last thing went wrong (unplugged?), it connects again. */
+	public static void refresh() {
+		if (failed && state == State.READY) state = State.IDLE;
+	}
+
 	/** Opens the mouse and reads every profile (backing them up first if there's no backup yet). */
 	public static void connect() {
 		if (state == State.WORKING) return;
@@ -125,7 +132,7 @@ public final class MouseService {
 				dev = testDriver != null ? testDriver.get() : MouseDrivers.open(backupDir());
 			} catch (MouseProblem e) {
 				if (e.kind != MouseProblem.Kind.NOT_FOUND) throw e;
-				// Nothing with a driver: is another ROCCAT / Turtle Beach mouse plugged in? Name it
+				// Nothing with a driver: is another mouse plugged in? Name it
 				List<MouseFinder.Found> others = testUnsupported != null ? List.of(testUnsupported)
 						: MouseFinder.find().stream().filter(f -> !f.supported()).toList();
 				unsupported = others;
@@ -134,8 +141,16 @@ public final class MouseService {
 			}
 			if (dev == null) throw new MouseProblem(MouseProblem.Kind.NO_PERMISSION, "No permission to open /dev/hidraw-test");
 			driver = dev;
-			Path made = dev.ensureBackup();
-			reload();
+			Path made;
+			try {
+				made = dev.ensureBackup();
+				reload();
+			} catch (IOException | RuntimeException e) {
+				// Not usable: let go of it, so the screen offers "Try again"
+				driver = null;
+				dev.close();
+				throw e;
+			}
 			return made != null ? "Connected. Backed up " + dev.caps().everything() + " first: " + made.getFileName() : "Connected (" + dev.node() + ")";
 		});
 	}
@@ -192,6 +207,7 @@ public final class MouseService {
 		WORKER.execute(() -> {
 			try {
 				message = job.run();
+				failed = false;
 				state = State.READY;
 				problem = null;
 			} catch (MouseProblem e) {
@@ -201,8 +217,9 @@ public final class MouseService {
 			} catch (Exception e) {
 				UniversalTool.LOGGER.warn("Mouse: {}", e.toString());
 				message = "Didn't work: " + e.getMessage();
-				state = driver == null ? State.PROBLEM : State.READY;
+				failed = true;
 				if (driver == null) problem = MouseProblem.Kind.FAILED;
+				state = driver == null ? State.PROBLEM : State.READY;
 			}
 		});
 	}
