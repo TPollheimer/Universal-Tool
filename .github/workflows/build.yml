@@ -60,13 +60,12 @@ jobs:
           for m in "void handleResourcePackPush(net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket)" "void handleResourcePackPop(net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket)" "void cleanupAfterDisconnect()" "ServerboundResourcePackPacket(java.util.UUID, net.minecraft.network.protocol.common.ServerboundResourcePackPacket\$Action)" "net.minecraft.network.Connection connection;" "java.lang.String hash()"; do
             if grep -qF "$m" pack-members.txt; then echo "ok   $m"; else echo "MISSING $m"; fail=1; fi
           done
-          # Etherwarp zoom and "the montage hides the HUD"
-          javap -p -cp "$JAR" net.minecraft.client.Camera net.minecraft.client.gui.Hud net.minecraft.client.MouseHandler > hook-members.txt
-          for m in "private float calculateFov(float)" "public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker)"; do
+          # Etherwarp zoom
+          javap -p -cp "$JAR" net.minecraft.client.Camera net.minecraft.client.MouseHandler > hook-members.txt
+          for m in "private float calculateFov(float)"; do
             if grep -qF "$m" hook-members.txt; then echo "ok   $m"; else echo "MISSING $m"; fail=1; fi
           done
           grep -E "turnPlayer\(" hook-members.txt || { echo "MISSING MouseHandler.turnPlayer"; fail=1; }
-          javap -p -cp "$JAR" net.minecraft.client.multiplayer.MultiPlayerGameMode | grep -E "boolean continueDestroyBlock\(net.minecraft.core.BlockPos, net.minecraft.core.Direction\)" || { echo "MISSING continueDestroyBlock"; fail=1; }
           exit $fail
 
       - name: Upload jar

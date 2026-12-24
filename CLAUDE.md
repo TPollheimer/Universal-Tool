@@ -1,0 +1,103 @@
+# Universal Tool: notes for Claude
+
+Client-side Fabric mod for Minecraft **26.2 and 26.3** by TPollheimer. GPL-3.0. Mod id `universal-tool`, package `at.tpollheimer.universaltool`, commands `/ut` and `/universaltool`.
+
+It was split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool) on 2026-12-24. Greenhouse Tool keeps everything about the greenhouse and is worked on in a different chat: **don't change that repo from here.** Each mod has its own copy of the look (themes, `Painter`, `Hits`, `compat`), on purpose.
+
+README.md describes the features for players. This file is what you need to work on the code.
+
+## Rules from the owner
+
+- **Stay inside Hypixel's rules.** The mod never plays for the user: no clicks, movement, macros or automation, and no extra packets. A mouse button gets one action, never a sequence.
+- **Test before releasing.** Write a test that shows the bug or the feature, get CI green on both versions, and look at the screenshots.
+- **Keep it small.** Support many mice "without taking up too much space, storage or memory".
+- **Mice:** only write to a mouse whose protocol is known. For any other mouse, show its name and read-only details and send it nothing. Never write firmware.
+- Don't run downloaded third-party code. Read its source and write your own byte tests. Credit protocol sources in the README and check that their license fits GPL-3.0.
+- No brand logos in the mod.
+- Never ask for or type passwords. Microsoft sign-in is the device-code flow only. Never commit or print `accounts.dat`, `accounts.key` or tokens.
+- The owner's setup: Linux, Prism Launcher, Zoomify (key C), Skyblocker. Explain things in plain words and keep answers short.
+
+## State
+
+**1.0.0 is on `main` and CI is green on both versions. It has not been released yet.** The name can still change before the first release.
+
+| Feature | Checked how |
+|---|---|
+| Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux only | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
+| Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
+| Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
+| Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
+| Taking settings over from Greenhouse Tool | Unit tests |
+
+## Next task: many mice
+
+The owner decided:
+
+- Brands: Logitech, Razer, SteelSeries, more ROCCAT / Turtle Beach, and as many other big ones as fit.
+- Systems: Linux and Windows.
+- USB access: bundle **hidapi**.
+- A mouse without a driver: name it and show read-only details with "Copy details".
+- The same screen for every mouse. Changes to the screen itself come later.
+
+Suggested order:
+
+1. **A general driver interface.** `AimoDevice`, `AimoSettings`, `AimoButtons` and `MouseScreen` are built around the Kone Aimo. Put an interface in front that says what a mouse can do (profiles, DPI stages and range, polling rates, light zones and effects, buttons), and let the screen draw only that. Make the Kone Aimo the first driver, with its tests unchanged.
+2. **hidapi through Java's FFM**, the way `KoneAimo` calls libc now. Check hidapi's license terms, bundle only the needed binaries, unpack them to the config folder, and measure the jar size. Keep the hidraw path until hidapi does the same on Linux.
+3. **Find every mouse.** `MouseFinder` knows two vendors (`1e7d`, `10f5`) and reads Linux sysfs. Extend it to all HID mice, and to Windows.
+4. **Drivers, one brand at a time.** Places to read (check the license of each first): libratbag and Solaar (Logitech HID++), OpenRazer (Razer), rivalcfg (SteelSeries), libratbag for others. Start with DPI and polling rate, then lighting, then buttons.
+5. **Permissions.** On Linux each vendor needs a udev rule; the screen already shows and copies one. On Windows, check whether the vendor's own app holds the device.
+
+Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protocol was found. The related Kone Pro Air (project konectl) uses a different one. It needs the owner's "Copy details" output and probably a USB capture of Swarm II.
+
+## Code map
+
+`src/` is shared. `versions/<mc>/` holds what differs per Minecraft version: `compat/Gfx`, `BaseScreen`, `Platform`, `Sessions`, and `mixin/MinecraftAccessor`.
+
+| Where | What |
+|---|---|
+| `UniversalTool` | Start, commands, key, tick |
+| `config/ModConfig`, `util/Migration` | Settings, and taking them over from Greenhouse Tool once |
+| `mouse/` | `MouseService` (one worker thread, states, backups, read-back check), `KoneAimo` (hidraw through FFM), `AimoSettings` / `AimoButtons` (reports to and from bytes), `MouseFinder`, `FakeAimo` (tests) |
+| `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
+| `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
+| `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
+
+### Kone Aimo protocol
+
+- HID feature reports on USB interface 0: `04` select and status, `05` active profile, `06` settings (126 bytes), `07` buttons (75 bytes, 24 slots of action, modifier, key), `0E` activate.
+- Select value `80` is settings, `90` is buttons. Status 3 means busy: wait and ask again.
+- The checksum is a 16-bit little-endian sum of the bytes.
+- Source: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0).
+- Keep the safety steps: back up all 5 profiles before the first write ever, then read back and compare after each write.
+
+## Building and testing
+
+Java 25, Loom 1.19. Minecraft 26.x is not obfuscated, so real class names work.
+
+```sh
+./gradlew build                      # both versions, with unit tests
+./gradlew :26.3:runClientGameTest    # starts the game, screenshots
+```
+
+If the sandbox can't download Minecraft or Java 25, push and let GitHub Actions build:
+
+```sh
+gh run list -L 1
+gh run watch <id> --exit-status
+git fetch origin '+refs/heads/screenshots-*:refs/remotes/origin/screenshots-*'
+```
+
+The screenshots of each run are on the branches `screenshots-26.2` and `screenshots-26.3`.
+
+Things that cost time before:
+
+- 26.3 uses SDL3 instead of GLFW. `Platform.warpCursor` does nothing there, and shared code must not touch GLFW classes.
+- `MouseHandler.onMove` has a different signature per version, so `CursorMixin` has two hooks with `require = 0`. A wrong hook there fails silently; `CursorTest` catches it.
+- Open screens with `Platform.setScreen`, not `mc.setScreen`.
+- `CameraMixin` must stay `@ModifyReturnValue`. Replacing the value outright broke Zoomify.
+- A class that touches Minecraft can fail to load in unit tests. Keep the maths in classes of its own.
+- The mixin check in `.github/workflows/build.yml` lists the Minecraft methods the mod hooks into. Update it when you add a mixin.
+
+## Releasing
+
+Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`: Greenhouse Tool had releases with the wrong jars because it didn't.

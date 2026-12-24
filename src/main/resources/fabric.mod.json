@@ -27,5 +27,7 @@
     "minecraft": "${minecraft_dependency}",
     "java": ">=25"
   },
-  "suggests": {}
+  "breaks": {
+    "greenhouse-tool": "<1.20.0"
+  }
 }

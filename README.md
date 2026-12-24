@@ -11,7 +11,7 @@ Split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool)
 | Jar | `universal-tool-<ver>+26.2.jar` | `universal-tool-<ver>+26.3.jar` |
 | Fabric Loader | 0.19.3+ | 0.20.1+ |
 
-Plus Fabric API and Java 25. No other mods needed.
+Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse Tool, it has to be 1.20.0 or newer (older versions still contain these features themselves).
 
 ## Using it
 
