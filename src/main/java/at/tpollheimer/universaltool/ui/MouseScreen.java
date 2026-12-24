@@ -201,8 +201,9 @@ public class MouseScreen extends BaseScreen {
 		}
 		if (kind == MouseProblem.Kind.NO_PERMISSION && Os.current() == Os.LINUX) {
 			y += 4;
-			g.fill(x - 2, y - 2, x1 - 14, y + 34, Painter.alpha(0x000000, 0x80));
-			for (FormattedCharSequence line : g.wrap(UDEV_COMMAND, textW - 4)) {
+			List<FormattedCharSequence> command = g.wrap(UDEV_COMMAND, textW - 4);
+			g.fill(x - 2, y - 2, x1 - 14, y + 10 * command.size() + 1, Painter.alpha(0x000000, 0x80));
+			for (FormattedCharSequence line : command) {
 				g.text(line, x, y, t.good, false);
 				y += 10;
 			}
