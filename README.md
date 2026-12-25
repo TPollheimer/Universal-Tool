@@ -9,6 +9,8 @@ Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game m
 
 Split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool) (its 1.20.0). The first start takes your saved accounts, mouse backups, themes and these settings over from it.
 
+**Playing SkyBlock's Garden?** Our other mod, [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool), has greenhouse flows, a harvest tracker and plant timers ([download](https://github.com/TPollheimer/Greenhouse-Tool/releases/latest)). Both work together: `/ut` → General opens its settings.
+
 ## Requirements
 
 | | 26.2 | 26.3 |

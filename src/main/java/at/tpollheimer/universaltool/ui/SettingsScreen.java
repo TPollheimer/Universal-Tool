@@ -24,6 +24,7 @@ import at.tpollheimer.universaltool.util.Fmt;
  * right, grouped under small headings.
  */
 public class SettingsScreen extends BaseScreen {
+	private static final String GREENHOUSE_TOOL = "https://github.com/TPollheimer/Greenhouse-Tool/releases/latest";
 	private static final int ROW_H = 24;
 	private static final int SIDE_ITEM_H = 20;
 
@@ -38,7 +39,7 @@ public class SettingsScreen extends BaseScreen {
 	/** Groups that share a topic; every other group is its own topic. */
 	private static final java.util.Map<String, String> PAGE_OF = java.util.Map.ofEntries(
 			java.util.Map.entry("Look", "General"), java.util.Map.entry("Server textures", "General"), java.util.Map.entry("Files", "General"),
-			java.util.Map.entry("Menus", "General"),
+			java.util.Map.entry("Menus", "General"), java.util.Map.entry("Greenhouse Tool", "General"),
 			java.util.Map.entry("Drops that start the montage", "Memes"), java.util.Map.entry("How it plays", "Memes"),
 			java.util.Map.entry("Your meme files", "Memes"));
 
@@ -115,6 +116,17 @@ public class SettingsScreen extends BaseScreen {
 
 		section("Files");
 		rows.add(new Row("Config folder", "Settings, custom themes, mouse backups", new Action(() -> "Open", () -> Platform.openUri(UniversalTool.configDir().toUri().toString()), false)));
+
+		// The sister mod: its settings if it's installed, else where to get it
+		section("Greenhouse Tool");
+		boolean installed = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("greenhouse-tool");
+		rows.add(new Row("Greenhouse Tool", installed ? "Our mod for SkyBlock greenhouses is installed: open its settings (same as /ght settings)"
+				: "Our mod for SkyBlock greenhouses: flows, harvest tracker, plant timers. Opens its download page in your browser",
+				new Action(() -> installed ? "Open" : "Get it", () -> {
+					if (!installed) Platform.openUri(GREENHOUSE_TOOL);
+					else if (net.minecraft.client.Minecraft.getInstance().player == null) showToast("Join a world or server first");
+					else Platform.runCommand("ght settings"); // a client command: never sent to the server
+				}, false)));
 
 		section("Mouse");
 		rows.add(new Row("Your mouse", "DPI stages, polling rate, lighting and button layout, saved on the mouse (only supported mice)",
