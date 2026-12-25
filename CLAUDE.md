@@ -22,7 +22,7 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.0.0 was released on 2026-12-25 from the old `main`** (no icon, no general mouse drivers, no memes). Everything since is on the branch `mouse-drivers` and becomes **1.1.0**. It gets merged into `main` once the owner has saved a change to his real Kone Aimo with it.
+**1.1.0 was released on 2026-12-25 from the branch `mouse-drivers`** (1.0.0 came from the old `main`). `main` is still the 1.0.0 code until the owner agrees to merge, so **a release has to target `mouse-drivers`**. What comes after is 1.2.0. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
@@ -52,7 +52,7 @@ Suggested order:
 4. **Drivers, one brand at a time.** Places to read (check the license of each first): libratbag and Solaar (Logitech HID++), OpenRazer (Razer), rivalcfg (SteelSeries), libratbag for others. Start with DPI and polling rate, then lighting, then buttons.
 5. **Permissions.** On Linux each vendor needs a udev rule; the screen already shows and copies one. On Windows, check whether the vendor's own app holds the device.
 
-Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protocol was found. The related Kone Pro Air (project konectl) uses a different one. It needs the owner's "Copy details" output and probably a USB capture of Swarm II.
+Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protocol was found. The related Kone Pro Air (project konectl) uses a different one. Its dongle is `10f5:5007` (issue #1). Swarm II's protocol for the Vulcan II keyboard was worked out in Raindancer118/vulcan-ii-linux: compare that first (and check its license). It needs the owner's "Copy details" output and probably a USB capture of Swarm II.
 
 ## Code map
 

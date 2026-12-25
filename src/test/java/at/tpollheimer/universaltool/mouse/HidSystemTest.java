@@ -97,18 +97,45 @@ class HidSystemTest {
 		assertEquals(2, found.getFirst().interfaces().size());
 	}
 
-	@Test
-	void reportLinks() {
-		var f = new MouseFinder.Found("Räzer & Co #1 + \"x\"", 0x1532, 0x0099, List.of(new MouseFinder.Interface("/dev/hidraw3", 0, "summary\n", "aa".repeat(4000))));
-		String url = MouseReport.support(f, "Universal Tool 1.0.0");
-		assertTrue(url.startsWith("https://github.com/TPollheimer/Universal-Tool/issues/new?title="), url);
-		assertTrue(url.length() < 2000, "too long for Windows: " + url.length());
+	private static String decode(String url) {
 		String query = URI.create(url).getRawQuery();
 		assertEquals(2, query.split("&").length); // nothing in the name breaks out of its parameter
-		String text = URLDecoder.decode(query, StandardCharsets.UTF_8);
-		assertTrue(text.contains("Mouse support: Räzer & Co #1 + \"x\" (1532:0099)"), text);
+		return URLDecoder.decode(query, StandardCharsets.UTF_8);
+	}
+
+	/** A dongle with four interfaces, about as much as a real gaming mouse has: everything is in the link. */
+	@Test
+	void reportsHaveTheDetailsInThem() {
+		var parts = new java.util.ArrayList<MouseFinder.Interface>();
+		for (int i = 0; i < 4; i++) parts.add(new MouseFinder.Interface("/dev/hidraw" + i, i, "usage pages: 0x0001, 0xff02\nfeature 0x06: 63 bytes\n", "0601ff0901a1".repeat(35)));
+		var f = new MouseFinder.Found("Turtle Beach Kone II Air Dongle", 0x10F5, 0x5007, parts);
+		for (Os os : new Os[] {Os.LINUX, Os.MAC}) {
+			MouseReport.Link link = MouseReport.support(f, "Universal Tool 1.2.0", MouseReport.maxLength(os));
+			assertTrue(link.complete());
+			assertTrue(link.url().length() <= 7500);
+			assertTrue(decode(link.url()).contains(f.details().strip()));
+		}
+		// Windows: links are shorter, so the raw descriptors are left out and pasted
+		MouseReport.Link windows = MouseReport.support(f, "Universal Tool 1.2.0", MouseReport.maxLength(Os.WINDOWS));
+		assertFalse(windows.complete());
+		assertTrue(windows.url().length() <= 2000);
+		String text = decode(windows.url());
+		assertTrue(text.contains("feature 0x06: 63 bytes"), text);
+		assertFalse(text.contains("descriptor: "), text);
+		assertTrue(text.contains("please paste"), text);
+	}
+
+	@Test
+	void reportLinks() {
+		var f = new MouseFinder.Found("Räzer & Co #1 + \"x\" ```", 0x1532, 0x0099, List.of(new MouseFinder.Interface("/dev/hidraw3", 0, "summary\n".repeat(2000), "aa".repeat(9000))));
+		MouseReport.Link link = MouseReport.support(f, "Universal Tool 1.0.0");
+		assertFalse(link.complete()); // far too much: only the paste line
+		assertTrue(link.url().startsWith("https://github.com/TPollheimer/Universal-Tool/issues/new?title="), link.url());
+		assertTrue(link.url().length() < 2000, "too long for Windows: " + link.url().length());
+		String text = decode(link.url());
+		assertTrue(text.contains("Mouse support: Räzer & Co #1 + \"x\" ``` (1532:0099)"), text);
 		assertTrue(text.contains("Universal Tool 1.0.0"), text);
-		assertFalse(text.contains("hidraw")); // the details go through the clipboard
+		assertTrue(text.contains("please paste"), text);
 		String problem = MouseReport.problem(null, "x".repeat(5000), "v");
 		assertTrue(problem.length() < 2000);
 		assertNotNull(URI.create(problem));

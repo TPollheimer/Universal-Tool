@@ -278,8 +278,8 @@ public class MouseScreen extends BaseScreen {
 	/** A mouse without a driver: what to do, and its read-only details. */
 	private void drawUnsupported(Painter p, Gfx g, Theme t, MouseFinder.Found f, int x, int y, int x1, int y1) {
 		int textW = x1 - 14 - x;
-		String body = "The mod can't change this mouse, so it doesn't write anything to it. Want it supported? \"Report on GitHub\" copies the details below and opens a new issue "
-				+ "in your browser: paste them there and submit it (needs a GitHub account). Nothing is sent by itself.";
+		String body = "The mod can't change this mouse, so it doesn't write anything to it. Want it supported? \"Report on GitHub\" opens a new issue in your browser with the "
+				+ "details below already in it: you only have to submit it (needs a GitHub account). Nothing is sent by itself.";
 		if (f.name().toLowerCase(java.util.Locale.ROOT).contains("kone ii")) {
 			body += " Meanwhile, without any app: hold the left, middle and right buttons and the DPI button (DPI+ on the wired Kone II) for 3 seconds to change DPI, polling rate and lighting on the mouse itself (Turtle Beach's driverless setup).";
 		}
@@ -303,10 +303,13 @@ public class MouseScreen extends BaseScreen {
 		y += 6;
 		int bx = x;
 		bx += p.button(bx, y, 0, "Report on GitHub", t.accentPrimary, true, true, () -> {
-			Platform.copy(f.details());
-			copied = true;
-			Platform.openUri(MouseReport.support(f, versions()));
-		}, "Copies the details and opens a new issue in your browser. You decide there whether to send it") + 4;
+			MouseReport.Link link = MouseReport.support(f, versions());
+			if (!link.complete()) { // too long for a link: the issue asks to paste them
+				Platform.copy(f.details());
+				copied = true;
+			}
+			Platform.openUri(link.url());
+		}, "Opens a new issue in your browser, already filled in. You decide there whether to send it") + 4;
 		bx += p.button(bx, y, 0, copied ? "Copied ✔" : "Copy details", t.accentPlots, false, true, () -> {
 			Platform.copy(f.details());
 			copied = true;

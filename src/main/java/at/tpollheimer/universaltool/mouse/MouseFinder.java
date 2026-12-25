@@ -30,12 +30,17 @@ public final class MouseFinder {
 
 		/** Everything for a support request, as plain text. */
 		public String details() {
+			return details(true);
+		}
+
+		/** Without the raw descriptors it's much shorter. */
+		String details(boolean descriptors) {
 			StringBuilder b = new StringBuilder();
 			b.append(name).append(" (USB ").append(usbId()).append(")\n");
 			for (Interface i : interfaces) {
 				b.append("interface ").append(i.number()).append(" ").append(i.node()).append(":\n");
 				b.append(i.descriptorSummary().indent(2));
-				if (!i.descriptorHex().isEmpty()) b.append("  descriptor: ").append(i.descriptorHex()).append('\n');
+				if (descriptors && !i.descriptorHex().isEmpty()) b.append("  descriptor: ").append(i.descriptorHex()).append('\n');
 			}
 			return b.toString();
 		}

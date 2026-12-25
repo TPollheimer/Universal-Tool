@@ -48,7 +48,7 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
   ```
 
 - **Safety:** before the first write ever, all 5 profiles are backed up to `config/universal-tool/mouse-backups/` ("Back up now" makes more, "Restore last backup" writes the newest back). Only the settings and button reports are written, never firmware; each write is read back and compared. The scroll wheel's slots can't be disabled, and saving a profile without any left click asks twice.
-- **Other mice:** any other USB or Bluetooth mouse is named with a warning that it isn't supported yet. **Report on GitHub** copies its read-only details and opens a new issue in your browser, where you paste them and decide whether to send it. The mod sends nothing by itself and writes nothing to the mouse.
+- **Other mice:** any other USB or Bluetooth mouse is named with a warning that it isn't supported yet. **Report on GitHub** opens a new issue in your browser with its read-only details already filled in, and you decide whether to send it. The mod sends nothing by itself and writes nothing to the mouse.
 - No macros: one action per button, so nothing plays itself.
 - Java may print a one-line "restricted method" warning in the log the first time the mod opens the mouse. That's expected.
 
