@@ -17,6 +17,9 @@
   "entrypoints": {
     "client": [
       "at.tpollheimer.universaltool.UniversalTool"
+    ],
+    "waypointer:api": [
+      "at.tpollheimer.universaltool.record.Waypointer::ready"
     ]
   },
   "mixins": [

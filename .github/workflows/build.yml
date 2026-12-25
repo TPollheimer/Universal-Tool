@@ -70,6 +70,11 @@ jobs:
             if grep -qF "$m" hook-members.txt; then echo "ok   $m"; else echo "MISSING $m"; fail=1; fi
           done
           grep -E "turnPlayer\(" hook-members.txt || { echo "MISSING MouseHandler.turnPlayer"; fail=1; }
+          # Route recorder: clicks and changed blocks
+          javap -p -cp "$JAR" net.minecraft.client.Minecraft net.minecraft.client.multiplayer.ClientLevel > record-members.txt
+          for m in "boolean startAttack()" "void startUseItem()" "void sendBlockUpdated(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.state.BlockState, int)"; do
+            if grep -qF "$m" record-members.txt; then echo "ok   $m"; else echo "MISSING $m"; fail=1; fi
+          done
           exit $fail
 
       - name: Upload jar

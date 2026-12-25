@@ -19,7 +19,7 @@ import at.tpollheimer.universaltool.ui.SettingsScreen;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class ScreenshotTest implements FabricClientGameTest {
-	private static final String[] PAGES = {"General", "Mouse", "Etherwarp zoom", "Accounts", "Memes", "Greenhouse"};
+	private static final String[] PAGES = {"General", "Mouse", "Etherwarp zoom", "Route recorder", "Accounts", "Memes", "Greenhouse"};
 
 	@Override
 	public void runTest(ClientGameTestContext context) {

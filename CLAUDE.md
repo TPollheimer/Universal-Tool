@@ -29,6 +29,7 @@ README.md describes the features for players. This file is what you need to work
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
+| Route recorder (`/ut record`), new in 1.2.0 | Unit tests and an in-game test. The part that reads Waypointer's route was only tested with a stand-in, and nothing yet on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -69,6 +70,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 | `config/ModConfig`, `util/Migration` | Settings, and taking them over from Greenhouse Tool once |
 | `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (its reports), `AimoSettings` / `AimoButtons` (reports to and from bytes), `HidSystem` / `HidDevice` with `LinuxHid`, `WindowsHid`, `MacHid`, `Os`, `MouseFinder` (all mice), `MouseReport` (issue links), `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
+| `record/` | `Recorder` (watches the game), `RecordLog` (writes the file, counts warps; no Minecraft classes), `Waypointer` (reads its route through its public API by name, no dependency) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
 | `meme/`, `mixin/HudMixin` | `GemstoneMeme` (triggers, drawing), `DropText` (reads drop messages), `FrameClip` (your own clips); `HudMixin` hides the HUD during the montage |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
@@ -79,6 +81,12 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - `GemstoneMeme.elsewhere()`: while an installed Greenhouse Tool still has its own `GemstoneMeme` class, this mod leaves gemstones and drops to it. Without that, both would play.
 - The files in `meme/` are copied once (`importedMemeFiles`), so a clip deleted here doesn't come back.
 - **Never put the owner's meme files (clips, sounds) in the repo.** Tests make their own.
+
+### Route recorder
+
+- **Why:** the owner wants to know what costs him time when foraging fig trees on Galatea (warping with etherwarp between Waypointer waypoints). He sends a recording, you analyse it, then he decides what gets built. A better route drawn as a line is an idea for after that.
+- The file starts with a legend of its lines. The recorder only watches; keep names, chat text and server addresses out of it.
+- Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
 ### Mouse drivers
 

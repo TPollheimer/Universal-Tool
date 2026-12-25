@@ -70,7 +70,7 @@ public final class EtherwarpZoom {
 		return false;
 	}
 
-	static boolean isEtherwarpItem(ItemStack stack) {
+	public static boolean isEtherwarpItem(ItemStack stack) {
 		if (stack.isEmpty()) return false;
 		return switch (SkyBlock.itemId(stack)) {
 			case "ASPECT_OF_THE_END", "ASPECT_OF_THE_VOID" -> SkyBlock.intValue(stack, "ethermerge") == 1;

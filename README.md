@@ -69,6 +69,12 @@ Sign-in uses Prism Launcher's Microsoft app id, since Mojang only lets approved 
 
 Sneak with an Aspect of the End/Void that has the Etherwarp Merger and the view zooms in smoothly; let go and it zooms back out. It only zooms when you aim at a block you could warp to: at least 24 blocks away (adjustable) and at most 61 (etherwarp's reach with Tuned Transmission). Settings → Etherwarp zoom: on/off, distances, how far (default 60 %), how smooth (default 0.10 s) and how fast the mouse turns while zoomed (default 50 %). Only the field of view changes. It stacks with Zoomify and other zoom mods, and stays out of the way while their zoom key is held.
 
+### Route recorder
+
+`/ut record` (or a key you bind, or Settings → Route recorder) starts a recording, the same again stops it. It writes down where you stand and look, your keys and clicks, warps, logs that disappear near you, mana, tree gifts and, if you use [Waypointer](https://github.com/ethanrjs/waypointer), the route it's showing. When it stops, chat shows how many etherwarps worked and how long they took. The file (`config/universal-tool/recordings/*.csv`) is plain text for looking at what costs you time.
+
+It only watches: it changes nothing you do and sends nothing anywhere. Names, chat text and the server's address aren't in the file. A recording stops by itself after 10 minutes or when you change worlds.
+
 ### Menus open with the cursor in the middle
 
 When a menu opens while you're still moving the mouse, movement that's still on its way in could drag the cursor off. For the next frame after a menu opens from playing (at most 50 ms), that movement is dropped and the cursor stays in the middle. Moving between menus keeps the cursor where it was. Settings → General → Menus.
@@ -87,7 +93,7 @@ This moved here from Greenhouse Tool in 1.1.0. The first start copies your setti
 
 ## Staying within Hypixel's rules
 
-Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
 
 ## Building and testing
 

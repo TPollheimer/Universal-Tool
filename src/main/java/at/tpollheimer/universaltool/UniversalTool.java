@@ -31,6 +31,7 @@ import at.tpollheimer.universaltool.accounts.SessionSwitcher;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
 import at.tpollheimer.universaltool.meme.GemstoneMeme;
+import at.tpollheimer.universaltool.record.Recorder;
 import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
 import at.tpollheimer.universaltool.ui.AccountsScreen;
@@ -48,7 +49,7 @@ public class UniversalTool implements ClientModInitializer {
 	public static final String NAMESPACE = "universal_tool";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Universal Tool");
 
-	private static BooleanSupplier openKey;
+	private static BooleanSupplier openKey, recordKey;
 	private static Screen pendingScreen;
 
 	@Override
@@ -61,6 +62,7 @@ public class UniversalTool implements ClientModInitializer {
 		if (!Themes.select(ModConfig.get().theme)) ModConfig.get().theme = Themes.current().id;
 
 		openKey = Platform.registerKey(NAMESPACE, "key.universal_tool.open", Platform.UNBOUND);
+		recordKey = Platform.registerKey(NAMESPACE, "key.universal_tool.record", Platform.UNBOUND);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (pendingScreen != null) {
@@ -70,21 +72,28 @@ public class UniversalTool implements ClientModInitializer {
 			while (openKey.getAsBoolean()) {
 				if (Platform.screen() == null) Platform.setScreen(new SettingsScreen(null));
 			}
+			while (recordKey.getAsBoolean()) Recorder.toggle();
 			EtherwarpZoom.tick();
+			Recorder.tick();
 			GemstoneMeme.tick();
 		});
-		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ModConfig.save());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+			Recorder.stop(null);
+			ModConfig.save();
+		});
 
 		// MODIFY_GAME runs for every message, even ones another mod hides afterwards
 		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
 			try {
 				GemstoneMeme.onMessage(message, overlay);
+				Recorder.onMessage(message);
 			} catch (Exception e) {
 				LOGGER.warn("Couldn't read a chat message", e);
 			}
 			return message;
 		});
 		Platform.registerHud(NAMESPACE, "meme", GemstoneMeme::render);
+		Platform.registerHud(NAMESPACE, "recorder", Recorder::render);
 
 		// Accounts: remember who the launcher started us as, and add an "Accounts" button to the title and server list
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SessionSwitcher.rememberLaunchUser());
@@ -123,6 +132,15 @@ public class UniversalTool implements ClientModInitializer {
 				.then(ClientCommands.literal("settings").executes(ctx -> open(new SettingsScreen(null))))
 				.then(ClientCommands.literal("mouse").executes(ctx -> open(new MouseScreen(null))))
 				.then(ClientCommands.literal("accounts").executes(ctx -> open(new AccountsScreen(null))))
+				.then(ClientCommands.literal("record")
+						.executes(ctx -> {
+							Recorder.toggle();
+							return Command.SINGLE_SUCCESS;
+						})
+						.then(ClientCommands.literal("folder").executes(ctx -> {
+							Recorder.openFolder();
+							return Command.SINGLE_SUCCESS;
+						})))
 				.then(ClientCommands.literal("meme")
 						.then(ClientCommands.literal("cat").executes(ctx -> {
 							GemstoneMeme.loadNow();

@@ -15,6 +15,7 @@ import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
 import at.tpollheimer.universaltool.meme.GemstoneMeme;
+import at.tpollheimer.universaltool.record.Recorder;
 import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
 import at.tpollheimer.universaltool.util.Fmt;
@@ -33,6 +34,7 @@ public class SettingsScreen extends BaseScreen {
 			{"General", "Look, menus, server textures and the mod's files"},
 			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
 			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
+			{"Route recorder", "Writes down how you play a route, to find what costs time"},
 			{"Accounts", "Switching Minecraft accounts"},
 			{"Memes", "Gemstone cat and the big-drop montage"},
 			{"Greenhouse", "Looking for the greenhouse features? They're in Greenhouse Tool"}};
@@ -143,6 +145,14 @@ public class SettingsScreen extends BaseScreen {
 				() -> cfg.etherZoomTime <= 0 ? "instant" : String.format(java.util.Locale.ROOT, "%.2f s", cfg.etherZoomTime),
 				() -> cfg.etherZoomTime = Math.max(0, Math.round((cfg.etherZoomTime - 0.05) * 100) / 100.0),
 				() -> cfg.etherZoomTime = Math.min(1, Math.round((cfg.etherZoomTime + 0.05) * 100) / 100.0))));
+
+		section("Route recorder");
+		rows.add(new Row("Record", "Your position, aim, keys, clicks, warps, logs that disappear and Waypointer's route. No names, no chat. /ut record does the same",
+				new Action(() -> Recorder.running() ? "Stop" : "Start", () -> {
+					Platform.setScreen(null);
+					Recorder.toggle();
+				}, false)));
+		rows.add(new Row("Your recordings", "They stay on your computer until you share or delete them", new Action(() -> "Open", Recorder::openFolder, false)));
 
 		section("Accounts");
 		rows.add(new Row("Accounts button", "On the title screen and the server list", toggle(() -> cfg.accountsButtonOnTitle, v -> cfg.accountsButtonOnTitle = v)));
