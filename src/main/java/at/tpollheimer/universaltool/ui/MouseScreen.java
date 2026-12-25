@@ -523,6 +523,8 @@ public class MouseScreen extends BaseScreen {
 		int py = Math.max(top, (top + y1 - h) / 2);
 		hits.add(0, 0, width, height, this::closePicker, null);
 		g.fill(x0 + 1, top - 2, x1 - 1, y1 - 1, Painter.alpha(0x000000, 0x90));
+		g.fill(px + 8, py, px + w - 8, py + h, 0xFF000000 | t.panel.fill); // some themes' panels are see-through
+		g.fill(px, py + 8, px + w, py + h - 8, 0xFF000000 | t.panel.fill);
 		p.panel(t.panel, px, py, px + w, py + h);
 		hits.add(px, py, w, h, () -> {
 		}, null);

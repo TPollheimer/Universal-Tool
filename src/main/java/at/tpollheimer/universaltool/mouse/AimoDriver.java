@@ -26,9 +26,9 @@ public final class AimoDriver implements MouseDriver {
 
 	private static List<MouseCaps.Group> groups() {
 		return List.of(new MouseCaps.Group("Mouse", "Clicks and side buttons", List.of(1, 2, 3, 4, 8, 7)),
-				new MouseCaps.Group("Scroll", "Like turning or tilting the wheel", List.of(13, 14, 9, 10)),
-				new MouseCaps.Group("DPI", "Mouse speed: the 5 stages", List.of(21, 22, 20)),
-				new MouseCaps.Group("Profile", "Switch the mouse's profile", List.of(17, 18, 16)),
+				new MouseCaps.Group("Scroll", "Like the mouse wheel", List.of(13, 14, 9, 10)),
+				new MouseCaps.Group("DPI", "How fast it moves", List.of(21, 22, 20)),
+				new MouseCaps.Group("Profile", "Profiles 1 to 5", List.of(17, 18, 16)),
 				new MouseCaps.Group("Media", "Music and volume", List.of(35, 33, 34, 36, 38, 39, 37)),
 				new MouseCaps.Group("Other", "Second layer, or nothing", List.of(AimoButtons.EASY_SHIFT, 0)));
 	}
