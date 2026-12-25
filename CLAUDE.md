@@ -57,7 +57,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - Interface 0 is a boot keyboard, 1 the mouse. Interface 1 also has a 63-byte feature report `03` (page FF00), input `01` with 5 extra vendor bytes and input `06` (7 bytes, FF02). Interface 2 (FF02, no report id) has 8-byte input, output and feature reports.
 - The settings most likely travel through feature `03` on interface 1 or through interface 2. What the bytes mean isn't known, so nothing is sent.
 - It isn't any of the related protocols: Vulcan II (features `04` to `13`, page FF01), Kone Pro Air (64-byte output reports without an id, page FF00), Kone Aimo (features `04` to `0E`). OpenMouse-Project/mouse-protocol (AGPL-3.0) doesn't have it either.
-- Next step: a USB capture of Swarm II (Windows, or a Windows VM with the dongle passed through and usbmon/Wireshark on Linux), one setting changed at a time.
+- **To do, put off by the owner on 2026-12-25:** first look at the mouse's details when it's plugged in by cable (it may have another USB id). Then a USB capture of Swarm II (Windows, or a Windows VM with the dongle passed through and usbmon/Wireshark on Linux), one setting changed at a time.
 
 ## Code map
 
