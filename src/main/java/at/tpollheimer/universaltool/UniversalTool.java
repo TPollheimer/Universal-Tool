@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
@@ -29,6 +30,7 @@ import net.minecraft.network.chat.Component;
 import at.tpollheimer.universaltool.accounts.SessionSwitcher;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.meme.GemstoneMeme;
 import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
 import at.tpollheimer.universaltool.ui.AccountsScreen;
@@ -38,7 +40,7 @@ import at.tpollheimer.universaltool.zoom.EtherwarpZoom;
 
 /**
  * Universal Tool: client tools that aren't tied to one game mode. Your mouse's settings in game, an account switcher,
- * the etherwarp zoom, menus that open with the cursor in the middle and server packs that stay loaded. Split off from
+ * the etherwarp zoom, menus that open with the cursor in the middle, server packs that stay loaded and the gemstone memes. Split off from
  * Greenhouse Tool (its 1.20.0); the first start takes your accounts, mouse backups and settings over from it.
  */
 public class UniversalTool implements ClientModInitializer {
@@ -53,6 +55,8 @@ public class UniversalTool implements ClientModInitializer {
 	public void onInitializeClient() {
 		for (String line : at.tpollheimer.universaltool.util.Migration.fromGreenhouseTool(configDir(), configDir().resolveSibling("greenhouse-tool"))) LOGGER.info(line);
 		ModConfig.load();
+		takeMemeFilesOver();
+		GemstoneMeme.loadInBackground();
 		Themes.load(configDir().resolve("themes"));
 		if (!Themes.select(ModConfig.get().theme)) ModConfig.get().theme = Themes.current().id;
 
@@ -67,8 +71,20 @@ public class UniversalTool implements ClientModInitializer {
 				if (Platform.screen() == null) Platform.setScreen(new SettingsScreen(null));
 			}
 			EtherwarpZoom.tick();
+			GemstoneMeme.tick();
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ModConfig.save());
+
+		// MODIFY_GAME runs for every message, even ones another mod hides afterwards
+		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+			try {
+				GemstoneMeme.onMessage(message, overlay);
+			} catch (Exception e) {
+				LOGGER.warn("Couldn't read a chat message", e);
+			}
+			return message;
+		});
+		Platform.registerHud(NAMESPACE, "meme", GemstoneMeme::render);
 
 		// Accounts: remember who the launcher started us as, and add an "Accounts" button to the title and server list
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SessionSwitcher.rememberLaunchUser());
@@ -88,12 +104,60 @@ public class UniversalTool implements ClientModInitializer {
 		LOGGER.info("Universal Tool loaded for Minecraft {}, theme {}", Platform.MC_VERSION, Themes.current().id);
 	}
 
+	/** Once: copies your meme files from Greenhouse Tool's config folder. If that fails, the next start tries again. */
+	private static void takeMemeFilesOver() {
+		if (ModConfig.get().importedMemeFiles) return;
+		try {
+			int n = at.tpollheimer.universaltool.util.Migration.memeFiles(configDir(), configDir().resolveSibling("greenhouse-tool"));
+			if (n > 0) LOGGER.info("Took {} meme file(s) over from Greenhouse Tool", n);
+			ModConfig.get().importedMemeFiles = true;
+			ModConfig.save();
+		} catch (java.io.IOException e) {
+			LOGGER.warn("Couldn't copy the meme files from Greenhouse Tool: {}", e.toString());
+		}
+	}
+
 	private static LiteralArgumentBuilder<FabricClientCommandSource> commands(String name) {
 		return ClientCommands.literal(name)
 				.executes(ctx -> open(new SettingsScreen(null)))
 				.then(ClientCommands.literal("settings").executes(ctx -> open(new SettingsScreen(null))))
 				.then(ClientCommands.literal("mouse").executes(ctx -> open(new MouseScreen(null))))
 				.then(ClientCommands.literal("accounts").executes(ctx -> open(new AccountsScreen(null))))
+				.then(ClientCommands.literal("meme")
+						.then(ClientCommands.literal("cat").executes(ctx -> {
+							GemstoneMeme.loadNow();
+							GemstoneMeme.onGemBroken(net.minecraft.world.item.Items.STAINED_GLASS.red());
+							return Command.SINGLE_SUCCESS;
+						}))
+						.then(ClientCommands.literal("glossy").executes(ctx -> {
+							GemstoneMeme.loadNow();
+							GemstoneMeme.glossyTest();
+							return Command.SINGLE_SUCCESS;
+						}))
+						.then(ClientCommands.literal("dye").executes(ctx -> {
+							GemstoneMeme.loadNow();
+							GemstoneMeme.onDye("Wild Strawberry Dye", net.minecraft.world.item.ItemStack.EMPTY);
+							return Command.SINGLE_SUCCESS;
+						}))
+						.then(ClientCommands.literal("phoenix").executes(ctx -> {
+							GemstoneMeme.loadNow();
+							GemstoneMeme.onRare(at.tpollheimer.universaltool.meme.DropText.Rare.PHOENIX, net.minecraft.world.item.ItemStack.EMPTY);
+							return Command.SINGLE_SUCCESS;
+						}))
+						.then(ClientCommands.literal("dragon").executes(ctx -> {
+							GemstoneMeme.loadNow();
+							GemstoneMeme.onRare(at.tpollheimer.universaltool.meme.DropText.Rare.ENDER_DRAGON, net.minecraft.world.item.ItemStack.EMPTY);
+							return Command.SINGLE_SUCCESS;
+						}))
+						.then(ClientCommands.literal("daedalus").executes(ctx -> {
+							GemstoneMeme.loadNow();
+							GemstoneMeme.onRare(at.tpollheimer.universaltool.meme.DropText.Rare.DAEDALUS_STICK, net.minecraft.world.item.ItemStack.EMPTY);
+							return Command.SINGLE_SUCCESS;
+						}))
+						.then(ClientCommands.literal("reload").executes(ctx -> {
+							feedback(ctx.getSource(), "Meme files: " + GemstoneMeme.loadFiles() + ".");
+							return Command.SINGLE_SUCCESS;
+						})))
 				.then(ClientCommands.literal("theme")
 						.executes(ctx -> {
 							StringBuilder sb = new StringBuilder("Themes: ");

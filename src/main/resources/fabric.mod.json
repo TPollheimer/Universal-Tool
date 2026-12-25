@@ -3,7 +3,7 @@
   "id": "universal-tool",
   "version": "${version}",
   "name": "Universal Tool",
-  "description": "Client tools for Minecraft 26.x: your gaming mouse's settings in game (DPI, lighting, buttons), an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, and server packs that stay loaded.",
+  "description": "Client tools for Minecraft 26.x: your gaming mouse's settings in game (DPI, lighting, buttons), an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, server packs that stay loaded, and a gemstone meme.",
   "authors": [
     "TPollheimer"
   ],

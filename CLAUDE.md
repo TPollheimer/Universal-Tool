@@ -21,7 +21,7 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.0.0 is on `main` and CI is green on both versions. It has not been released yet.** The name can still change before the first release.
+**1.0.0 was released on 2026-12-25 from the old `main`** (no icon, no general mouse drivers, no memes). Everything since is on the branch `mouse-drivers` and becomes **1.1.0**. It gets merged into `main` once the owner has saved a change to his real Kone Aimo with it.
 
 | Feature | Checked how |
 |---|---|
@@ -30,6 +30,7 @@ README.md describes the features for players. This file is what you need to work
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
+| Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
 | Taking settings over from Greenhouse Tool | Unit tests |
 
 ## Next task: many mice
@@ -63,7 +64,15 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protoco
 | `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (its reports), `AimoSettings` / `AimoButtons` (reports to and from bytes), `HidSystem` / `HidDevice` with `LinuxHid`, `WindowsHid`, `MacHid`, `Os`, `MouseFinder` (all mice), `MouseReport` (issue links), `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
+| `meme/`, `mixin/HudMixin` | `GemstoneMeme` (triggers, drawing), `DropText` (reads drop messages), `FrameClip` (your own clips); `HudMixin` hides the HUD during the montage |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
+
+### Memes
+
+- The sound names stay `greenhouse_tool:meme.x`: the owner's resource pack and his clips' `.json` files use them.
+- `GemstoneMeme.elsewhere()`: while an installed Greenhouse Tool still has its own `GemstoneMeme` class, this mod leaves gemstones and drops to it. Without that, both would play.
+- The files in `meme/` are copied once (`importedMemeFiles`), so a clip deleted here doesn't come back.
+- **Never put the owner's meme files (clips, sounds) in the repo.** Tests make their own.
 
 ### Mouse drivers
 

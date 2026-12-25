@@ -38,6 +38,23 @@ public final class ModConfig {
 	/** Seconds the zoom takes in and out. */
 	public double etherZoomTime = 0.1;
 
+	/** Meme: the gemstone cat and the drop montage. */
+	public boolean memeGemstones = true;
+	public boolean memeSound = true;
+	/** Speeds up the whole meme (cat and chaos): 1, 1.5, 2 or 3. */
+	public double memeSpeed = 1.0;
+	/** 1 = some chaos, 2 = more, 3 = MAXIMUM (all overlays at once, everything everywhere, sounds on top of each other). */
+	public int memeChaos = 3;
+	/** Which drops start the montage. */
+	public boolean memeGlossy = true, memeDyes = true, memePhoenix = true, memeEnderDragon = true, memeDaedalus = true;
+	/** All other HUDs (hotbar, chat, scoreboard, other mods) are hidden while the montage plays. */
+	public boolean memeHideHud = true;
+	/** The cat zooms into the camera when its 3 seconds are up. */
+	public boolean memeCatZoom = false;
+	/** The ending clip after the chaos, on its own switch and speed. */
+	public boolean memeEnding = true;
+	public double memeEndingSpeed = 1.0;
+
 	/** Azure app (client) ID for Microsoft sign-in; empty = the built-in one. */
 	public String msaClientId = "";
 	/** An "Accounts" button on the title screen and the server list. */
@@ -45,6 +62,8 @@ public final class ModConfig {
 
 	/** Settings were taken over from Greenhouse Tool once (they moved here in its 1.20.0). */
 	public boolean importedFromGreenhouseTool = false;
+	/** The same for the memes, which moved here later (in 1.1.0): their settings, and the files in meme/. */
+	public boolean importedMemeSettings = false, importedMemeFiles = false;
 
 	public static ModConfig get() {
 		return instance;
@@ -67,6 +86,10 @@ public final class ModConfig {
 		if (!instance.importedFromGreenhouseTool) {
 			importFromGreenhouseTool(instance, UniversalTool.configDir().resolveSibling("greenhouse-tool").resolve("config.json"));
 			instance.importedFromGreenhouseTool = true;
+		}
+		if (!instance.importedMemeSettings) {
+			importMemesFromGreenhouseTool(instance, UniversalTool.configDir().resolveSibling("greenhouse-tool").resolve("config.json"));
+			instance.importedMemeSettings = true;
 		}
 		instance.clamp();
 		save();
@@ -93,6 +116,29 @@ public final class ModConfig {
 		}
 	}
 
+	/** The meme settings, the same way. */
+	public static void importMemesFromGreenhouseTool(ModConfig into, Path greenhouseConfig) {
+		if (!Files.exists(greenhouseConfig)) return;
+		try {
+			JsonObject o = JsonParser.parseString(Files.readString(greenhouseConfig)).getAsJsonObject();
+			if (o.has("memeGemstones")) into.memeGemstones = o.get("memeGemstones").getAsBoolean();
+			if (o.has("memeSound")) into.memeSound = o.get("memeSound").getAsBoolean();
+			if (o.has("memeSpeed")) into.memeSpeed = o.get("memeSpeed").getAsDouble();
+			if (o.has("memeChaos")) into.memeChaos = o.get("memeChaos").getAsInt();
+			if (o.has("memeDyes")) into.memeDyes = o.get("memeDyes").getAsBoolean();
+			if (o.has("memeGlossy")) into.memeGlossy = o.get("memeGlossy").getAsBoolean();
+			if (o.has("memePhoenix")) into.memePhoenix = o.get("memePhoenix").getAsBoolean();
+			if (o.has("memeEnderDragon")) into.memeEnderDragon = o.get("memeEnderDragon").getAsBoolean();
+			if (o.has("memeDaedalus")) into.memeDaedalus = o.get("memeDaedalus").getAsBoolean();
+			if (o.has("memeHideHud")) into.memeHideHud = o.get("memeHideHud").getAsBoolean();
+			if (o.has("memeCatZoom")) into.memeCatZoom = o.get("memeCatZoom").getAsBoolean();
+			if (o.has("memeEnding")) into.memeEnding = o.get("memeEnding").getAsBoolean();
+			if (o.has("memeEndingSpeed")) into.memeEndingSpeed = o.get("memeEndingSpeed").getAsDouble();
+		} catch (Exception e) {
+			UniversalTool.LOGGER.warn("Couldn't take the meme settings over from Greenhouse Tool: {}", e.toString());
+		}
+	}
+
 	public static void save() {
 		try {
 			at.tpollheimer.universaltool.util.SafeFiles.write(file(), GSON.toJson(instance));
@@ -109,5 +155,8 @@ public final class ModConfig {
 		etherZoomMinDistance = Math.max(0, Math.min(50, etherZoomMinDistance));
 		etherZoomMaxDistance = Math.max(etherZoomMinDistance + 1, Math.min(61, etherZoomMaxDistance));
 		etherZoomTime = Math.max(0, Math.min(1, etherZoomTime));
+		memeChaos = Math.max(1, Math.min(3, memeChaos));
+		memeSpeed = Math.max(0.5, Math.min(4, memeSpeed));
+		memeEndingSpeed = Math.max(0.5, Math.min(4, memeEndingSpeed));
 	}
 }

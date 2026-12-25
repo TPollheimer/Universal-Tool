@@ -5,7 +5,7 @@
   <sub>Picture: <a href="https://commons.wikimedia.org/wiki/File:Observable_universe_pbudassi.png">Observable universe</a> by Pablo Carlos Budassi, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></sub>
 </p>
 
-Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game mode: your gaming mouse's settings in game, an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, and server packs that stay loaded.
+Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game mode: your gaming mouse's settings in game, an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, server packs that stay loaded, and a gemstone meme.
 
 Split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool) (its 1.20.0). The first start takes your saved accounts, mouse backups, themes and these settings over from it.
 
@@ -25,6 +25,7 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
 | `/ut` | Settings (also bindable to a key under Controls) |
 | `/ut mouse` | Your mouse's settings |
 | `/ut accounts` | Switch Minecraft accounts |
+| `/ut meme cat` / `glossy` / `dye` / `phoenix` / `dragon` / `daedalus` / `reload` | Try the meme, or reload your meme files |
 | `/ut theme [id]` | List or pick a theme |
 
 `/universaltool` works the same as `/ut`.
@@ -71,9 +72,17 @@ When a menu opens while you're still moving the mouse, movement that's still on 
 
 Server resource packs (like Hypixel's SkyBlock textures) stay loaded when you leave or switch servers, instead of being unloaded and loaded again each time. Settings → General → Server textures.
 
+### Meme: gemstone cat & drop montage
+
+Break a gemstone and a cat mines it in the top-right corner for 3 seconds (the next gemstone swaps in and restarts the timer; it can zoom into the camera at the end, off by default). A Glossy Gemstone, any SkyBlock dye, a Phoenix or Ender Dragon pet or a Daedalus Stick you drop sets off 10 seconds of MLG chaos, then an optional ending clip. While it plays, all other HUDs (hotbar, chat, scoreboard, other mods) are hidden. Settings → Memes: on/off, each kind of drop on/off, hide HUDs on/off, speed, ending on/off and its own speed, sounds. Try it with `/ut meme cat`, `/ut meme glossy` and `/ut meme dye`.
+
+Your own animations go in `config/universal-tool/meme/`, each a PNG strip (frames side by side) with a `.json` (`{"frames":120,"fps":12,"width":56,"height":96,"sound":"greenhouse_tool:meme.x"}`): `cat.png` (the cat), `overlay/*.png` (full-screen overlays during the chaos: `"loop":true` ones run the whole time, the others take turns in name order), `chaos/*.png` (small clips flying around the edges) and `ending.png` (after the chaos; `"fullscreen":true` fills the screen). Sounds come from a resource pack with `assets/greenhouse_tool/sounds.json` (still Greenhouse Tool's name, so packs made for it keep working). `/ut meme reload` picks up changes. None of these files are part of the mod.
+
+This moved here from Greenhouse Tool in 1.1.0. The first start copies your settings and everything in `config/greenhouse-tool/meme/` over, without overwriting anything. While your Greenhouse Tool still has the memes itself, it keeps playing them and Universal Tool stays quiet, so nothing plays twice.
+
 ## Staying within Hypixel's rules
 
-Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
 
 ## Building and testing
 

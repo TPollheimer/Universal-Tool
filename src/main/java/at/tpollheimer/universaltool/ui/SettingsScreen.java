@@ -14,6 +14,7 @@ import at.tpollheimer.universaltool.compat.BaseScreen;
 import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.meme.GemstoneMeme;
 import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
 import at.tpollheimer.universaltool.util.Fmt;
@@ -31,12 +32,15 @@ public class SettingsScreen extends BaseScreen {
 			{"General", "Look, menus, server textures and the mod's files"},
 			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
 			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
-			{"Accounts", "Switching Minecraft accounts"}};
+			{"Accounts", "Switching Minecraft accounts"},
+			{"Memes", "Gemstone cat and the big-drop montage"}};
 
 	/** Groups that share a topic; every other group is its own topic. */
 	private static final java.util.Map<String, String> PAGE_OF = java.util.Map.ofEntries(
 			java.util.Map.entry("Look", "General"), java.util.Map.entry("Server textures", "General"), java.util.Map.entry("Files", "General"),
-			java.util.Map.entry("Menus", "General"));
+			java.util.Map.entry("Menus", "General"),
+			java.util.Map.entry("Drops that start the montage", "Memes"), java.util.Map.entry("How it plays", "Memes"),
+			java.util.Map.entry("Your meme files", "Memes"));
 
 	/** The topic you had open last time. */
 	private static String lastPage = PAGES[0][0];
@@ -141,6 +145,44 @@ public class SettingsScreen extends BaseScreen {
 		section("Accounts");
 		rows.add(new Row("Accounts button", "On the title screen and the server list", toggle(() -> cfg.accountsButtonOnTitle, v -> cfg.accountsButtonOnTitle = v)));
 		rows.add(new Row("Manage accounts", "Add, import from Prism, switch", new Action(() -> "Accounts…", () -> Platform.setScreen(new AccountsScreen(this)), false)));
+
+		section("Memes");
+		rows.add(new Row("Gemstone cat & drop montage", "A cat mines every gemstone you break; a big drop goes full MLG",
+				toggle(() -> cfg.memeGemstones, v -> cfg.memeGemstones = v)));
+		if (GemstoneMeme.elsewhere()) {
+			rows.add(new Row("Greenhouse Tool still plays it", "Your Greenhouse Tool has the memes too, so it plays them, not Universal Tool. That changes by itself with a Greenhouse Tool without them.",
+					new Action(() -> "OK", () -> {
+					}, false)));
+		}
+		section("Drops that start the montage");
+		rows.add(new Row("Glossy Gemstone drops", "A Glossy Gemstone drop starts the montage", toggle(() -> cfg.memeGlossy, v -> cfg.memeGlossy = v)));
+		rows.add(new Row("Dye drops too", "Any dye you drop starts the montage", toggle(() -> cfg.memeDyes, v -> cfg.memeDyes = v)));
+		rows.add(new Row("Phoenix drops too", "A Phoenix pet drop starts the montage", toggle(() -> cfg.memePhoenix, v -> cfg.memePhoenix = v)));
+		rows.add(new Row("Ender Dragon drops too", "An Ender Dragon pet drop starts the montage", toggle(() -> cfg.memeEnderDragon, v -> cfg.memeEnderDragon = v)));
+		rows.add(new Row("Daedalus Stick drops too", "A Daedalus Stick drop starts the montage", toggle(() -> cfg.memeDaedalus, v -> cfg.memeDaedalus = v)));
+		section("How it plays");
+		rows.add(new Row("Hide other HUDs", "Hotbar, chat, scoreboard and other mods' HUDs vanish while it plays",
+				toggle(() -> cfg.memeHideHud, v -> cfg.memeHideHud = v)));
+		rows.add(new Row("Chaos", "How much happens at once on a Glossy drop", new Choice(
+				() -> switch (cfg.memeChaos) { case 1 -> "1 · some"; case 2 -> "2 · more"; default -> "3 · MAXIMUM"; },
+				() -> cfg.memeChaos = cfg.memeChaos >= 3 ? 1 : cfg.memeChaos + 1)));
+		rows.add(new Row("Cat zooms in at the end", "When its 3 seconds are up, the cat flies into the camera", toggle(() -> cfg.memeCatZoom, v -> cfg.memeCatZoom = v)));
+		rows.add(new Row("Meme speed", "Speeds up the cat and the chaos", new Choice(() -> speedLabel(cfg.memeSpeed), () -> cfg.memeSpeed = nextSpeed(cfg.memeSpeed))));
+		rows.add(new Row("Ending after the chaos", "Your ending clip (meme/ending.png) once the chaos is over", toggle(() -> cfg.memeEnding, v -> cfg.memeEnding = v)));
+		rows.add(new Row("Ending speed", "Speeds up just the ending", new Choice(() -> speedLabel(cfg.memeEndingSpeed), () -> cfg.memeEndingSpeed = nextSpeed(cfg.memeEndingSpeed))));
+		rows.add(new Row("Meme sounds", "Minecraft's own sounds: goat horn, hit dings, fireworks", toggle(() -> cfg.memeSound, v -> cfg.memeSound = v)));
+		section("Your meme files");
+		rows.add(new Row("Your own cat & chaos clips", "cat.png and chaos/*.png in config/universal-tool/meme", new Action(() -> "Open", () -> {
+			GemstoneMeme.loadFiles();
+			Platform.openUri(GemstoneMeme.folder().toUri().toString());
+		}, false)));
+		rows.add(new Row("Reload meme files", "After adding or changing them", new Action(() -> "Reload", () -> showToast("Loaded " + GemstoneMeme.loadFiles()), false)));
+		rows.add(new Row("Try it", "/ut meme cat, glossy, dye, phoenix, dragon, daedalus do the same", new Action(() -> "Glossy!", () -> {
+			Platform.setScreen(null);
+			GemstoneMeme.loadNow();
+			GemstoneMeme.onGemBroken(net.minecraft.world.item.Items.STAINED_GLASS.purple());
+			GemstoneMeme.glossyTest();
+		}, false)));
 	}
 
 	/** Starts a group of settings: under its topic, with a small heading if the topic has more than one group. */
@@ -154,11 +196,16 @@ public class SettingsScreen extends BaseScreen {
 		return new Toggle(get, set);
 	}
 
+	private static final double[] SPEEDS = {1, 1.5, 2, 3};
 
+	private static String speedLabel(double v) {
+		return (v == Math.rint(v) ? String.valueOf((int) v) : String.valueOf(v)) + "×";
+	}
 
-
-
-
+	private static double nextSpeed(double v) {
+		for (int i = 0; i < SPEEDS.length; i++) if (Math.abs(SPEEDS[i] - v) < 0.01) return SPEEDS[(i + 1) % SPEEDS.length];
+		return 1;
+	}
 
 	private void showToast(String text) {
 		toast = text;

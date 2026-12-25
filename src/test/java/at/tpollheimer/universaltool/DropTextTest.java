@@ -1,0 +1,63 @@
+package at.tpollheimer.universaltool;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import at.tpollheimer.universaltool.meme.DropText;
+
+class DropTextTest {
+	@Test
+	void ownDyeDropsCount() {
+		assertEquals("Wild Strawberry Dye", DropText.dyeDrop("RARE DROP! Wild Strawberry Dye (+342% ✯ Magic Find)", "Tobi"));
+		assertEquals("Mango Dye", DropText.dyeDrop("WOW! You found a Mango Dye!", "Tobi"));
+		assertEquals("Nyanza Dye", DropText.dyeDrop("WOW! [MVP+] Tobi found a Nyanza Dye #1,234!", "Tobi"));
+		assertEquals("Matcha Dye", DropText.dyeDrop("CRAZY RARE DROP! Matcha Dye", null));
+	}
+
+	@Test
+	void otherDyeTextDoesNot() {
+		assertNull(DropText.dyeDrop("WOW! [MVP+] SomeoneElse found a Nyanza Dye #1,234!", "Tobi"));
+		assertNull(DropText.dyeDrop("[MVP+] Tobi: wild strawberry dye when? Wild Strawberry Dye pls", "Tobi"));
+		assertNull(DropText.dyeDrop("[Bazaar] Bought 1x Wild Strawberry Dye for 40,000,000 coins!", "Tobi"));
+		assertNull(DropText.dyeDrop("You purchased Mango Dye for 12,000,000 coins!", "Tobi"));
+		assertNull(DropText.dyeDrop("[Greenhouse Tool] You found a Mango Dye!", "Tobi"));
+		assertNull(DropText.dyeDrop("[Universal Tool] You found a Mango Dye!", "Tobi"));
+		assertNull(DropText.dyeDrop("RARE DROP! Glossy Gemstone", "Tobi"));
+	}
+
+	@Test
+	void rareDrops() {
+		assertEquals(DropText.Rare.PHOENIX, DropText.rareDrop("PET DROP! Phoenix (+300% ✯ Magic Find)", "Tobi"));
+		assertEquals(DropText.Rare.DAEDALUS_STICK, DropText.rareDrop("RARE DROP! Daedalus Stick (+250 ✯ Magic Find)", "Tobi"));
+		assertEquals(DropText.Rare.ENDER_DRAGON, DropText.rareDrop("CRAZY RARE DROP! Ender Dragon", "Tobi"));
+		assertEquals(DropText.Rare.ENDER_DRAGON, DropText.rareDrop("WOW! You found an Ender Dragon!", "Tobi"));
+		assertNull(DropText.rareDrop("Autopet equipped your [Lvl 100] Ender Dragon! VIEW RULE", "Tobi"));
+		assertNull(DropText.rareDrop("You summoned your Phoenix!", "Tobi"));
+		assertNull(DropText.rareDrop("The Ender Dragon has been slain!", "Tobi"));
+		assertNull(DropText.rareDrop("[MVP+] Tobi: daedalus stick when? Daedalus Stick pls", "Tobi"));
+		assertNull(DropText.rareDrop("[Bazaar] Bought 1x Daedalus Stick for 30,000,000 coins!", "Tobi"));
+		assertNull(DropText.rareDrop("WOW! [MVP+] Someone found a Phoenix!", "Tobi"));
+	}
+
+	@Test
+	void rareItems() {
+		assertEquals(DropText.Rare.PHOENIX, DropText.rareItem("PET", "[Lvl 1] Phoenix"));
+		assertEquals(DropText.Rare.ENDER_DRAGON, DropText.rareItem("PET", "[Lvl 1] Ender Dragon"));
+		assertEquals(DropText.Rare.DAEDALUS_STICK, DropText.rareItem("DAEDALUS_STICK", "Daedalus Stick"));
+		assertNull(DropText.rareItem("PET", "[Lvl 100] Rose Dragon"));
+		assertNull(DropText.rareItem("DAEDALUS_AXE", "Daedalus Axe"));
+		assertNull(DropText.rareItem("PHOENIX_FEATHER", "Phoenix Feather"));
+	}
+
+	@Test
+	void dyeItems() {
+		assertTrue(DropText.isDye("DYE_WILD_STRAWBERRY", "Wild Strawberry Dye"));
+		assertTrue(DropText.isDye("", "Mango Dye"));
+		assertFalse(DropText.isDye("INK_SACK", "Ink Sack"));
+		assertFalse(DropText.isDye("INK_SACK", "Lime Dye")); // plain vanilla dye: no montage
+	}
+}

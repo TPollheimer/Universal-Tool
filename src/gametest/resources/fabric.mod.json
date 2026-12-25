@@ -8,7 +8,8 @@
     "fabric-client-gametest": [
       "at.tpollheimer.universaltool.gametest.ScreenshotTest",
       "at.tpollheimer.universaltool.gametest.ZoomTest",
-      "at.tpollheimer.universaltool.gametest.CursorTest"
+      "at.tpollheimer.universaltool.gametest.CursorTest",
+      "at.tpollheimer.universaltool.gametest.MemeTest"
     ]
   },
   "depends": {

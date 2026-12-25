@@ -60,6 +60,10 @@ jobs:
           for m in "void handleResourcePackPush(net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket)" "void handleResourcePackPop(net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket)" "void cleanupAfterDisconnect()" "ServerboundResourcePackPacket(java.util.UUID, net.minecraft.network.protocol.common.ServerboundResourcePackPacket\$Action)" "net.minecraft.network.Connection connection;" "java.lang.String hash()"; do
             if grep -qF "$m" pack-members.txt; then echo "ok   $m"; else echo "MISSING $m"; fail=1; fi
           done
+          # The montage hides the HUD
+          javap -p -cp "$JAR" net.minecraft.client.gui.Hud > hud-members.txt
+          m="public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.DeltaTracker)"
+          if grep -qF "$m" hud-members.txt; then echo "ok   $m"; else echo "MISSING $m"; fail=1; fi
           # Etherwarp zoom
           javap -p -cp "$JAR" net.minecraft.client.Camera net.minecraft.client.MouseHandler > hook-members.txt
           for m in "private float calculateFov(float)"; do

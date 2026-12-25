@@ -1,0 +1,3 @@
+{
+  "meme.airhorn": {"sounds": [{"name": "minecraft:entity.experience_orb.pickup", "type": "event"}]}
+}

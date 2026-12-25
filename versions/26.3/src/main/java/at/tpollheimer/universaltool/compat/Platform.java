@@ -137,7 +137,7 @@ public final class Platform {
 		try {
 			Identifier key = Identifier.parse(id);
 			var sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(key);
-			// Sounds from a resource pack (e.g. universal_tool:meme.clip1) aren't registered: play them by name
+			// Sounds from a resource pack (e.g. greenhouse_tool:meme.clip1) aren't registered: play them by name
 			if (sound == null) sound = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(key);
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
 		} catch (RuntimeException ignored) {

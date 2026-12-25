@@ -48,6 +48,48 @@ class MigrationTest {
 	}
 
 	@Test
+	void memeFilesComeOverWithoutOverwriting(@TempDir Path dir) throws Exception {
+		Path gh = dir.resolve("greenhouse-tool"), here = dir.resolve("universal-tool");
+		assertEquals(0, Migration.memeFiles(here, gh)); // no Greenhouse Tool
+		assertFalse(Files.exists(here));
+		Files.createDirectories(gh.resolve("meme/overlay/deeper"));
+		Files.createDirectories(gh.resolve("meme/chaos"));
+		Files.write(gh.resolve("meme/cat.png"), new byte[] {1, 2, 3});
+		String json = "{\"sound\":\"greenhouse_tool:meme.clip1\"}";
+		Files.writeString(gh.resolve("meme/overlay/a.json"), json);
+		Files.writeString(gh.resolve("meme/overlay/deeper/b.json"), "b");
+		Files.writeString(gh.resolve("meme/ending.json"), "theirs");
+		Files.createDirectories(here.resolve("meme"));
+		Files.writeString(here.resolve("meme/ending.json"), "mine");
+		Files.writeString(here.resolve("meme/cat.png.part"), "cut off"); // left from an interrupted copy
+
+		assertEquals(3, Migration.memeFiles(here, gh));
+		assertArrayEquals(new byte[] {1, 2, 3}, Files.readAllBytes(here.resolve("meme/cat.png")));
+		assertEquals(json, Files.readString(here.resolve("meme/overlay/a.json"))); // sound names stay
+		assertEquals("b", Files.readString(here.resolve("meme/overlay/deeper/b.json")));
+		assertEquals("mine", Files.readString(here.resolve("meme/ending.json")));
+		assertFalse(Files.exists(here.resolve("meme/cat.png.part")));
+		assertEquals("theirs", Files.readString(gh.resolve("meme/ending.json"))); // nothing changed over there
+		assertTrue(Files.exists(gh.resolve("meme/cat.png")));
+		assertEquals(0, Migration.memeFiles(here, gh));
+	}
+
+	@Test
+	void memeSettingsComeOver(@TempDir Path dir) throws Exception {
+		Path cfg = dir.resolve("config.json");
+		Files.writeString(cfg, "{\"theme\":\"lab\",\"memeGemstones\":false,\"memeSound\":false,\"memeSpeed\":2.0,\"memeChaos\":1,\"memeDyes\":false,\"memeGlossy\":false,"
+				+ "\"memePhoenix\":false,\"memeEnderDragon\":false,\"memeDaedalus\":false,\"memeHideHud\":false,\"memeCatZoom\":true,\"memeEnding\":false,\"memeEndingSpeed\":1.5}");
+		ModConfig c = new ModConfig();
+		ModConfig.importMemesFromGreenhouseTool(c, cfg);
+		assertFalse(c.memeGemstones || c.memeSound || c.memeDyes || c.memeGlossy || c.memePhoenix || c.memeEnderDragon || c.memeDaedalus || c.memeHideHud || c.memeEnding);
+		assertTrue(c.memeCatZoom);
+		assertEquals(2.0, c.memeSpeed);
+		assertEquals(1, c.memeChaos);
+		assertEquals(1.5, c.memeEndingSpeed);
+		assertEquals("glass", c.theme); // only the memes
+	}
+
+	@Test
 	void settingsComeOver(@TempDir Path dir) throws Exception {
 		Path cfg = dir.resolve("config.json");
 		Files.writeString(cfg, "{\"theme\":\"nightlab\",\"etherZoomPercent\":40,\"etherZoomMaxDistance\":57,\"centerCursor\":false,\"keepServerPacks\":false,"
