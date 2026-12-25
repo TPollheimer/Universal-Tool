@@ -52,7 +52,12 @@ Suggested order:
 4. **Drivers, one brand at a time.** Places to read (check the license of each first): libratbag and Solaar (Logitech HID++), OpenRazer (Razer), rivalcfg (SteelSeries), libratbag for others. Start with DPI and polling rate, then lighting, then buttons.
 5. **Permissions.** On Linux each vendor needs a udev rule; the screen already shows and copies one. On Windows, check whether the vendor's own app holds the device.
 
-Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protocol was found. The related Kone Pro Air (project konectl) uses a different one. Its dongle is `10f5:5007` (issue #1). Swarm II's protocol for the Vulcan II keyboard was worked out in Raindancer118/vulcan-ii-linux: compare that first (and check its license). It needs the owner's "Copy details" output and probably a USB capture of Swarm II.
+Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007`, from issue #1:
+
+- Interface 0 is a boot keyboard, 1 the mouse. Interface 1 also has a 63-byte feature report `03` (page FF00), input `01` with 5 extra vendor bytes and input `06` (7 bytes, FF02). Interface 2 (FF02, no report id) has 8-byte input, output and feature reports.
+- The settings most likely travel through feature `03` on interface 1 or through interface 2. What the bytes mean isn't known, so nothing is sent.
+- It isn't any of the related protocols: Vulcan II (features `04` to `13`, page FF01), Kone Pro Air (64-byte output reports without an id, page FF00), Kone Aimo (features `04` to `0E`). OpenMouse-Project/mouse-protocol (AGPL-3.0) doesn't have it either.
+- Next step: a USB capture of Swarm II (Windows, or a Windows VM with the dongle passed through and usbmon/Wireshark on Linux), one setting changed at a time.
 
 ## Code map
 
