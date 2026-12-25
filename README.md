@@ -88,11 +88,10 @@ Shared code lives in `src/`; everything that depends on the Minecraft version is
 
 ## Credits
 
-- Mod icon and the picture above: [Observable universe](https://commons.wikimedia.org/wiki/File:Observable_universe_pbudassi.png) by Pablo Carlos Budassi, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The icon is a smaller version with the outside cut away, under the same license.
 - ROCCAT Kone Aimo protocol: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0, phiph-s), which credits libratbag PR #1883 and OpenRGB.
 - How to reach mice on Windows and macOS: read in [hidapi](https://github.com/libusb/hidapi) (GPL-3.0 / BSD, among others). The mod has its own code and doesn't include hidapi.
 - Account sign-in: Prism Launcher's Microsoft app id and device-code flow.
 
 ## License
 
-GPL-3.0 (see `LICENSE`). The mod icon is CC BY-SA 3.0 (see Credits).
+GPL-3.0 (see `LICENSE`).

@@ -1,4 +1,0 @@
-icon.png is "Observable universe" by Pablo Carlos Budassi, made smaller and with the outside cut away.
-Source: https://commons.wikimedia.org/wiki/File:Observable_universe_pbudassi.png
-License: Creative Commons Attribution-ShareAlike 3.0, https://creativecommons.org/licenses/by-sa/3.0/
-The icon stays under that license. The mod's code is GPL-3.0. The author doesn't endorse this mod.
