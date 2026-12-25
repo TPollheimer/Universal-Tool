@@ -22,7 +22,7 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.1.0 was released on 2026-12-25 from the branch `mouse-drivers`** (1.0.0 came from the old `main`). `main` is still the 1.0.0 code until the owner agrees to merge, so **a release has to target `mouse-drivers`**. What comes after is 1.2.0. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.1.0 was released on 2026-12-25.** 1.2.0 is next. Since that day everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
@@ -139,4 +139,4 @@ Things that cost time before:
 
 ## Releasing
 
-Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`; `.github/check-tag.sh` stops the build if it doesn't (v1.1.0 and v1.2.0 both came out with 1.0.0 jars at first, because they were made from `main`).
+Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`; `.github/check-tag.sh` stops the build if it doesn't (v1.1.0 and v1.2.0 both came out with 1.0.0 jars at first, because `main` was still the old code then).
