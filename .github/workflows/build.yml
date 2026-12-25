@@ -23,6 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # A release made from the wrong branch would get old jars: stop before building any
+      - name: The tag has to match the version in the code
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: bash .github/check-tag.sh "$GITHUB_REF_NAME"
+
       - name: Set up Java 25
         uses: actions/setup-java@v5
         with:

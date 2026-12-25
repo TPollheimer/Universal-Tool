@@ -139,4 +139,4 @@ Things that cost time before:
 
 ## Releasing
 
-Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`: Greenhouse Tool had releases with the wrong jars because it didn't.
+Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`; `.github/check-tag.sh` stops the build if it doesn't (v1.1.0 and v1.2.0 both came out with 1.0.0 jars at first, because they were made from `main`).
