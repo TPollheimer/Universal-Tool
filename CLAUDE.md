@@ -15,7 +15,7 @@ README.md describes the features for players. This file is what you need to work
 - **Mice:** only write to a mouse whose protocol is known. For any other mouse, show its name and read-only details and send it nothing. Never write firmware.
 - Don't run downloaded third-party code. Read its source and write your own byte tests. Credit protocol sources in the README and check that their license fits GPL-3.0.
 - No brand logos in the mod.
-- Pictures: the icon (`assets/universal-tool/icon.png`) was drawn for the mod. The README's universe picture is Pablo Carlos Budassi's free Wikimedia Commons version (CC BY-SA 3.0): keep the credit, and don't use his other versions, which may not be free.
+- Pictures: the icon (`assets/universal-tool/icon.png`) and the README picture are Pablo Carlos Budassi's free Wikimedia Commons version (CC BY-SA 3.0). Keep the credits in the README and `icon-license.txt`, and don't use his other versions, which may not be free.
 - Never ask for or type passwords. Microsoft sign-in is the device-code flow only. Never commit or print `accounts.dat`, `accounts.key` or tokens.
 - The owner's setup: Linux, Prism Launcher, Zoomify (key C), Skyblocker. Explain things in plain words and keep answers short.
 
