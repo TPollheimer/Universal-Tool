@@ -34,12 +34,13 @@ public class SettingsScreen extends BaseScreen {
 			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
 			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
 			{"Accounts", "Switching Minecraft accounts"},
-			{"Memes", "Gemstone cat and the big-drop montage"}};
+			{"Memes", "Gemstone cat and the big-drop montage"},
+			{"Greenhouse", "Looking for the greenhouse features? They're in Greenhouse Tool"}};
 
 	/** Groups that share a topic; every other group is its own topic. */
 	private static final java.util.Map<String, String> PAGE_OF = java.util.Map.ofEntries(
 			java.util.Map.entry("Look", "General"), java.util.Map.entry("Server textures", "General"), java.util.Map.entry("Files", "General"),
-			java.util.Map.entry("Menus", "General"), java.util.Map.entry("Greenhouse Tool", "General"),
+			java.util.Map.entry("Menus", "General"),
 			java.util.Map.entry("Drops that start the montage", "Memes"), java.util.Map.entry("How it plays", "Memes"),
 			java.util.Map.entry("Your meme files", "Memes"));
 
@@ -117,17 +118,6 @@ public class SettingsScreen extends BaseScreen {
 		section("Files");
 		rows.add(new Row("Config folder", "Settings, custom themes, mouse backups", new Action(() -> "Open", () -> Platform.openUri(UniversalTool.configDir().toUri().toString()), false)));
 
-		// The sister mod: its settings if it's installed, else where to get it
-		section("Greenhouse Tool");
-		boolean installed = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("greenhouse-tool");
-		rows.add(new Row("Greenhouse Tool", installed ? "Our mod for SkyBlock greenhouses is installed: open its settings (same as /ght settings)"
-				: "Our mod for SkyBlock greenhouses: flows, harvest tracker, plant timers. Opens its download page in your browser",
-				new Action(() -> installed ? "Open" : "Get it", () -> {
-					if (!installed) Platform.openUri(GREENHOUSE_TOOL);
-					else if (net.minecraft.client.Minecraft.getInstance().player == null) showToast("Join a world or server first");
-					else Platform.runCommand("ght settings"); // a client command: never sent to the server
-				}, false)));
-
 		section("Mouse");
 		rows.add(new Row("Your mouse", "DPI stages, polling rate, lighting and button layout, saved on the mouse (only supported mice)",
 				new Action(() -> "Open", () -> Platform.setScreen(new MouseScreen(this)), false)));
@@ -195,6 +185,16 @@ public class SettingsScreen extends BaseScreen {
 			GemstoneMeme.onGemBroken(net.minecraft.world.item.Items.STAINED_GLASS.purple());
 			GemstoneMeme.glossyTest();
 		}, false)));
+
+		// The sister mod, so nobody wonders where the rest went: its settings if it's installed, else where to get it
+		section("Greenhouse");
+		boolean installed = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("greenhouse-tool");
+		rows.add(new Row("Greenhouse Tool", installed ? "It's installed. This opens its settings, like /ght settings" : "Flows, harvest tracker, plant timers and gear check are a mod of their own. Opens its download page",
+				new Action(() -> installed ? "Open" : "Get it", () -> {
+					if (!installed) Platform.openUri(GREENHOUSE_TOOL);
+					else if (net.minecraft.client.Minecraft.getInstance().player == null) showToast("Join a world or server first");
+					else Platform.runCommand("ght settings"); // a client command: never sent to the server
+				}, false)));
 	}
 
 	/** Starts a group of settings: under its topic, with a small heading if the topic has more than one group. */
