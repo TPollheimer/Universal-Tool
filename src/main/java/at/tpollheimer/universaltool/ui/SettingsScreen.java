@@ -186,15 +186,10 @@ public class SettingsScreen extends BaseScreen {
 			GemstoneMeme.glossyTest();
 		}, false)));
 
-		// The sister mod, so nobody wonders where the rest went: its settings if it's installed, else where to get it
+		// Only a link, so nobody wonders where those features went
 		section("Greenhouse");
-		boolean installed = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("greenhouse-tool");
-		rows.add(new Row("Greenhouse Tool", installed ? "It's installed. This opens its settings, like /ght settings" : "Flows, harvest tracker, plant timers and gear check are a mod of their own. Opens its download page",
-				new Action(() -> installed ? "Open" : "Get it", () -> {
-					if (!installed) Platform.openUri(GREENHOUSE_TOOL);
-					else if (net.minecraft.client.Minecraft.getInstance().player == null) showToast("Join a world or server first");
-					else Platform.runCommand("ght settings"); // a client command: never sent to the server
-				}, false)));
+		rows.add(new Row("Greenhouse Tool", "Flows, harvest tracker, plant timers and gear check are a separate mod. Opens its download page in your browser",
+				new Action(() -> "Download", () -> Platform.openUri(GREENHOUSE_TOOL), false)));
 	}
 
 	/** Starts a group of settings: under its topic, with a small heading if the topic has more than one group. */
