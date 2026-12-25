@@ -28,7 +28,9 @@ import at.tpollheimer.universaltool.util.SafeFiles;
  */
 public final class MouseService {
 	public enum State {
-		IDLE, WORKING, READY, PROBLEM
+		IDLE, WORKING,
+		/** Not connected: pick one of {@link MouseService#found()}. */
+		CHOOSE, READY, PROBLEM
 	}
 
 	/** One profile as read from a Kone Aimo. */
@@ -48,13 +50,23 @@ public final class MouseService {
 	private static volatile MouseProblem.Kind problem;
 	private static volatile MouseProfile[] profiles = {};
 	private static volatile int active = -1;
-	/** Mice found that the mod can't change (yet), the most likely one first. */
-	private static volatile List<MouseFinder.Found> unsupported = List.of();
+	/** Every mouse plugged in, supported or not, the most likely ones first. */
+	private static volatile List<MouseFinder.Found> found = List.of();
+	/** The USB id to connect again when it comes back, null after "Disconnect". */
+	private static volatile String wanted;
+	/** You disconnected yourself: nothing connects until you pick a mouse. */
+	private static volatile boolean manual;
+	private static final long SCAN_EVERY_MS = 1500;
+	private static volatile boolean scanning;
+	private static volatile long lastScan;
+	/** Looks in a row in which the connected mouse was missing. */
+	private static int missing;
 	private static volatile MouseDriver driver;
 	/** The last job failed: the mouse may be unplugged. */
 	private static volatile boolean failed;
 	private static Supplier<MouseDriver> testDriver;
 	private static MouseFinder.Found testUnsupported;
+	private static Supplier<List<MouseFinder.Found>> testFound;
 
 	private MouseService() {
 	}
@@ -72,8 +84,13 @@ public final class MouseService {
 		return problem;
 	}
 
+	public static List<MouseFinder.Found> found() {
+		return found;
+	}
+
+	/** The ones the mod can't change (yet). */
 	public static List<MouseFinder.Found> unsupported() {
-		return unsupported;
+		return found.stream().filter(f -> !f.supported()).toList();
 	}
 
 	/** The opened mouse's name, or null. */
@@ -112,43 +129,147 @@ public final class MouseService {
 		state = State.IDLE;
 	}
 
+	/** For the tests: these mice are plugged in (null: back to looking for real ones). */
+	public static void foundForTest(Supplier<List<MouseFinder.Found>> supplier) {
+		testFound = supplier;
+		found = List.of();
+		wanted = null;
+		manual = false;
+		missing = 0;
+		state = State.IDLE;
+	}
+
+	private static List<MouseFinder.Found> look() {
+		if (testFound != null) return testFound.get();
+		return testUnsupported != null ? List.of(testUnsupported) : MouseFinder.find();
+	}
+
 	/** When the screen opens: if the last thing went wrong (unplugged?), it connects again. */
 	public static void refresh() {
 		if (failed && state == State.READY) state = State.IDLE;
 	}
 
-	/** Opens the mouse and reads every profile (backing them up first if there's no backup yet). */
+	/** Opens the first mouse the mod can change and reads every profile (backing them up first if there's no backup yet). */
 	public static void connect() {
+		connect(null);
+	}
+
+	/** The same for the mouse you picked. */
+	public static void connectTo(MouseFinder.Found mouse) {
+		connect(mouse.usbId());
+	}
+
+	/** After a problem: the same mouse again. */
+	public static void tryAgain() {
+		connect(wanted);
+	}
+
+	/** Lets go of the mouse and shows the list. Nothing connects by itself until you pick a mouse. */
+	public static void disconnect() {
 		if (state == State.WORKING) return;
+		wanted = null;
+		manual = true;
+		run("Disconnecting…", State.CHOOSE, () -> {
+			String name = mouseName();
+			letGo();
+			found = look();
+			return name == null ? "" : "Disconnected from " + name;
+		});
+	}
+
+	private static void letGo() {
+		MouseDriver d = driver;
+		driver = null;
+		profiles = new MouseProfile[0];
+		active = -1;
+		missing = 0;
+		if (d != null) d.close();
+	}
+
+	/** While the screen is open, every frame: looks for new and unplugged mice every 1.5 s, off the game thread. */
+	public static void watch() {
+		long now = System.currentTimeMillis();
+		if (scanning || state == State.WORKING || now - lastScan < SCAN_EVERY_MS) return;
+		if (testFound == null && (testDriver != null || testUnsupported != null)) return;
+		scanning = true;
+		WORKER.execute(() -> {
+			try {
+				scan();
+			} catch (RuntimeException e) {
+				UniversalTool.LOGGER.warn("Couldn't look for mice: {}", e.toString());
+			} finally {
+				lastScan = System.currentTimeMillis();
+				scanning = false;
+			}
+		});
+	}
+
+	/** One look (on the worker thread, or directly in tests): what's new, and is the connected mouse still there? */
+	static void scan() {
+		List<MouseFinder.Found> before = found, now = look();
+		synchronized (MouseService.class) {
+			if (state == State.WORKING) return; // something was just clicked: next time
+			found = now;
+			List<MouseFinder.Found> added = now.stream().filter(f -> before.stream().noneMatch(b -> b.usbId().equals(f.usbId()))).toList();
+			MouseDriver d = driver;
+			if (d != null) {
+				if (now.stream().anyMatch(f -> f.usbId().equals(d.usbId()))) {
+					missing = 0;
+					if (!added.isEmpty() && !before.isEmpty()) message = "New mouse found: " + added.getFirst().name() + ". \"Disconnect\" shows all of them";
+				} else if (++missing >= 2) { // once may be the mouse restarting
+					String name = d.name();
+					letGo();
+					message = name + " was unplugged";
+					state = State.CHOOSE;
+				}
+				return;
+			}
+			boolean waiting = state == State.CHOOSE || state == State.PROBLEM && (problem == MouseProblem.Kind.NOT_FOUND || problem == MouseProblem.Kind.NOT_SUPPORTED);
+			if (!waiting || added.isEmpty()) return;
+			if (state == State.PROBLEM) {
+				message = "";
+				state = State.CHOOSE;
+			}
+			if (manual) return;
+			// Connect what was just plugged in: the mouse from before, or the only one it could be
+			List<MouseFinder.Found> can = added.stream().filter(MouseFinder.Found::supported).toList();
+			if (can.stream().anyMatch(f -> f.usbId().equals(wanted))) connect(wanted);
+			else if (can.size() == 1) connectTo(can.getFirst());
+		}
+	}
+
+	private static void connect(String usbId) {
+		if (state == State.WORKING) return;
+		manual = false;
+		if (usbId != null) wanted = usbId;
 		// Forget the last connection's profiles first: if this one fails, nothing stale is shown or saved
 		profiles = new MouseProfile[0];
 		active = -1;
 		run("Reading the mouse…", () -> {
-			if (driver != null) driver.close();
-			driver = null;
+			letGo();
+			found = look();
 			MouseDriver dev;
 			try {
 				if (testUnsupported != null) throw new MouseProblem(MouseProblem.Kind.NOT_FOUND, "test");
-				dev = testDriver != null ? testDriver.get() : MouseDrivers.open(backupDir());
+				dev = testDriver != null ? testDriver.get() : usbId == null ? MouseDrivers.open(backupDir())
+						: MouseDrivers.open(backupDir(), Integer.parseInt(usbId.substring(0, 4), 16), Integer.parseInt(usbId.substring(5), 16));
 			} catch (MouseProblem e) {
 				if (e.kind != MouseProblem.Kind.NOT_FOUND) throw e;
 				// Nothing with a driver: is another mouse plugged in? Name it
-				List<MouseFinder.Found> others = testUnsupported != null ? List.of(testUnsupported)
-						: MouseFinder.find().stream().filter(f -> !f.supported()).toList();
-				unsupported = others;
+				List<MouseFinder.Found> others = unsupported();
 				if (others.isEmpty()) throw e;
 				throw new MouseProblem(MouseProblem.Kind.NOT_SUPPORTED, "Found " + others.getFirst().name() + " (USB " + others.getFirst().usbId() + "): not supported yet");
 			}
 			if (dev == null) throw new MouseProblem(MouseProblem.Kind.NO_PERMISSION, "No permission to open /dev/hidraw-test");
 			driver = dev;
+			wanted = dev.usbId();
 			Path made;
 			try {
 				made = dev.ensureBackup();
 				reload();
 			} catch (IOException | RuntimeException e) {
 				// Not usable: let go of it, so the screen offers "Try again"
-				driver = null;
-				dev.close();
+				letGo();
 				throw e;
 			}
 			return made != null ? "Connected. Backed up " + dev.caps().everything() + " first: " + made.getFileName() : "Connected (" + dev.node() + ")";
@@ -202,14 +323,18 @@ public final class MouseService {
 	}
 
 	private static void run(String working, Job job) {
+		run(working, State.READY, job);
+	}
+
+	private static synchronized void run(String working, State after, Job job) {
 		state = State.WORKING;
 		message = working;
 		WORKER.execute(() -> {
 			try {
 				message = job.run();
 				failed = false;
-				state = State.READY;
 				problem = null;
+				state = after;
 			} catch (MouseProblem e) {
 				problem = e.kind;
 				message = e.getMessage();

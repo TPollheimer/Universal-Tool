@@ -192,6 +192,60 @@ class AimoDriverTest {
 	}
 
 	@Test
+	void everyActionIsInExactlyOneGroup() {
+		MouseCaps.Buttons b = AimoDriver.CAPS.buttons();
+		List<Integer> grouped = new ArrayList<>();
+		for (MouseCaps.Group g : b.groups()) grouped.addAll(g.codes());
+		grouped.add(b.shortcut()); // has its own place on the screen
+		assertEquals(b.actions().size(), grouped.size());
+		assertEquals(b.actions().keySet(), new java.util.HashSet<>(grouped));
+	}
+
+	/** Buttons 8 and 9 have a Swarm macro (48), the wheel tilt an unknown code (195), like the owner's profile 1. */
+	@Test
+	void swarmsOwnActionsAreKept(@TempDir Path dir) throws Exception {
+		FakeAimo mouse = new FakeAimo();
+		byte[] r = mouse.readButtons(0).raw();
+		r[3 + 3 * 7] = 48;
+		r[4 + 3 * 7] = 0x12;
+		r[5 + 3 * 7] = 0x34;
+		r[3 + 3 * 3] = (byte) 195;
+		mouse.writeButtons(0, r);
+		AimoDriver d = new AimoDriver(mouse, dir);
+		MouseProfile before = d.read(0), p = before.copy();
+		assertEquals("Macro (from Swarm)", p.describe(7));
+		assertEquals("Unknown (195)", p.describe(3));
+		assertThrows(IllegalArgumentException.class, () -> p.setAction(8, 48, 0, 0)); // can't be made here
+		p.setAction(10, 5, 1, 0x13); // another button changes: Ctrl + P
+		assertTrue(d.save(0, p, before).contains("✔"));
+		byte[] now = mouse.readButtons(0).raw();
+		for (int i = 0; i < now.length; i++) if (i < 3 + 3 * 10 || i > 5 + 3 * 10) assertEquals(r[i], now[i], "byte " + i);
+		assertArrayEquals(new int[] {1, 0x13}, d.read(0).shortcut(10));
+	}
+
+	@Test
+	void keySetups(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("sub/key-setups.json");
+		KeySetups s = new KeySetups(file);
+		assertEquals(List.of(), s.all());
+		s.save("  Pets ", 1, 0x13);
+		assertEquals("Ctrl + P", s.all().getFirst().keys());
+		assertEquals("F5", s.save(" ", 0, 62).name()); // no name: the key
+		assertEquals("Pets", new KeySetups(file).nameOf(1, 0x13)); // still there next time
+		assertNull(s.nameOf(0, 0x13));
+		s.save("PETS", 2, 0x13); // same name: replaced
+		assertEquals(2, s.all().size());
+		assertThrows(IOException.class, () -> s.save("bad", 0, 0));
+		assertEquals(KeySetups.MAX_NAME, s.save("x".repeat(99), 0, 5).name().length());
+		for (KeySetups.Setup x : s.all()) s.remove(x);
+		assertEquals(List.of(), new KeySetups(file).all());
+		Files.writeString(file, "[{\"name\":\"ok\",\"modifiers\":0,\"key\":4},{\"name\":\"no key\"}]");
+		assertEquals(1, new KeySetups(file).all().size());
+		Files.writeString(file, "garbage");
+		assertEquals(List.of(), new KeySetups(file).all());
+	}
+
+	@Test
 	void restoreWithoutABackupWritesNothing(@TempDir Path dir) throws Exception {
 		Recorder r = new Recorder();
 		assertNull(new AimoDriver(r, dir).restoreLatest());

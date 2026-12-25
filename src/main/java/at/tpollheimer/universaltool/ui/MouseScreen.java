@@ -1,8 +1,10 @@
 package at.tpollheimer.universaltool.ui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -12,6 +14,7 @@ import at.tpollheimer.universaltool.compat.BaseScreen;
 import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.mouse.HidKeys;
+import at.tpollheimer.universaltool.mouse.KeySetups;
 import at.tpollheimer.universaltool.mouse.MouseCaps;
 import at.tpollheimer.universaltool.mouse.MouseFinder;
 import at.tpollheimer.universaltool.mouse.MouseProblem;
@@ -33,7 +36,7 @@ public class MouseScreen extends BaseScreen {
 			0xFF66B2, 0xFFFFFF, 0x000000};
 
 	private enum Tab {
-		PERFORMANCE("Performance"), LIGHTING("Lighting"), BUTTONS("Buttons");
+		BUTTONS("Buttons"), PERFORMANCE("Performance"), LIGHTING("Lighting");
 
 		final String label;
 
@@ -52,7 +55,7 @@ public class MouseScreen extends BaseScreen {
 
 	private final Screen parent;
 	private final Hits hits = new Hits();
-	private Tab tab = Tab.PERFORMANCE;
+	private Tab tab = Tab.BUTTONS;
 	private int editing = -1;
 	private boolean shiftLayer;
 	private MouseProfile loadedFrom;
@@ -66,8 +69,14 @@ public class MouseScreen extends BaseScreen {
 	private String confirming;
 	private long confirmUntil;
 	private boolean copied;
-	/** Which of several unsupported mice is shown. */
-	private int shown;
+	/** The unsupported mouse whose details are open, or null. */
+	private MouseFinder.Found details;
+	/** Your named setups; making a new one: its name box and the key it gets (-1 none yet). */
+	private final KeySetups setups = new KeySetups(UniversalTool.configDir().resolve("key-setups.json"));
+	private boolean naming;
+	private EditBox nameBox;
+	private String nameText = "";
+	private int newModifiers, newUsage = -1;
 
 	public MouseScreen(Screen parent) {
 		super(Component.literal("Mouse"));
@@ -78,12 +87,20 @@ public class MouseScreen extends BaseScreen {
 	@Override
 	protected void init() {
 		super.init();
-		if (MouseService.state() == MouseService.State.IDLE || MouseService.state() == MouseService.State.PROBLEM) MouseService.connect();
+		nameBox = new EditBox(font, 0, 0, 150, 14, Component.literal("Name"));
+		nameBox.setMaxLength(KeySetups.MAX_NAME);
+		nameBox.setHint(Component.literal("e.g. Pets"));
+		nameBox.setValue(nameText);
+		nameBox.setResponder(text -> nameText = text);
+		nameBox.visible = false;
+		addRenderableWidget(nameBox);
+		if (MouseService.state() == MouseService.State.IDLE || MouseService.state() == MouseService.State.PROBLEM) MouseService.tryAgain();
 	}
 
 	@Override
 	protected void draw(Gfx g, int mx, int my, float delta) {
 		hits.begin();
+		MouseService.watch();
 		Painter p = new Painter(g, hits, mx, my);
 		Theme t = p.t;
 		p.backdrop(width, height);
@@ -96,6 +113,15 @@ public class MouseScreen extends BaseScreen {
 			p.chip(x0 + 70, y0 + 5, "⚠ Untested on " + Os.current().label + ": report problems", false, t.warn, MouseScreen::reportProblem);
 		}
 		p.rightText(mouseName(), x1 - 10, y0 + 8, t.textFaint);
+		if (MouseService.mouseName() != null && MouseService.state() != MouseService.State.PROBLEM) {
+			String label = "disconnect".equals(confirming) ? "Discard changes?" : "Disconnect";
+			int bw = g.width(t.chipLabel(label)) + 12;
+			p.button(x1 - 18 - g.width(mouseName()) - bw, y0 + 4, bw, label, t.text, false, ready(), () -> {
+				if (dirty() && !confirm("disconnect")) return;
+				closePicker();
+				MouseService.disconnect();
+			}, "Let go of this mouse and pick one from the list");
+		}
 		int top = y0 + 26;
 		g.fill(x0 + 6, top - 3, x1 - 6, top - 2, Painter.alpha(t.chipBorder, 0x80));
 		if (System.currentTimeMillis() > confirmUntil) confirming = null;
@@ -104,6 +130,7 @@ public class MouseScreen extends BaseScreen {
 			profile = null;
 			loadedFrom = null;
 			editing = -1;
+			closePicker();
 		}
 		syncFromService();
 		if (profile == null) {
@@ -118,7 +145,7 @@ public class MouseScreen extends BaseScreen {
 				if (!tab.in(caps)) tab = tb;
 				tx += p.chip(tx, y, tb.label, tab == tb, t.accentPlots, () -> {
 					tab = tb;
-					picking = -1;
+					closePicker();
 				}) + 4;
 			}
 			y += 18;
@@ -130,6 +157,7 @@ public class MouseScreen extends BaseScreen {
 			drawBottom(p, g, t, x0, y1, x1);
 			if (picking >= 0 && caps.buttons() != null) drawPicker(p, g, t, x0, top, x1, y1);
 		}
+		nameBox.visible = naming && picking >= 0 && !capturing;
 		if (profile == null) {
 			int doneW = Math.max(50, g.width(t.chipLabel("Done")) + 12);
 			p.button(x1 - 10 - doneW, y1 - 22, doneW, "Done", t.accentPrimary, true, true, this::onClose, null);
@@ -147,13 +175,20 @@ public class MouseScreen extends BaseScreen {
 	private void drawNotReady(Painter p, Gfx g, Theme t, int x0, int top, int x1, int y1) {
 		int x = x0 + 14, y = top + 10, textW = x1 - x0 - 28;
 		MouseService.State st = MouseService.state();
+		if (st == MouseService.State.CHOOSE) {
+			if (details != null && MouseService.found().stream().anyMatch(f -> f.usbId().equals(details.usbId()))) drawUnsupported(p, g, t, details, x, y, x1, y1);
+			else drawChooser(p, g, t, x, y, x1 - 14, y1);
+			return;
+		}
 		if (st != MouseService.State.PROBLEM) {
 			g.text(MouseService.message().isEmpty() ? "Reading the mouse…" : MouseService.message(), x, y, t.textSecondary, false);
 			return;
 		}
 		MouseProblem.Kind kind = MouseService.problem();
-		List<MouseFinder.Found> others = kind == MouseProblem.Kind.NOT_SUPPORTED ? MouseService.unsupported() : List.of();
-		MouseFinder.Found other = others.isEmpty() ? null : others.get(Math.min(shown, others.size() - 1));
+		if (kind == MouseProblem.Kind.NOT_SUPPORTED && !MouseService.unsupported().isEmpty()) {
+			drawUnsupported(p, g, t, MouseService.unsupported().getFirst(), x, y, x1, y1);
+			return;
+		}
 		String head, body;
 		switch (kind == null ? MouseProblem.Kind.FAILED : kind) {
 			case NO_SYSTEM -> {
@@ -163,14 +198,6 @@ public class MouseScreen extends BaseScreen {
 			case NOT_FOUND -> {
 				head = "No mouse found that the mod can change";
 				body = "Plug it in and press Try again. Supported so far: ROCCAT Kone Aimo (Remastered / 16K, USB 1e7d:2e2c). Is your mouse plugged in but not found? Please report it.";
-			}
-			case NOT_SUPPORTED -> {
-				head = "⚠ " + (other == null ? "This mouse" : other.name() + " (USB " + other.usbId() + ")") + " isn't supported yet";
-				body = "The mod can't change this mouse, so it doesn't write anything to it. Want it supported? \"Report on GitHub\" copies the details below and opens a new issue "
-						+ "in your browser: paste them there and submit it (needs a GitHub account). Nothing is sent by itself.";
-				if (other != null && other.name().toLowerCase(java.util.Locale.ROOT).contains("kone ii")) {
-					body += " Meanwhile, without any app: hold the left, middle and right buttons and the DPI button (DPI+ on the wired Kone II) for 3 seconds to change DPI, polling rate and lighting on the mouse itself (Turtle Beach's driverless setup).";
-				}
 			}
 			case NO_PERMISSION -> {
 				switch (Os.current()) {
@@ -214,54 +241,81 @@ public class MouseScreen extends BaseScreen {
 			}, "It adds a udev rule that lets the logged-in user (you) open this mouse, nothing else");
 			y += 22;
 		}
-		if (other != null) {
-			y += 4;
-			if (others.size() > 1) {
-				int cx = x;
-				for (int i = 0; i < others.size(); i++) {
-					int idx = i;
-					String name = g.clip(others.get(i).name(), 150);
-					if (cx > x && cx + g.width(t.chipLabel(name)) + 12 > x1 - 14) {
-						cx = x;
-						y += 16;
-					}
-					cx += p.chip(cx, y, name, others.get(i) == other, t.accentBoard, () -> {
-						shown = idx;
-						copied = false;
-					}) + 4;
-				}
-				y += 18;
-			}
-			for (var i : other.interfaces()) {
-				if (y > y1 - 80) break;
-				g.text("Interface " + i.number() + " (" + i.node() + ")", x, y, t.textSecondary, false);
-				y += 10;
-				for (String line : i.descriptorSummary().split("\n")) {
-					if (y > y1 - 70) break;
-					g.text(g.clip(line, textW - 10), x + 8, y, t.textFaint, false);
-					y += 10;
-				}
-			}
-			y += 6;
-			int bx = x;
-			bx += p.button(bx, y, 0, "Report on GitHub", t.accentPrimary, true, true, () -> {
-				Platform.copy(other.details());
-				copied = true;
-				Platform.openUri(MouseReport.support(other, versions()));
-			}, "Copies the details and opens a new issue in your browser. You decide there whether to send it") + 4;
-			p.button(bx, y, 0, copied ? "Copied ✔" : "Copy details", t.accentPlots, false, true, () -> {
-				Platform.copy(other.details());
-				copied = true;
-			}, "Name, USB ids and what the mouse says about its data reports. Nothing was written to the mouse");
-			y += 22;
-		}
 		if (kind != MouseProblem.Kind.NO_SYSTEM) {
 			int bx = x;
-			bx += p.button(bx, y + 6, 0, "Try again", t.accentPrimary, false, true, MouseService::connect, null) + 4;
+			bx += p.button(bx, y + 6, 0, "Try again", t.accentPrimary, false, true, MouseService::tryAgain, null) + 4;
+			if (!MouseService.found().isEmpty()) bx += p.button(bx, y + 6, 0, "All mice", t.text, false, true, MouseService::disconnect, "Shows every mouse that's plugged in") + 4;
 			if (kind == MouseProblem.Kind.NOT_FOUND || kind == MouseProblem.Kind.FAILED) {
 				p.button(bx, y + 6, 0, "Report on GitHub", t.text, false, true, MouseScreen::reportProblem, "Opens a new issue in your browser. You decide there whether to send it");
 			}
 		}
+	}
+
+	/** Every mouse that's plugged in, one row each. New ones show up by themselves. */
+	private void drawChooser(Painter p, Gfx g, Theme t, int x, int y, int right, int y1) {
+		g.text("Choose your mouse", x, y, t.heading, t.textShadow);
+		y += 12;
+		g.text(g.clip("Plug one in and it shows up here by itself.", right - x), x, y, t.textFaint, false);
+		y += 14;
+		List<MouseFinder.Found> all = MouseService.found();
+		if (all.isEmpty()) g.text("No mouse found yet…", x, y + 4, t.textSecondary, false);
+		for (int i = 0; i < all.size() && y < y1 - 66; i++) {
+			MouseFinder.Found f = all.get(i);
+			p.row(x, y, right, 28, i, false, p.hover(x, y, right - x, 28));
+			g.text(g.clip(f.name(), right - x - 130), x + 6, y + 5, t.text, false);
+			g.text("USB " + f.usbId(), x + 6, y + 16, t.textFaint, false);
+			p.rightText((f.supported() ? "Connect" : "Not supported yet") + "  ▸", right - 6, y + 10, f.supported() ? t.good : t.warn);
+			hits.add(x, y, right - x, 28, () -> {
+				copied = false;
+				if (f.supported()) MouseService.connectTo(f);
+				else details = f;
+			}, null);
+			y += 30;
+		}
+		if (!MouseService.message().isEmpty()) g.text(g.clip(MouseService.message(), right - x), x, y1 - 36, t.textFaint, false);
+	}
+
+	/** A mouse without a driver: what to do, and its read-only details. */
+	private void drawUnsupported(Painter p, Gfx g, Theme t, MouseFinder.Found f, int x, int y, int x1, int y1) {
+		int textW = x1 - 14 - x;
+		String body = "The mod can't change this mouse, so it doesn't write anything to it. Want it supported? \"Report on GitHub\" copies the details below and opens a new issue "
+				+ "in your browser: paste them there and submit it (needs a GitHub account). Nothing is sent by itself.";
+		if (f.name().toLowerCase(java.util.Locale.ROOT).contains("kone ii")) {
+			body += " Meanwhile, without any app: hold the left, middle and right buttons and the DPI button (DPI+ on the wired Kone II) for 3 seconds to change DPI, polling rate and lighting on the mouse itself (Turtle Beach's driverless setup).";
+		}
+		g.text(g.clip("⚠ " + f.name() + " (USB " + f.usbId() + ") isn't supported yet", textW), x, y, t.heading, t.textShadow);
+		y += 14;
+		for (FormattedCharSequence line : g.wrap(body, textW)) {
+			g.text(line, x, y, t.text, false);
+			y += 10;
+		}
+		y += 4;
+		for (var i : f.interfaces()) {
+			if (y > y1 - 80) break;
+			g.text(g.clip("Interface " + i.number() + " (" + i.node() + ")", textW), x, y, t.textSecondary, false);
+			y += 10;
+			for (String line : i.descriptorSummary().split("\n")) {
+				if (y > y1 - 70) break;
+				g.text(g.clip(line, textW - 10), x + 8, y, t.textFaint, false);
+				y += 10;
+			}
+		}
+		y += 6;
+		int bx = x;
+		bx += p.button(bx, y, 0, "Report on GitHub", t.accentPrimary, true, true, () -> {
+			Platform.copy(f.details());
+			copied = true;
+			Platform.openUri(MouseReport.support(f, versions()));
+		}, "Copies the details and opens a new issue in your browser. You decide there whether to send it") + 4;
+		bx += p.button(bx, y, 0, copied ? "Copied ✔" : "Copy details", t.accentPlots, false, true, () -> {
+			Platform.copy(f.details());
+			copied = true;
+		}, "Name, USB ids and what the mouse says about its data reports. Nothing was written to the mouse") + 4;
+		p.button(bx, y, 0, "All mice", t.text, false, true, () -> {
+			details = null;
+			copied = false;
+			if (MouseService.state() != MouseService.State.CHOOSE) MouseService.disconnect();
+		}, "Shows every mouse that's plugged in");
 	}
 
 	// ---- Profiles and tabs ---------------------------------------------------------------------------------------------
@@ -286,7 +340,7 @@ public class MouseScreen extends BaseScreen {
 		if (dirty() && !confirm("switch")) return;
 		editing = i;
 		loadedFrom = null;
-		picking = -1;
+		closePicker();
 	}
 
 	/** Takes the profile from the service when it (re)loaded, unless there are unsaved changes. */
@@ -416,13 +470,13 @@ public class MouseScreen extends BaseScreen {
 			boolean hover = p.hover(x, y, right - x, 15);
 			p.row(x, y, right, 15, i, picking == slot, hover);
 			g.text(c.names().get(i), x + 6, y + 4, t.text, false);
-			String what = profile.describe(slot);
-			int color = profile.action(slot) == c.disabled() ? t.textFaint : t.good;
+			String what = what(slot), group = group(c, profile.action(slot));
+			int color = profile.action(slot) == c.disabled() ? t.textFaint : group == null ? t.warn : t.good;
 			p.rightText(what + "  ▸", right - 6, y + 4, color);
+			if (group != null) p.rightText(group, right - 14 - g.width(what + "  ▸"), y + 4, t.textFaint);
 			hits.add(x, y, right - x, 15, () -> {
+				closePicker();
 				picking = slot;
-				capturing = false;
-				captureNote = null;
 			}, null);
 			y += 16;
 		}
@@ -430,44 +484,195 @@ public class MouseScreen extends BaseScreen {
 		g.text("One action per button, no macros: nothing here plays itself.", x, y + 16, t.textFaint, false);
 	}
 
-	/** The list of actions for one slot, over everything (a click outside closes it). */
+	/** What a slot does; one of your setups by its name. */
+	private String what(int slot) {
+		MouseCaps.Buttons c = profile.caps().buttons();
+		if (profile.action(slot) == c.shortcut()) {
+			int[] k = profile.shortcut(slot);
+			String name = setups.nameOf(k[0], k[1]);
+			if (name != null) return name.equals(profile.describe(slot)) ? name : name + " (" + profile.describe(slot) + ")";
+		}
+		return profile.describe(slot);
+	}
+
+	/** The group an action is in, null for one the mod only keeps. */
+	private static String group(MouseCaps.Buttons c, int action) {
+		if (action == c.shortcut()) return "Keyboard";
+		for (MouseCaps.Group gr : c.groups()) if (gr.codes().contains(action)) return gr.name();
+		return null;
+	}
+
+	private void closePicker() {
+		picking = -1;
+		capturing = false;
+		captureNote = null;
+		naming = false;
+	}
+
+	private static final int GROUP_W = 142;
+
+	/** What a button should do, in groups, over everything (a click outside closes it). */
 	private void drawPicker(Painter p, Gfx g, Theme t, int x0, int top, int x1, int y1) {
-		hits.add(0, 0, width, height, () -> {
-			picking = -1;
-			capturing = false;
-		}, null);
-		int w = Math.min(380, x1 - x0 - 20), h = capturing ? 72 : 168;
-		int px = (x0 + x1 - w) / 2, py = Math.max(top, (top + y1 - h) / 2);
-		g.fill(px - 2, py - 2, px + w + 2, py + h + 2, Painter.alpha(0x000000, 0xC0));
+		MouseCaps.Buttons c = profile.caps().buttons();
+		int slot = picking, count = c.names().size();
+		int w = Math.min(490, x1 - x0 - 12), px = (x0 + x1 - w) / 2, chipsX = px + GROUP_W, chipsR = px + w - 8;
+		boolean small = capturing || naming;
+		List<Section> sections = small ? List.of() : sections(c, slot);
+		int h = capturing ? 72 : naming ? 104 : 40;
+		for (Section sec : sections) h += sectionHeight(g, t, sec, chipsR - chipsX);
+		int py = Math.max(top, (top + y1 - h) / 2);
+		hits.add(0, 0, width, height, this::closePicker, null);
+		g.fill(x0 + 1, top - 2, x1 - 1, y1 - 1, Painter.alpha(0x000000, 0x90));
 		p.panel(t.panel, px, py, px + w, py + h);
 		hits.add(px, py, w, h, () -> {
 		}, null);
-		MouseCaps.Buttons c = profile.caps().buttons();
-		int slot = picking, count = c.names().size();
-		g.text(c.names().get(slot % count) + (slot >= count ? " (" + c.shiftLayer() + ")" : ""), px + 8, py + 6, t.heading, t.textShadow);
+		String button = c.names().get(slot % count) + (slot >= count ? " (" + c.shiftLayer() + ")" : "");
 		if (capturing) {
-			g.text("Press the key for this button, with Ctrl / Shift / Alt if you like.", px + 8, py + 26, t.text, false);
+			g.text(naming ? "New setup" : button, px + 8, py + 6, t.heading, t.textShadow);
+			g.text(g.clip("Press the key, with Ctrl / Shift / Alt if you like.", w - 16), px + 8, py + 26, t.text, false);
 			g.text("Esc: cancel", px + 8, py + 40, t.textFaint, false);
-			if (captureNote != null) g.text(captureNote, px + 8, py + 56, t.warn, false);
+			if (captureNote != null) g.text(g.clip(captureNote, w - 16), px + 8, py + 56, t.warn, false);
 			return;
 		}
-		int cols = 3, colW = (w - 16) / cols, i = 0;
-		for (Map.Entry<Integer, String> e : c.actions().entrySet()) {
-			int code = e.getKey();
-			if (code == c.disabled() && c.neverDisabled().contains(slot % count)) continue; // the wheel needs its slots
-			int cx = px + 8 + (i % cols) * colW, cy = py + 22 + (i / cols) * 15;
-			boolean on = profile.action(slot) == code;
-			String label = code == c.shortcut() ? "Keyboard key…" : e.getValue();
-			p.chip(cx, cy, label, on, t.accentBoard, () -> {
-				if (code == c.shortcut()) {
-					capturing = true;
-					captureNote = null;
-				} else {
-					profile.setAction(slot, code, 0, 0);
-					picking = -1;
+		if (naming) {
+			drawNaming(p, g, t, px, py, w, button);
+			return;
+		}
+		g.text(button, px + 8, py + 6, t.heading, t.textShadow);
+		String now = "Now: " + what(slot);
+		g.text(g.clip(now, w - 16), px + 8, py + 18, group(c, profile.action(slot)) == null ? t.warn : t.textSecondary, false);
+		int y = py + 32;
+		for (int i = 0; i < sections.size(); i++) {
+			Section sec = sections.get(i);
+			int sh = sectionHeight(g, t, sec, chipsR - chipsX);
+			p.row(px + 4, y, px + w - 4, sh, i, false, false);
+			g.text(sec.name, px + 8, y + 4, t.text, false);
+			g.text(g.clip(sec.hint, GROUP_W - 14), px + 8, y + 14, t.textFaint, false);
+			int cx = chipsX, cy = y + 4;
+			for (Option o : sec.options) {
+				int cw = g.width(t.chipLabel(o.label)) + 8;
+				if (cx > chipsX && cx + cw > chipsR) {
+					cx = chipsX;
+					cy += 15;
 				}
+				p.chip(cx, cy, o.label, o.on, o.remove ? t.accentDanger : t.accentBoard, o.pick);
+				cx += cw + (o.glued ? 0 : 4);
+			}
+			y += sh;
+		}
+	}
+
+	/** One choice in the picker. Glued: the next one belongs to it. */
+	private record Option(String label, boolean on, boolean remove, boolean glued, Runnable pick) {
+	}
+
+	private record Section(String name, String hint, List<Option> options) {
+	}
+
+	private List<Section> sections(MouseCaps.Buttons c, int slot) {
+		List<Section> out = new ArrayList<>();
+		if (c.shortcut() >= 0) {
+			int[] k = profile.action(slot) == c.shortcut() ? profile.shortcut(slot) : null;
+			boolean named = k != null && setups.nameOf(k[0], k[1]) != null;
+			List<Option> keys = new ArrayList<>();
+			if (k != null && !named) keys.add(new Option(profile.describe(slot), true, false, false, this::closePicker));
+			keys.add(new Option("Press a key…", false, false, false, () -> {
+				capturing = true;
+				captureNote = null;
+			}));
+			out.add(new Section("Keyboard", "One key, like Ctrl + P", keys));
+			List<Option> mine = new ArrayList<>();
+			for (KeySetups.Setup s : setups.all()) {
+				boolean on = k != null && k[0] == s.modifiers() && k[1] == s.usage();
+				String label = s.name().equals(s.keys()) ? s.name() : s.name() + " (" + s.keys() + ")";
+				mine.add(new Option(label, on, false, true, () -> {
+					profile.setAction(slot, c.shortcut(), s.modifiers(), s.usage());
+					closePicker();
+				}));
+				String id = "delete " + s.name();
+				boolean sure = id.equals(confirming);
+				mine.add(new Option(sure ? "Delete?" : "×", sure, true, false, () -> {
+					if (confirm(id)) edit(() -> setups.remove(s));
+				}));
+			}
+			mine.add(new Option("+ New setup…", false, false, false, () -> {
+				naming = true;
+				nameBox.setValue("");
+				newUsage = k == null ? -1 : k[1];
+				newModifiers = k == null ? 0 : k[0];
+				setFocused(nameBox);
+			}));
+			out.add(new Section("My setups", "Your keys, with a name", mine));
+		}
+		for (MouseCaps.Group gr : c.groups()) {
+			List<Option> options = new ArrayList<>();
+			for (int code : gr.codes()) {
+				if (code == c.disabled() && c.neverDisabled().contains(slot % c.names().size())) continue; // the wheel needs its slots
+				options.add(new Option(c.actions().get(code), profile.action(slot) == code, false, false, () -> {
+					profile.setAction(slot, code, 0, 0);
+					closePicker();
+				}));
+			}
+			if (!options.isEmpty()) out.add(new Section(gr.name(), gr.hint(), options));
+		}
+		return out;
+	}
+
+	private static int sectionHeight(Gfx g, Theme t, Section sec, int w) {
+		int lines = 1, cx = 0;
+		for (Option o : sec.options) {
+			int cw = g.width(t.chipLabel(o.label)) + 8;
+			if (cx > 0 && cx + cw > w) {
+				cx = 0;
+				lines++;
+			}
+			cx += cw + (o.glued ? 0 : 4);
+		}
+		return Math.max(26, lines * 15 + 6);
+	}
+
+	/** Making a setup: a name and a key. It's saved in the mod's config and put on the button. */
+	private void drawNaming(Painter p, Gfx g, Theme t, int px, int py, int w, String button) {
+		g.text("New setup for: " + button, px + 8, py + 6, t.heading, t.textShadow);
+		g.text("Name", px + 8, py + 27, t.textSecondary, false);
+		nameBox.setX(px + 52);
+		nameBox.setY(py + 23);
+		g.text("Key", px + 8, py + 48, t.textSecondary, false);
+		int kx = px + 52;
+		if (newUsage >= 0) {
+			String keys = HidKeys.label(newModifiers, newUsage);
+			g.text(keys, kx, py + 48, t.good, false);
+			kx += g.width(keys) + 8;
+		}
+		p.button(kx, py + 44, 0, newUsage < 0 ? "Press a key…" : "Change", t.accentPlots, false, true, () -> {
+			capturing = true;
+			captureNote = null;
+		}, null);
+		g.text(g.clip(captureNote != null ? captureNote : "One key press per button, never a sequence.", w - 16), px + 8, py + 66, captureNote != null ? t.warn : t.textFaint, false);
+		int bx = px + 8;
+		bx += p.button(bx, py + 82, 0, "Save and use", t.accentPrimary, true, newUsage >= 0, () -> {
+			int slot = picking;
+			edit(() -> {
+				KeySetups.Setup s = setups.save(nameText, newModifiers, newUsage);
+				profile.setAction(slot, profile.caps().buttons().shortcut(), s.modifiers(), s.usage());
+				closePicker();
 			});
-			i++;
+		}, "Puts it on this button. The mouse keeps it after \"Save to mouse\"") + 4;
+		p.button(bx, py + 82, 0, "Back", t.text, false, true, () -> {
+			naming = false;
+			captureNote = null;
+		}, null);
+	}
+
+	private interface Edit {
+		void run() throws java.io.IOException;
+	}
+
+	private void edit(Edit e) {
+		try {
+			e.run();
+		} catch (java.io.IOException ex) {
+			captureNote = "Couldn't save it: " + ex.getMessage();
 		}
 	}
 
@@ -476,7 +681,8 @@ public class MouseScreen extends BaseScreen {
 		if (picking < 0) return false;
 		if (name.equals("key.keyboard.escape")) {
 			if (capturing) capturing = false;
-			else picking = -1;
+			else if (naming) naming = false;
+			else closePicker();
 			return true;
 		}
 		if (!capturing) return false;
@@ -486,9 +692,16 @@ public class MouseScreen extends BaseScreen {
 			captureNote = "The mouse can't send that key: pick another";
 			return true;
 		}
+		if (naming) {
+			newModifiers = hidModifiers;
+			newUsage = usage;
+			capturing = false;
+			captureNote = null;
+			setFocused(nameBox);
+			return true;
+		}
 		profile.setAction(picking, profile.caps().buttons().shortcut(), hidModifiers, usage);
-		capturing = false;
-		picking = -1;
+		closePicker();
 		return true;
 	}
 
@@ -547,7 +760,7 @@ public class MouseScreen extends BaseScreen {
 		return false;
 	}
 
-	/** For the in-game test: tab 0–2, the Easy-Shift layer, a slot's picker open (-1 none), waiting for a key. */
+	/** For the in-game test: tab 0–2 (buttons, performance, lighting), the Easy-Shift layer, a slot's picker open (-1 none), waiting for a key. */
 	public void showForTest(int tabIndex, boolean shift, int pick, boolean capture) {
 		tab = Tab.values()[tabIndex];
 		shiftLayer = shift;
@@ -555,8 +768,23 @@ public class MouseScreen extends BaseScreen {
 		capturing = capture;
 	}
 
+	/** For the in-game test: making a setup with this name and key; {@code save} presses "Save and use". */
+	public void newSetupForTest(int slot, String name, int modifiers, int usage, boolean save) throws java.io.IOException {
+		closePicker();
+		picking = slot;
+		naming = true;
+		nameBox.setValue(name);
+		newModifiers = modifiers;
+		newUsage = usage;
+		if (!save) return;
+		setups.save(nameText, modifiers, usage);
+		profile.setAction(slot, profile.caps().buttons().shortcut(), modifiers, usage);
+		closePicker();
+	}
+
 	@Override
 	protected boolean click(double x, double y, int button) {
+		if (nameBox != null && nameBox.visible && nameBox.isMouseOver(x, y)) return false; // the text box takes it
 		return button == 0 && hits.click(x, y);
 	}
 

@@ -86,6 +86,11 @@ public interface MouseProfile {
 		throw missing();
 	}
 
+	/** The {HID modifier bits, HID key usage} of a slot with the shortcut action. */
+	default int[] shortcut(int slot) {
+		throw missing();
+	}
+
 	/** What a slot does, for the screen. */
 	default String describe(int slot) {
 		throw missing();

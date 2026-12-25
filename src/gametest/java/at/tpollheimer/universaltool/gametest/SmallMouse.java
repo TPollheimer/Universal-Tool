@@ -66,6 +66,11 @@ final class SmallMouse implements MouseDriver {
 	}
 
 	@Override
+	public String usbId() {
+		return "0000:0001";
+	}
+
+	@Override
 	public String node() {
 		return "test";
 	}

@@ -16,12 +16,21 @@ public final class AimoDriver implements MouseDriver {
 			new MouseCaps.Dpi(5, 100, 16000, 100, List.of(400, 800, 1600, 3200), true),
 			Arrays.stream(AimoSettings.POLLING_HZ).boxed().toList(),
 			new MouseCaps.Lighting(AimoSettings.EFFECTS, 11, 255, List.copyOf(AimoSettings.ZONES.keySet())),
-			new MouseCaps.Buttons(List.of(AimoButtons.SLOT_NAMES), "Easy-Shift", AimoButtons.ACTIONS, 0, AimoButtons.SHORTCUT, wheel()));
+			new MouseCaps.Buttons(List.of(AimoButtons.SLOT_NAMES), "Easy-Shift", AimoButtons.ACTIONS, groups(), 0, AimoButtons.SHORTCUT, wheel()));
 
 	private final MouseService.Session session;
 
 	public AimoDriver(AimoDevice dev, Path backups) {
 		session = new MouseService.Session(dev, backups);
+	}
+
+	private static List<MouseCaps.Group> groups() {
+		return List.of(new MouseCaps.Group("Mouse", "Clicks and side buttons", List.of(1, 2, 3, 4, 8, 7)),
+				new MouseCaps.Group("Scroll", "Like turning or tilting the wheel", List.of(13, 14, 9, 10)),
+				new MouseCaps.Group("DPI", "Mouse speed: the 5 stages", List.of(21, 22, 20)),
+				new MouseCaps.Group("Profile", "Switch the mouse's profile", List.of(17, 18, 16)),
+				new MouseCaps.Group("Media", "Music and volume", List.of(35, 33, 34, 36, 38, 39, 37)),
+				new MouseCaps.Group("Other", "Second layer, or nothing", List.of(AimoButtons.EASY_SHIFT, 0)));
 	}
 
 	private static Set<Integer> wheel() {
@@ -31,6 +40,11 @@ public final class AimoDriver implements MouseDriver {
 	@Override
 	public String name() {
 		return "ROCCAT Kone Aimo";
+	}
+
+	@Override
+	public String usbId() {
+		return String.format("%04x:%04x", KoneAimo.VID, KoneAimo.PID);
 	}
 
 	@Override
@@ -198,6 +212,11 @@ public final class AimoDriver implements MouseDriver {
 		@Override
 		public void setAction(int slot, int action, int modifiers, int usage) {
 			buttons.setAction(slot, action, modifiers, usage);
+		}
+
+		@Override
+		public int[] shortcut(int slot) {
+			return buttons.shortcut(slot);
 		}
 
 		@Override

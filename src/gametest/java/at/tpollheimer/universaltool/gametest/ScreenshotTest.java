@@ -69,19 +69,45 @@ public class ScreenshotTest implements FabricClientGameTest {
 			context.setScreen(() -> mouse);
 			context.getInput().setCursorPos(2, 1078);
 			for (int i = 0; i < 40 && context.computeOnClient(mc -> MouseService.state()) != MouseService.State.READY; i++) context.waitTicks(2);
-			String[] names = {"mouse-performance", "mouse-lighting", "mouse-buttons"};
+			String[] names = {"mouse-buttons", "mouse-performance", "mouse-lighting"};
 			for (int tab = 0; tab < 3; tab++) {
 				final int tb = tab;
 				context.runOnClient(mc -> mouse.showForTest(tb, false, -1, false));
 				context.waitTicks(2);
 				context.takeScreenshot(names[tab]);
 			}
-			context.runOnClient(mc -> mouse.showForTest(2, true, 19, false));
+			context.runOnClient(mc -> mouse.showForTest(0, true, 19, false));
 			context.waitTicks(2);
 			context.takeScreenshot("mouse-buttons-picker");
-			context.runOnClient(mc -> mouse.showForTest(2, true, 19, true));
+			context.runOnClient(mc -> mouse.showForTest(0, true, 19, true));
 			context.waitTicks(2);
 			context.takeScreenshot("mouse-buttons-key");
+			// Your own setups: naming one, then two of them in the picker and on the buttons
+			context.runOnClient(mc -> mouse.showForTest(0, false, -1, false));
+			context.runOnClient(mc -> newSetup(mouse, 7, "Pets", 1, 0x13, true));
+			context.runOnClient(mc -> newSetup(mouse, 8, "Wardrobe", 0, 0x3E, false));
+			context.waitTicks(2);
+			context.takeScreenshot("mouse-setup-new");
+			context.runOnClient(mc -> newSetup(mouse, 8, "Wardrobe", 0, 0x3E, true));
+			context.waitTicks(2);
+			context.takeScreenshot("mouse-setups");
+			context.runOnClient(mc -> mouse.showForTest(0, false, 8, false));
+			context.waitTicks(2);
+			context.takeScreenshot("mouse-setups-picker");
+			// Disconnected: the list of mice, and it notices a new one by itself
+			var plugged = new java.util.concurrent.CopyOnWriteArrayList<MouseFinder.Found>();
+			plugged.add(new MouseFinder.Found("ROCCAT Kone Aimo 16K", 0x1E7D, 0x2E2C, java.util.List.of()));
+			context.runOnClient(mc -> {
+				MouseService.foundForTest(() -> java.util.List.copyOf(plugged));
+				MouseService.disconnect();
+			});
+			context.setScreen(() -> new MouseScreen(null));
+			context.waitFor(mc -> MouseService.state() == MouseService.State.CHOOSE, 200);
+			plugged.add(new MouseFinder.Found("Turtle Beach Kone II Air", 0x1E7D, 0x2C00, java.util.List.of()));
+			context.waitFor(mc -> MouseService.found().size() == 2, 20 * 60);
+			context.waitTicks(2);
+			context.takeScreenshot("mouse-choose");
+			context.runOnClient(mc -> MouseService.foundForTest(null));
 			// No permission yet
 			context.runOnClient(mc -> {
 				MouseService.useForTest(() -> null);
@@ -120,7 +146,7 @@ public class ScreenshotTest implements FabricClientGameTest {
 			if (context.computeOnClient(mc -> MouseService.state()) != MouseService.State.READY) throw new AssertionError("The simple mouse didn't connect");
 			for (int tab = 0; tab < 3; tab++) {
 				final int tb = tab;
-				context.runOnClient(mc -> small.showForTest(tb, true, tb == 2 ? 1 : -1, false));
+				context.runOnClient(mc -> small.showForTest(tb, true, tb == 0 ? 1 : -1, false));
 				context.waitTicks(2);
 			}
 			context.takeScreenshot("mouse-simple");
@@ -129,6 +155,14 @@ public class ScreenshotTest implements FabricClientGameTest {
 				MouseService.useForTest(null);
 			});
 			context.setScreen(() -> null);
+		}
+	}
+
+	private static void newSetup(MouseScreen mouse, int slot, String name, int modifiers, int usage, boolean save) {
+		try {
+			mouse.newSetupForTest(slot, name, modifiers, usage, save);
+		} catch (java.io.IOException e) {
+			throw new RuntimeException(e);
 		}
 	}
 }

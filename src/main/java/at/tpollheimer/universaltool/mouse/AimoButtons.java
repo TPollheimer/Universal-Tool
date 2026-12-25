@@ -18,6 +18,13 @@ public final class AimoButtons {
 	public static final int LEFT_CLICK = 1;
 	/** Action code -> name, in menu order. */
 	public static final Map<Integer, String> ACTIONS = new LinkedHashMap<>();
+	/**
+	 * Codes that ROCCAT Swarm sets and the mod only names: it keeps them, but can't make them. From libratbag's driver
+	 * for the Kone's relatives (MIT), which use the same numbers.
+	 */
+	public static final int MACRO = 48;
+	private static final Map<Integer, String> SWARM_ONLY = Map.of(6, "Nothing", 15, "Quick launch (from Swarm)", 26, "Windows key", 27, "Open Swarm", 32, "Open media player",
+			MACRO, "Macro (from Swarm)", 66, "Easy-Wheel sensitivity", 67, "Easy-Wheel profile", 68, "Easy-Wheel DPI", 81, "Easy-Shift on the keyboard");
 	public static final String[] SLOT_NAMES = {"Left button", "Right button", "Wheel click", "Wheel tilt left", "Wheel tilt right", "Wheel up",
 			"Wheel down", "Side button forward", "Side button back", "Easy-Shift button", "Top button up", "Top button down"};
 	/** Wheel slots: never "Disabled", or the scroll wheel stops working. */
@@ -86,6 +93,6 @@ public final class AimoButtons {
 			int[] s = shortcut(slot);
 			return HidKeys.label(s[0], s[1]);
 		}
-		return ACTIONS.getOrDefault(a, "Unknown (" + a + ")");
+		return ACTIONS.getOrDefault(a, SWARM_ONLY.getOrDefault(a, "Unknown (" + a + ")"));
 	}
 }

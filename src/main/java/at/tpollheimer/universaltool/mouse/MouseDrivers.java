@@ -22,6 +22,12 @@ public final class MouseDrivers {
 		return ALL.stream().anyMatch(e -> e.vendor == vendor && e.product == product);
 	}
 
+	/** Opens this model. */
+	static MouseDriver open(Path backups, int vendor, int product) throws MouseProblem {
+		for (Entry e : ALL) if (e.vendor == vendor && e.product == product) return e.opener.open(backups);
+		throw new MouseProblem(MouseProblem.Kind.NOT_SUPPORTED, "not supported yet");
+	}
+
 	/** Opens the first supported mouse that's plugged in. */
 	static MouseDriver open(Path backups) throws MouseProblem {
 		MouseProblem notFound = null;

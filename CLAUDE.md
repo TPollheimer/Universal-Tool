@@ -11,6 +11,7 @@ README.md describes the features for players. This file is what you need to work
 - **Stay inside Hypixel's rules.** The mod never plays for the user: no clicks, movement, macros or automation, and no extra packets. A mouse button gets one action, never a sequence.
 - **Test before releasing.** Write a test that shows the bug or the feature, get CI green on both versions, and look at the screenshots.
 - **Linux, Windows and macOS.** Everything in the mod should work on all three where possible. The owner tests on Linux only: mark what nobody has tried on the others as untested, and let players report problems.
+- **Only two mice can be tested:** the owner has the ROCCAT Kone Aimo Remastered and the Turtle Beach Kone II Air. A driver for any other mouse is experimental: say so on the screen and in the README, and offer the report button there.
 - **Keep it small.** Support many mice "without taking up too much space, storage or memory".
 - **Mice:** only write to a mouse whose protocol is known. For any other mouse, show its name and read-only details and send it nothing. Never write firmware.
 - Don't run downloaded third-party code. Read its source and write your own byte tests. Credit protocol sources in the README and check that their license fits GPL-3.0.
@@ -82,11 +83,14 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009): no public protoco
 - `AimoDriverTest` checks that the driver makes the same calls with the same bytes as that code. `SmallMouse` (in-game test) checks that the screen leaves out what a mouse doesn't have.
 - Still written for the Kone Aimo only: the udev command, and the list of supported mice in the "not found" text. Change them with the next driver.
 - Windows: mice open with no access rights (0), feature buffers are as long as the longest feature report, and one interface is split into parts (`&col01`).
+- `MouseService.watch()` looks for mice every 1.5 s while the screen is open: a missing mouse counts as unplugged after two looks, the one from before connects again when it comes back, and after "Disconnect" nothing connects until the player picks one. `foundForTest` replaces the real list.
+- The picker's groups come from `MouseCaps.Buttons.groups`. `KeySetups` are named single keys; the mouse only stores the key.
 - When a system was tried with a real mouse, set `tested` in `Os`; the note on the screen goes away.
 
 ### Kone Aimo protocol
 
 - HID feature reports on USB interface 0: `04` select and status, `05` active profile, `06` settings (126 bytes), `07` buttons (75 bytes, 24 slots of action, modifier, key), `0E` activate.
+- Button code `48` is a Swarm macro (the owner uses it on his side buttons), `195` is unknown. The mod shows and keeps them. The macro report (`08`, 261 bytes here) isn't documented for this mouse, and older ROCCAT mice use a different size (2082), so don't write it.
 - Select value `80` is settings, `90` is buttons. Status 3 means busy: wait and ask again.
 - The checksum is a 16-bit little-endian sum of the bytes.
 - Source: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0).

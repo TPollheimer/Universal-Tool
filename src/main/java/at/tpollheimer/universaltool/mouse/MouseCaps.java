@@ -43,15 +43,25 @@ public record MouseCaps(int profiles, Dpi dpi, List<Integer> pollingHz, Lighting
 	 *
 	 * @param shiftLayer    what the button that switches layers is called, null: no second layer
 	 * @param actions       action code -> name, in menu order. Single actions only, never macros
+	 * @param groups        the same actions in groups, for choosing one
 	 * @param disabled      the action code that turns a button off, -1 if there's none
 	 * @param shortcut      the action code for one keyboard key, -1 if there's none
 	 * @param neverDisabled buttons that can't be turned off (the scroll wheel)
 	 */
-	public record Buttons(List<String> names, String shiftLayer, Map<Integer, String> actions, int disabled, int shortcut, Set<Integer> neverDisabled) {
+	public record Buttons(List<String> names, String shiftLayer, Map<Integer, String> actions, List<Group> groups, int disabled, int shortcut, Set<Integer> neverDisabled) {
 		public Buttons {
 			names = List.copyOf(names);
 			actions = ordered(actions);
+			groups = List.copyOf(groups);
+			for (Group g : groups) for (int code : g.codes) if (!actions.containsKey(code)) throw new IllegalArgumentException("Unknown action " + code + " in " + g.name);
 			neverDisabled = Set.copyOf(neverDisabled);
+		}
+	}
+
+	/** Actions that belong together, with a few words on what they do. */
+	public record Group(String name, String hint, List<Integer> codes) {
+		public Group {
+			codes = List.copyOf(codes);
 		}
 	}
 

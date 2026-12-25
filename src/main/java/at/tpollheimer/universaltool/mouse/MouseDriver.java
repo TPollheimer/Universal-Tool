@@ -15,6 +15,9 @@ public interface MouseDriver extends AutoCloseable {
 	/** Shown on the screen: "ROCCAT Kone Aimo". */
 	String name();
 
+	/** "1e7d:2e2c", as in {@link MouseFinder.Found#usbId()}. */
+	String usbId();
+
 	/** Where it was opened: "/dev/hidraw3". */
 	String node();
 

@@ -34,6 +34,9 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
 
 `/ut mouse` changes the **ROCCAT Kone Aimo Remastered / 16K** (USB `1e7d:2e2c`) like ROCCAT Swarm does, but in game: the 5 on-mouse profiles and which one is in use, 5 DPI stages and the start stage, polling rate, lighting (effect, speed, brightness, colours for wheel, sides and underglow) and all 12 buttons plus their Easy-Shift layer (clicks, scrolling, DPI and profile switching, media keys, one keyboard key with Ctrl/Shift/Alt). Everything is saved on the mouse, so it keeps working in every app without the mod. More brands are being added.
 
+- **Choosing a mouse:** with one supported mouse it connects by itself. **Disconnect** (top right) shows every mouse that's plugged in, to pick another. Mice you plug in or out are noticed while the screen is open.
+- **Buttons:** click a button to choose what it does. The choices are in groups (keyboard, mouse, scroll, DPI, profile, media, other). **My setups** are your own keys with a name, like "Pets" = Ctrl + P, to use on any button; they're saved in `config/universal-tool/key-setups.json`. Macros made in ROCCAT Swarm are shown and kept, but can't be made here.
+
 - **Systems:** made for Linux, Windows and macOS. **Windows and macOS haven't been tried with a real mouse yet**, and the screen says so. If something doesn't work there, click that note to report it.
 
 - **Setup on Linux, once:** Linux only lets programs open the mouse with a udev rule. The screen shows the command and copies it for you; run it in a terminal (it asks for your password: that's `sudo`), then replug the mouse:
@@ -97,7 +100,7 @@ Shared code lives in `src/`; everything that depends on the Minecraft version is
 
 ## Credits
 
-- ROCCAT Kone Aimo protocol: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0, phiph-s), which credits libratbag PR #1883 and OpenRGB.
+- ROCCAT Kone Aimo protocol: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0, phiph-s), which credits libratbag PR #1883 and OpenRGB. Names of the actions only Swarm can set: [libratbag](https://github.com/libratbag/libratbag) (MIT).
 - How to reach mice on Windows and macOS: read in [hidapi](https://github.com/libusb/hidapi) (GPL-3.0 / BSD, among others). The mod has its own code and doesn't include hidapi.
 - Account sign-in: Prism Launcher's Microsoft app id and device-code flow.
 
