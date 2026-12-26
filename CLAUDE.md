@@ -89,8 +89,12 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - First recording (2026-12-26, 3 minutes, another player in the lobby; the file isn't in the repo). Fig logs are `stripped_spruce_wood`. What it showed:
   - A tree falls completely once about 85 % of its logs are cut. Logs fall at about 40 a second whether he holds the mouse or not, and go on falling after he warps away. Too few hits and it stalls.
   - A cut tree starts growing back after about 85 s and is whole after about 93 s. His lap took 92 s: 43 s holding, 39 s between trees, 10 s going up the same tree.
-  - Etherwarp: 14 of 14 worked while not moving up or down, 17 of 24 while falling or jumping. Aim was on the right block in most misses, so aim isn't the main problem. Click to warp takes about 0.2 s.
+  - Etherwarp clicks to warp: about 0.2 s. (The idea that moving causes the misses was wrong, see the second recording.)
   - Waypoint 17: over 2 s of falling and walking from the landing spot to the trunk, both laps.
+- Second recording (2026-12-26, 8 minutes, 4 full laps of 17 to 19 trees, stopped because his soulflow ran out):
+  - Laps took 99 to 117 s, 106 on average: 57 s holding, 39 s between trees, 10 s going up the same tree.
+  - **Misses are aim after all:** on a block he lands on regularly (or the exact waypoint), 71 of 72 etherwarps worked. One block beside it, 16 of 28 failed. 28 misses, about 0.75 s each. Many are at 4 to 15 blocks, where the zoom doesn't start by default.
+  - Trees of about 300 logs, cut from two places, were held for about 3.2 s in all. Trees of about 190 logs, cut from one place, for about 3.6 s, those of 104 logs for about 2.7 s. So the one-place trees are probably held too long; he hasn't tried shorter holds yet.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
 ### Mouse drivers
