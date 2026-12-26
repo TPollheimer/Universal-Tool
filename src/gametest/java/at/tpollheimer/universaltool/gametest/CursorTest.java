@@ -124,6 +124,8 @@ public class CursorTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			boolean free = context.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed() && cursorMode(mc) == 0x34001);
 			check(!free, "the cursor was shown while playing");
+			context.runOnClient(mc -> at.tpollheimer.universaltool.compat.Platform.setScreen(new InventoryScreen(mc.player)));
+			context.waitTicks(3);
 
 			// 4. Moving from one menu to another keeps the cursor where it is
 			context.runOnClient(mc -> at.tpollheimer.universaltool.compat.Platform.setScreen(new InventoryScreen(mc.player)));
