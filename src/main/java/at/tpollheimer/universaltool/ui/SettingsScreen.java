@@ -164,6 +164,7 @@ public class SettingsScreen extends BaseScreen {
 		rows.add(new Row("Next tree", "When the stem and branches you hit should be enough. Rather too seldom than wrong", toggle(() -> cfg.treeNext, v -> cfg.treeNext = v)));
 		rows.add(new Row("Left something behind", "When part of the top or trunk stands and has stopped falling", toggle(() -> cfg.treeLeftBehind, v -> cfg.treeLeftBehind = v)));
 		rows.add(new Row("Go back", "When a tree you left stopped falling too early", toggle(() -> cfg.treeGoBack, v -> cfg.treeGoBack = v)));
+		rows.add(new Row("Only when it's worth it", "Compares the size of the tree with how far away it is. Off: always go back", toggle(() -> cfg.treeOnlyWorth, v -> cfg.treeOnlyWorth = v)));
 		rows.add(new Row("Sound for \"Go back\"", "A bell, only for you", toggle(() -> cfg.treeSound, v -> cfg.treeSound = v)));
 
 		section("Accounts");

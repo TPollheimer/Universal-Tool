@@ -63,6 +63,8 @@ public final class ModConfig {
 	public boolean treeHelper = false;
 	/** Its parts: the percentage (Hypixel shows the same, so off), "next tree", what you left behind, and "go back" with its sound. */
 	public boolean treePercent = false, treeNext = true, treeLeftBehind = true, treeGoBack = true, treeSound = true;
+	/** "Go back" only when the tree is big and close enough to be worth the time. */
+	public boolean treeOnlyWorth = true;
 
 	/** An "Accounts" button on the title screen and the server list. */
 	public boolean accountsButtonOnTitle = true;

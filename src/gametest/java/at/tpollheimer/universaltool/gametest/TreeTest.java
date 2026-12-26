@@ -46,8 +46,13 @@ public class TreeTest implements FabricClientGameTest {
 			run(world, "fill -2 110 6 2 110 10 minecraft:air", "fill 0 102 8 0 109 8 minecraft:air", "fill -2 101 6 2 101 8 minecraft:air", "tp @a 40.5 100 0.5 0 -20");
 			context.waitTicks(30);
 			s = context.computeOnClient(mc -> TreeHelper.status());
-			check(s.back() != null, "it doesn't call you back to the tree: " + s);
+			// 108 logs, more than 30 blocks away
+			check(s.back() != null && !s.worth(), "it doesn't say that the tree isn't worth going back: " + s);
+			context.takeScreenshot("tree-not-worth-it");
+			context.runOnClient(mc -> ModConfig.get().treeOnlyWorth = false);
+			context.waitTicks(2);
 			context.takeScreenshot("tree-go-back");
+			context.runOnClient(mc -> ModConfig.get().treeOnlyWorth = true);
 
 			// Eight hits all over the tree, 18 logs each: enough, although most of the tree still stands
 			run(world, "fill -44 99 -4 -36 99 14 minecraft:stone", "fill -42 100 6 -38 101 10 minecraft:mangrove_wood", "fill -40 102 8 -40 109 8 minecraft:mangrove_wood", "fill -42 110 6 -38 111 10 minecraft:mangrove_wood", "tp @a -39.5 100 0.5 0 -20");
@@ -61,6 +66,8 @@ public class TreeTest implements FabricClientGameTest {
 			context.takeScreenshot("tree-next");
 
 			// A fig: the trunk comes first. One log of it is left, and a branch counts half
+			run(world, "tp @a 80.5 120 0.5 0 -20");
+			context.waitTicks(20);
 			run(world, "fill 78 99 -4 82 99 14 minecraft:stone", "fill 80 100 8 80 109 8 minecraft:stripped_spruce_wood", "fill 78 110 6 82 111 10 minecraft:stripped_spruce_wood", "tp @a 80.5 100 0.5 0 -20");
 			context.waitTicks(20);
 			world.getConnection().waitForChunksRender();

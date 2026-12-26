@@ -34,6 +34,10 @@ public final class TreeWatch {
 	/** Nothing fell for this long: it stopped. */
 	private static final long STOPPED_MS = 1000, LEFT_BEHIND_MS = 700;
 	private static final double AWAY = 10;
+	/** Going back costs about this many seconds, plus this many per block away. Measured in recordings, both ways and the hits. */
+	private static final double BACK_SECONDS = 5, BACK_PER_BLOCK = 0.08;
+	/** Logs of tree a second of a normal lap brings, walking included. A tree gift grows with the size of its tree. */
+	private static final double FIG_LOGS = 32.5, MANGROVE_LOGS = 20;
 	/** A tree gift comes this close to the moment its tree falls. */
 	private static final long GIFT_MS = 300;
 	private static final long REMIND_MS = 12_000, FORGET_MS = 30_000;
@@ -48,8 +52,9 @@ public final class TreeWatch {
 	 * @param partLogs  how many logs of it
 	 * @param back      a log of the tree you left that still stands, else null
 	 * @param backPercent how much of that tree is gone
+	 * @param worth     going back for it brings more than going on
 	 */
-	public record Status(int percent, boolean next, String part, int partLogs, Pos back, int backPercent) {
+	public record Status(int percent, boolean next, String part, int partLogs, Pos back, int backPercent, boolean worth) {
 	}
 
 	private static final class Tree {
@@ -295,12 +300,19 @@ public final class TreeWatch {
 		}
 		Pos back = null;
 		int backPercent = 0;
+		boolean worth = false;
 		// Not for a tree you only touched on the way
 		if (left != null && !left.fallen() && left.share() > 0.6 && ms - left.lastFall > STOPPED_MS && ms - left.lastFall < REMIND_MS && left.distance(x, z) > AWAY) {
 			back = left.hit;
 			backPercent = left.percent();
+			worth = worthIt(left.logs.size(), left.topFirst, left.distance(x, z));
 		}
-		return new Status(percent, next, part, part == null ? 0 : partLogs, back, backPercent);
+		return new Status(percent, next, part, part == null ? 0 : partLogs, back, backPercent, worth);
+	}
+
+	/** Whether the tree brings more than the time it takes to go back to it. */
+	static boolean worthIt(int logs, boolean mangrove, double blocks) {
+		return logs / (mangrove ? MANGROVE_LOGS : FIG_LOGS) >= BACK_SECONDS + BACK_PER_BLOCK * blocks;
 	}
 
 	/** Logs that stand between these heights, or 0 while some of them are still falling. */

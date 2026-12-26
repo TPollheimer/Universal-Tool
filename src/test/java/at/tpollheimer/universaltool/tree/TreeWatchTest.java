@@ -203,6 +203,20 @@ class TreeWatchTest {
 	}
 
 	@Test
+	void onlyBigOrCloseTreesAreWorthIt() {
+		// The owner's figs: big ones up to some 45 to 75 blocks, normal ones hardly, small ones never
+		assertTrue(TreeWatch.worthIt(310, false, 40));
+		assertTrue(TreeWatch.worthIt(357, false, 70));
+		assertFalse(TreeWatch.worthIt(310, false, 80));
+		assertFalse(TreeWatch.worthIt(199, false, 19));
+		assertFalse(TreeWatch.worthIt(104, false, 11));
+		// Mangroves: normal ones when they're close, giants from far away
+		assertTrue(TreeWatch.worthIt(170, true, 30));
+		assertFalse(TreeWatch.worthIt(170, true, 60));
+		assertTrue(TreeWatch.worthIt(340, true, 60));
+	}
+
+	@Test
 	void leavesBuildingsAndSingleLogsAlone() {
 		for (int i = 0; i < 20; i++) world.add(new Pos(i, 0, 0));
 		assertNull(TreeWatch.tree(new Pos(0, 0, 0), world::contains));

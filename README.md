@@ -89,7 +89,7 @@ It only draws: it doesn't move your view, doesn't click and doesn't react to wha
 
 - **Next tree:** the stem and branches you hit should be enough. It counts every hit and how far it spreads, and it only shows when it's sure: at about every fourth tree, about a second before it falls.
 - **Top or trunk not finished:** part of it still stands and has stopped falling, so your next hits count half (mangroves: top, trunk, roots; figs: trunk, then branches).
-- **Go back:** a tree you left stopped falling too early. With [Waypointer](https://github.com/ethanrjs/waypointer) it names the waypoint.
+- **Go back:** a tree you left stopped falling too early. With [Waypointer](https://github.com/ethanrjs/waypointer) it names the waypoint. It weighs the size of the tree against how far away it is, and when it isn't worth it, a small grey note says so instead.
 - **Percentage** (off by default): how far the tree is, the same number Hypixel shows above it. The tree falls at 100 %.
 
 Each part has its own switch. It needs the "Sweep" lines in chat. It's off until you turn it on, only shows things and never clicks or aims. Hypixel's rules don't mention it, so nobody can promise that it's allowed. Use it at your own risk.

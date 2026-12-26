@@ -26,10 +26,15 @@ public final class TreeHelper {
 	/** A waypoint this close to where you hit the tree belongs to it. */
 	private static final double WAYPOINT = 8;
 
+	/** The note about a tree that isn't worth it goes away after this. */
+	private static final long SKIP_MS = 3000;
+
 	private static final TreeWatch WATCH = new TreeWatch();
 	private static TreeWatch.Status status;
 	private static Object world;
 	private static Pos remindedOf;
+	private static long remindedAt;
+	private static boolean rang;
 	private static String remindedName = "";
 	private static boolean forTest;
 
@@ -78,13 +83,23 @@ public final class TreeHelper {
 		// Out of sight nobody knows whether it still falls
 		if (back != null && !mc.level.isLoaded(new BlockPos(back.x(), back.y(), back.z()))) {
 			back = null;
-			status = new TreeWatch.Status(status.percent(), status.next(), status.part(), status.partLogs(), null, 0);
+			status = new TreeWatch.Status(status.percent(), status.next(), status.part(), status.partLogs(), null, 0, false);
 		}
-		if (back != null && !back.equals(remindedOf) && ModConfig.get().treeGoBack) {
+		if (back != null && !back.equals(remindedOf)) {
+			remindedOf = back;
+			remindedAt = ms();
 			remindedName = waypoint(back);
+			rang = false;
+		}
+		if (goBack() && !rang) {
+			rang = true;
 			if (ModConfig.get().treeSound) Platform.playSound("minecraft:block.note_block.bell", 1.2f, 1f);
 		}
-		if (back != null) remindedOf = back;
+	}
+
+	private static boolean goBack() {
+		ModConfig cfg = ModConfig.get();
+		return status.back() != null && cfg.treeGoBack && (status.worth() || !cfg.treeOnlyWorth);
 	}
 
 	public static void onMessage(Component message) {
@@ -146,7 +161,10 @@ public final class TreeHelper {
 		if (s.percent() >= 0 && cfg.treePercent) {
 			box(g, "Tree " + s.percent() + " %", x, y + 14, 1, 0xFFFFFFFF);
 		}
-		if (s.back() != null && cfg.treeGoBack) {
+		if (s.back() != null && cfg.treeGoBack && !goBack() && ms() - remindedAt < SKIP_MS) {
+			box(g, (remindedName.isEmpty() ? "The last tree" : remindedName) + " still stands. Not worth it, go on", x, y + 28, 1, 0xFFAAAAAA);
+		}
+		if (goBack()) {
 			box(g, "Go back" + (remindedName.isEmpty() ? "" : " to " + remindedName) + ": the tree still stands (" + s.backPercent() + " %)", x, y - 46, 1.5f, 0xFFFF5555);
 		} else if (s.part() != null && cfg.treeLeftBehind) {
 			box(g, s.part() + " not finished: " + s.partLogs() + (s.partLogs() == 1 ? " log" : " logs") + " left", x, y - 46, 1.5f, 0xFFFFB13D);
