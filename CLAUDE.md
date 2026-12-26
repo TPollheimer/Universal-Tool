@@ -108,7 +108,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - The recorder doesn't see stats menus; he tends to assume it does. Ask for a screenshot.
 - **The zoom makes his aim worse at short range:** he tried a minimum distance of 4 blocks and went back to 20 (2026-12-26). Don't suggest zooming for close warps again. A marker that shows whether you can land on the block you aim at was offered, not decided.
 - Third long recording (2026-12-26, 1.2.1, 9 minutes, 4.8 laps, 80 trees, **no line: the one to compare with**):
-  - Laps 101 to 112 s, 107 on average. Rewards follow the size of the tree: per gift about 1000 / 600 / 300 Foraging Experience for about 300 / 190 / 104 logs. All rewards dropped by about a third at 5:18, cause unknown (something ran out).
+  - Laps 101 to 112 s, 107 on average. Rewards follow the size of the tree: per gift about 1000 / 600 / 300 Foraging Experience for about 300 / 190 / 104 logs. All rewards dropped by about a third at 5:18: his first 250 trees of the day were used up (he confirmed it). The bonus counts trees, not logs, so small trees waste it. Compare rewards only between recordings on the same side of the 250.
   - About 11 `S` lines per tree whatever its size: Hypixel stops showing them, so they can't be used to count hits. 11 % of them were halved, so the wrong order isn't a big problem.
   - Mana is still missing (no `M` lines). Hypixel sends "You helped cut" twice per gift.
   - First tree, waypoints 1 and 2: held 0.55, 0.70, 1.05, 0.81 s at the trunk and 2.34, 2.20, 2.30, 2.45 s on the branch; from first hit to gift 5.7, 5.1, 5.2, 4.9 s.
