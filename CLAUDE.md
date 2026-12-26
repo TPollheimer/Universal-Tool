@@ -125,6 +125,12 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
     - Laps of 115 s, about 11 gifts each; 170 s holding, 92 s moving. 11 of 53 etherwarps failed, again beside the waypoint block.
     - 27 % of the hits were halved (113 of 412, about 57 full hits lost; on fig it was 11 %). Mostly the first hits at E1 and E5, and the lower half of the trees at E2 and E3, while branches were left. E7 and E13: almost none.
     - A normal gift is about 2000 Foraging Experience. The two giant trees at E7 and E13 gave 4000 or 8000, for about twice the time.
+  - Second mangrove recording (2026-12-26, 1.2.1, 7:39, **his own route**, 10 waypoints, 7 laps of 55 to 78 s, 55 gifts, others in the lobby):
+    - 795k Foraging Experience an hour against 929k on the guide's route, or 763k against 815k without the gifts that came doubled by chance. Mangrove logs gone about the same (66k and 70k blocks an hour). Close to a tie; he prefers his own.
+    - A giant gives 4000 (8000 is a doubled gift), a normal tree 2000, small ones at his waypoints 1 and 3 about 1000 to 1500.
+    - Mangroves start growing back after about 40 s (at least 30), so a lap of a minute isn't too short.
+    - 25 % of the hits halved, always the 2nd or 3rd hit at waypoint 1 and the 4th and 5th at 3. 26 of 98 etherwarps failed; at waypoint 6 he aims at z 32 instead of 31.
+    - Suggested: add the giant at E13 (-616, 109, -53) between his waypoints 8 and 9 (44 blocks from 8). Not tried yet.
   - The guide's route has 21 waypoints (E = etherwarp, L = land on a lily pad), y 87 to 109, about x -730 to -590, z -66 to 90.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
