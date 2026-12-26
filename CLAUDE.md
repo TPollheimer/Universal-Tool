@@ -97,6 +97,8 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - Laps took 99 to 117 s, 106 on average: 57 s holding, 39 s between trees, 10 s going up the same tree.
   - **Misses are aim after all:** on a block he lands on regularly (or the exact waypoint), 71 of 72 etherwarps worked. One block beside it, 16 of 28 failed. 28 misses, about 0.75 s each. Many are at 4 to 15 blocks, where the zoom doesn't start by default.
   - Trees of about 300 logs, cut from two places, were held for about 3.2 s in all. Trees of about 190 logs, cut from one place, for about 3.6 s, those of 104 logs for about 2.7 s. So the one-place trees are probably held too long; he hasn't tried shorter holds yet.
+- From a guide on the foraging Discord (sent by the owner on 2026-12-26): farm the 11 big figs first; add medium ones only once the big ones are always grown back, small ones last. With 400 Sweep one hit clears a whole branch. Keep the branch you stand on until the end, and finish facing the next tree.
+  - In his second recording he cuts 8 trees of about 280 to 360 logs, 8 of about 190 and 2 of 104 per lap. So 3 big ones may be missing from his route; he hasn't confirmed it. 5 trees of 210 to 290 logs that he never cut stand about 20 blocks below it (y 86 to 109).
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
 ### Mouse drivers

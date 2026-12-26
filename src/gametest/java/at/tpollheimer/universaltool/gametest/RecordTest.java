@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.record.Recorder;
@@ -59,7 +60,7 @@ public class RecordTest implements FabricClientGameTest {
 			context.takeScreenshot("recorder");
 			// Another mod hides both, like a chat filter or a status bar mod does
 			world.getServer().runCommand("tellraw @a {text:\"Fig Tree Gift\\nYou helped cut 100.0% and gained 4 rewards!\",hover_event:{action:\"show_text\",value:\"Fig Log x64\"}}");
-			context.runOnClient(mc -> mc.getChatListener().handleOverlay(Component.literal("100/100❤     321/400✎ Mana")));
+			context.runOnClient(mc -> mc.getConnection().handleSystemChat(new ClientboundSystemChatPacket(Component.literal("100/100❤     321/400✎ Mana"), true)));
 			context.waitTicks(5);
 			world.getServer().runCommand("execute as @p at @s run tp @s ~20 ~5 ~");
 			context.waitTicks(20);
