@@ -18,7 +18,7 @@ import at.tpollheimer.universaltool.tree.TreeWatch.Pos;
 import at.tpollheimer.universaltool.util.SkyBlock;
 
 /**
- * Shows what {@link TreeWatch} counts: how much of the mangrove is gone, what you left behind, and which tree to go back
+ * Shows what {@link TreeWatch} counts: how much of the mangrove or fig is gone, what you left behind, and which tree to go back
  * to. It only shows text: it never moves your view and never clicks.
  */
 public final class TreeHelper {
@@ -40,7 +40,7 @@ public final class TreeHelper {
 		cfg.treeHelper = !cfg.treeHelper;
 		ModConfig.save();
 		Platform.message(Component.literal("[Universal Tool] ").withStyle(ChatFormatting.DARK_AQUA)
-				.append(Component.literal(cfg.treeHelper ? "Tree helper on. It watches the mangroves you cut." : "Tree helper off.").withStyle(ChatFormatting.GRAY)));
+				.append(Component.literal(cfg.treeHelper ? "Tree helper on. It watches the mangroves and figs you cut." : "Tree helper off.").withStyle(ChatFormatting.GRAY)));
 	}
 
 	/** In-game tests aren't on SkyBlock: with this it runs anywhere, whatever the setting. */
@@ -72,6 +72,11 @@ public final class TreeHelper {
 		if (!on() || mc.player == null) return;
 		status = WATCH.status(ms(), mc.player.getX(), mc.player.getZ());
 		Pos back = status.back();
+		// Out of sight nobody knows whether it still falls
+		if (back != null && !mc.level.isLoaded(new BlockPos(back.x(), back.y(), back.z()))) {
+			back = null;
+			status = new TreeWatch.Status(status.percent(), status.leave(), status.part(), status.partLogs(), null, 0);
+		}
 		if (back != null && !back.equals(remindedOf) && ModConfig.get().treeGoBack) {
 			remindedName = waypoint(back);
 			if (ModConfig.get().treeSound) Platform.playSound("minecraft:block.note_block.bell", 1.2f, 1f);
@@ -81,23 +86,34 @@ public final class TreeHelper {
 
 	public static void onMessage(Component message) {
 		if (!on() || !forTest && !SkyBlock.isOn()) return;
-		for (RecordLog.Hit h : RecordLog.hits(message.getString())) WATCH.hit(ms(), Double.parseDouble(h.logs()), !h.penalty().equals("0"));
+		String text = message.getString();
+		if (RecordLog.isTreeGift(text)) WATCH.gift(ms());
+		for (RecordLog.Hit h : RecordLog.hits(text)) WATCH.hit(ms(), Double.parseDouble(h.logs()), !h.penalty().equals("0"));
 	}
 
 	public static void onBlock(BlockPos pos, BlockState before, BlockState after) {
 		if (!on() || before == after) return;
-		boolean was = isMangrove(before), is = isMangrove(after);
+		boolean mangrove = isMangrove(before) || isMangrove(after);
+		boolean was = mangrove ? isMangrove(before) : isFig(before), is = mangrove ? isMangrove(after) : isFig(after);
 		if (was == is) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) return;
 		Pos p = new Pos(pos.getX(), pos.getY(), pos.getZ());
 		if (is) WATCH.grown(p);
-		else WATCH.gone(ms(), p, mc.player.getX(), mc.player.getZ(), q -> isMangrove(mc.level.getBlockState(new BlockPos(q.x(), q.y(), q.z()))));
+		else WATCH.gone(ms(), p, mangrove, mc.player.getX(), mc.player.getZ(), q -> {
+			BlockState s = mc.level.getBlockState(new BlockPos(q.x(), q.y(), q.z()));
+			return mangrove ? isMangrove(s) : isFig(s);
+		});
 	}
 
 	private static boolean isMangrove(BlockState state) {
 		Block b = state.getBlock();
 		return b == Blocks.MANGROVE_WOOD || b == Blocks.STRIPPED_MANGROVE_WOOD || b == Blocks.MANGROVE_LOG || b == Blocks.STRIPPED_MANGROVE_LOG;
+	}
+
+	/** Hypixel builds its figs from this one. */
+	private static boolean isFig(BlockState state) {
+		return state.getBlock() == Blocks.STRIPPED_SPRUCE_WOOD;
 	}
 
 	/** The name of the Waypointer waypoint at this tree, or "". */

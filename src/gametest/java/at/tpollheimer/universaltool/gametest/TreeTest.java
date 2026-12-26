@@ -46,6 +46,19 @@ public class TreeTest implements FabricClientGameTest {
 			s = context.computeOnClient(mc -> TreeHelper.status());
 			check(s.back() != null, "it doesn't call you back to the tree: " + s);
 			context.takeScreenshot("tree-go-back");
+
+			// A fig: the trunk comes first. One log of it is left, and a branch counts half
+			run(world, "fill 78 99 -4 82 99 14 minecraft:stone", "fill 80 100 8 80 109 8 minecraft:stripped_spruce_wood", "fill 78 110 6 82 111 10 minecraft:stripped_spruce_wood", "tp @a 80.5 100 0.5 0 -20");
+			context.waitTicks(20);
+			world.getConnection().waitForChunksRender();
+			hit(context, world, HIT, "setblock 80 104 8 minecraft:air");
+			run(world, "fill 80 100 8 80 102 8 minecraft:air", "fill 80 105 8 80 109 8 minecraft:air");
+			context.waitTicks(20);
+			hit(context, world, HALF, "setblock 82 111 6 minecraft:air");
+			context.waitTicks(3);
+			s = context.computeOnClient(mc -> TreeHelper.status());
+			check("Trunk".equals(s.part()) && s.partLogs() == 1, "it doesn't say that one log of the fig's trunk is left: " + s);
+			context.takeScreenshot("tree-fig");
 			context.runOnClient(mc -> TreeHelper.useForTest(false));
 		}
 	}

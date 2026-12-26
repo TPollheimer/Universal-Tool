@@ -152,6 +152,12 @@ public final class RecordLog implements Closeable {
 		return new Hit(m.group(1).replace(",", ""), m.group(2), p.find() ? p.group(1) : "0");
 	}
 
+	/** Whether you got a tree gift ("You helped cut 100.0% and gained 4 rewards!"). */
+	public static boolean isTreeGift(String message) {
+		String t = plain(message);
+		return !t.contains(":") && CUT.matcher(t).find() && REWARDS.matcher(t).find();
+	}
+
 	/** The hits a message tells about, mostly none or one. */
 	public static java.util.List<Hit> hits(String message) {
 		String t = plain(message);

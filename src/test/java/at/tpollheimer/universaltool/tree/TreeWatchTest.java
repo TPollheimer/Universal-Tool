@@ -22,6 +22,7 @@ class TreeWatchTest {
 	private final TreeWatch watch = new TreeWatch();
 	private long ms = 1_000_000;
 	private double x = 0.5;
+	private boolean mangrove = true;
 
 	private void tree(int at) {
 		for (int y : new int[] {0, 1, 10, 11}) for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) world.add(new Pos(at + i, y, j));
@@ -41,7 +42,7 @@ class TreeWatchTest {
 
 	private void fall(Pos p) {
 		world.remove(p);
-		watch.gone(ms + 5, p, x, 0.5, world::contains);
+		watch.gone(ms + 5, p, mangrove, x, 0.5, world::contains);
 	}
 
 	private Pos highestTrunk() {
@@ -141,6 +142,50 @@ class TreeWatchTest {
 		assertNotNull(now().back());
 		ms += 12_000;
 		assertNull(now().back());
+	}
+
+	@Test
+	void figsGoTrunkFirst() {
+		mangrove = false;
+		tree(0);
+		for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) for (int y = 0; y < 2; y++) if (i != 0 || j != 0) world.remove(new Pos(i, y, j)); // no roots
+		hit(new Pos(0, 5, 0), 1, 1, false);
+		for (int y = 0; y < 10; y++) if (y != 3 && y != 5) fall(new Pos(0, y, 0));
+		ms += 700;
+		assertNull(now().part()); // nothing was halved yet
+		hit(new Pos(2, 11, 2), 10, 1, true);
+		assertEquals("Trunk", now().part());
+		assertEquals(1, now().partLogs());
+		fall(new Pos(0, 3, 0));
+		ms += 700;
+		assertNull(now().part()); // the top still stands, and that's right
+	}
+
+	@Test
+	void aGiftMeansTheTreeFellOutOfSight() {
+		for (int gifts = 0; gifts < 2; gifts++) {
+			watch.clear();
+			world.clear();
+			x = 0.5;
+			tree(0);
+			hit(new Pos(0, 11, 0), 90, 88, false);
+			x = 60;
+			if (gifts > 0) watch.gift(ms + 200);
+			ms += 1100;
+			assertEquals(gifts > 0, now().back() == null);
+		}
+	}
+
+	@Test
+	void theGiftOfTheNextTreeIsntForTheOneYouLeft() {
+		tree(0);
+		tree(40);
+		hit(new Pos(0, 11, 0), 90, 88, false);
+		x = 40.5;
+		hit(new Pos(40, 11, 0), 108, 108, false);
+		watch.gift(ms);
+		ms += 1100;
+		assertEquals(new Pos(0, 11, 0), now().back());
 	}
 
 	@Test

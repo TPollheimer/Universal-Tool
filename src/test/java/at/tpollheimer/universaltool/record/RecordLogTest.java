@@ -107,6 +107,8 @@ class RecordLogTest {
 
 	@Test
 	void readsHitsForTheTreeHelper() {
+		assertTrue(RecordLog.isTreeGift("§aFig Tree Gift\nYou helped cut §e100.0% §7and gained §a4 rewards!"));
+		assertFalse(RecordLog.isTreeGift("Somebody: You helped cut 100.0% and gained 4 rewards!"));
 		assertEquals(java.util.List.of(new RecordLog.Hit("806.42", "10.0", "50")), RecordLog.hits("§2Sweep: §a806.42§7, 20.0 logs §c(-50%) §7-> 10.0 logs"));
 		assertEquals("0", RecordLog.hits("Sweep: 845.52 -> 18.0 logs").get(0).penalty());
 		assertEquals(java.util.List.of(), RecordLog.hits("Somebody: Sweep: 845.52 -> 18.0 logs"));

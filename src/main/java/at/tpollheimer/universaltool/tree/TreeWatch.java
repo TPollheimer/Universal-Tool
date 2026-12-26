@@ -10,12 +10,12 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Follows the mangrove you're cutting: how many of its logs are gone, how many your hits will still take, what was left
+ * Follows the tree (mangrove or fig) you're cutting: how many of its logs are gone, how many your hits will still take, what was left
  * behind, and whether a tree you left stopped falling too early. It only counts. No Minecraft classes.
  *
  * <p>How Hypixel's trees fall (measured in recordings): each hit starts a wave at the log you hit that takes one log per
- * game tick, spreading to the logs that touch it. Once 85 % are gone, the rest falls at once. The order is top, trunk, roots: a
- * hit counts half while anything of the part before still stands.
+ * game tick, spreading to the logs that touch it. Once 85 % are gone, the rest falls at once. Mangroves
+ * go top, trunk, roots; figs go trunk, top. A hit counts half while anything of the part before still stands.
  */
 public final class TreeWatch {
 	/** The rest of a tree falls by itself once this many percent are gone. */
@@ -30,6 +30,8 @@ public final class TreeWatch {
 	/** Nothing fell for this long: it stopped. */
 	private static final long STOPPED_MS = 1000, LEFT_BEHIND_MS = 700;
 	private static final double AWAY = 10;
+	/** A tree gift comes this close to the moment its tree falls. */
+	private static final long GIFT_MS = 300;
 	private static final long REMIND_MS = 12_000, FORGET_MS = 30_000;
 
 	public record Pos(int x, int y, int z) {
@@ -61,6 +63,8 @@ public final class TreeWatch {
 		final List<Pos> logs;
 		final Map<Pos, Integer> index = new HashMap<>();
 		final int[][] near;
+		/** Mangroves are cut from the top, figs from the trunk. */
+		final boolean topFirst;
 		/** When each log went, -1 while it stands. */
 		final long[] goneAt;
 		/** The top starts at this height, the roots end at this one. Between them is the trunk. */
@@ -71,7 +75,8 @@ public final class TreeWatch {
 		boolean halved, enough;
 		final List<Wave> waves = new ArrayList<>();
 
-		Tree(Set<Pos> all) {
+		Tree(Set<Pos> all, boolean topFirst) {
+			this.topFirst = topFirst;
 			logs = List.copyOf(all);
 			for (int i = 0; i < logs.size(); i++) index.put(logs.get(i), i);
 			goneAt = new long[logs.size()];
@@ -92,13 +97,19 @@ public final class TreeWatch {
 			}
 			double limit = Math.max(5, 0.035 * logs.size());
 			int middle = lo;
-			for (int y = (int) Math.ceil(lo + (hi - lo) * 0.35); y <= lo + (hi - lo) * 0.9; y++) {
+			double from = topFirst ? 0.35 : 0.2, to = topFirst ? 0.9 : 0.7;
+			for (int y = (int) Math.ceil(lo + (hi - lo) * from); y <= lo + (hi - lo) * to; y++) {
 				if (middle == lo || wide.getOrDefault(y, 0) < wide.getOrDefault(middle, 0)) middle = y;
 			}
 			top = middle;
 			while (top < hi && wide.getOrDefault(top, 0) < limit) top++;
 			roots = middle;
 			while (roots > lo && wide.getOrDefault(roots, 0) < limit) roots--;
+			// A fig has no roots, and its trunk ends one layer sooner (fits its halved hits best)
+			if (!topFirst) {
+				roots = lo - 1;
+				top--;
+			}
 		}
 
 		double share() {
@@ -149,6 +160,10 @@ public final class TreeWatch {
 	private long hitMs = -1;
 	private int hitLogs;
 	private boolean hitHalved;
+	private long giftMs = -1;
+	/** Gifts that just came, minus trees seen falling around then. */
+	private int openGifts;
+	private final List<Long> fell = new ArrayList<>();
 
 	/** A message told about a hit. Which log it was shows a moment later, when that log goes. */
 	public void hit(long ms, double logs, boolean halved) {
@@ -160,17 +175,18 @@ public final class TreeWatch {
 	/**
 	 * A log went.
 	 *
+	 * @param topFirst  true for a mangrove, false for a fig
 	 * @param x         where you are, like z
 	 * @param sameTree whether there's a log of the same kind of tree at a place
 	 */
-	public void gone(long ms, Pos p, double x, double z, Predicate<Pos> sameTree) {
+	public void gone(long ms, Pos p, boolean topFirst, double x, double z, Predicate<Pos> sameTree) {
 		Tree t = has(now, p) ? now : has(before, p) ? before : null;
 		boolean isHit = hitMs >= 0 && ms - hitMs <= HIT_MS;
 		// The tree you came from may still be falling when you hit the next one
 		if (isHit && t != null && t.distance(x, z) > AWAY) isHit = false;
 		if (isHit && (t == null || t.fallen())) {
 			Set<Pos> all = tree(p, sameTree);
-			t = all == null ? null : new Tree(all);
+			t = all == null ? null : new Tree(all, topFirst);
 			if (t != null) {
 				if (now != null && !now.fallen()) before = now;
 				now = t;
@@ -186,8 +202,10 @@ public final class TreeWatch {
 		int i = t.index.get(p);
 		if (t.goneAt[i] < 0) {
 			t.goneAt[i] = ms;
+			boolean stood = !t.fallen();
 			t.gone++;
 			t.lastFall = ms;
+			if (stood && t.fallen()) fell.add(ms);
 		}
 		if (isHit) {
 			t.waves.add(new Wave(i, hitLogs, ms));
@@ -196,6 +214,25 @@ public final class TreeWatch {
 			t.lastHit = ms;
 			hitMs = -1;
 		}
+	}
+
+	/** You got a tree gift: one of your trees fell. */
+	public void gift(long ms) {
+		giftMs = ms;
+		openGifts++;
+	}
+
+	/** A gift without a tree that fell in sight is for the one you left: it fell where you can't see it. */
+	private void openGift(long ms) {
+		if (openGifts == 0 || ms - giftMs <= GIFT_MS) return;
+		openGifts -= (int) fell.stream().filter(t -> Math.abs(giftMs - t) <= GIFT_MS).count();
+		if (openGifts > 0 && before != null) {
+			before = null;
+			openGifts--;
+		}
+		if (openGifts > 0) now = null;
+		fell.clear();
+		openGifts = 0;
 	}
 
 	/** A log is there again. */
@@ -215,9 +252,12 @@ public final class TreeWatch {
 	public void clear() {
 		now = before = null;
 		hitMs = -1;
+		openGifts = 0;
+		fell.clear();
 	}
 
 	public Status status(long ms, double x, double z) {
+		openGift(ms);
 		if (now != null && ms - Math.max(now.lastFall, now.lastHit) > FORGET_MS) now = null;
 		if (before != null && (before.fallen() || ms - before.lastFall > FORGET_MS)) before = null;
 		int percent = -1, partLogs = 0;
@@ -234,9 +274,8 @@ public final class TreeWatch {
 				else if (now.expected(ms) >= LEAVE * now.logs.size()) now.enough = true;
 				leave = now.enough;
 				if (!leave && now.halved && now.hit != null) {
-					partLogs = leftBehind(now, ms, now.top, Integer.MAX_VALUE);
-					if (partLogs > 0 && now.hit.y < now.top) part = "Top";
-					else if (now.hit.y <= now.roots && (partLogs = leftBehind(now, ms, now.roots + 1, now.top - 1)) > 0) part = "Trunk";
+					if (now.topFirst && now.hit.y < now.top && (partLogs = leftBehind(now, ms, now.top, Integer.MAX_VALUE)) > 0) part = "Top";
+					else if ((now.topFirst ? now.hit.y <= now.roots : now.hit.y >= now.top) && (partLogs = leftBehind(now, ms, now.roots + 1, now.top - 1)) > 0) part = "Trunk";
 				}
 			}
 		}

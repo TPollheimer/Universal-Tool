@@ -158,7 +158,7 @@ public class SettingsScreen extends BaseScreen {
 		rows.add(new Row("Show where to aim", "Numbered points at a tree, for spots it knows (one fig and the two giant mangroves on Galatea so far). It only draws. Hypixel's rules don't mention this: use it at your own risk",
 				toggle(() -> cfg.cuttingLine, v -> cfg.cuttingLine = v)));
 		section("Tree helper");
-		rows.add(new Row("Watch the mangrove I'm cutting", "Counts its logs and tells you what's left. It only shows things. Hypixel's rules don't mention this: use it at your own risk",
+		rows.add(new Row("Watch the tree I'm cutting", "Mangroves and figs: counts the logs and tells you what's left. It only shows things. Hypixel's rules don't mention this: use it at your own risk",
 				toggle(() -> cfg.treeHelper, v -> cfg.treeHelper = v)));
 		rows.add(new Row("Counter", "How much is gone. Green: your hits should be enough, you can leave", toggle(() -> cfg.treeCounter, v -> cfg.treeCounter = v)));
 		rows.add(new Row("Left something behind", "When part of the top or trunk stands and has stopped falling", toggle(() -> cfg.treeLeftBehind, v -> cfg.treeLeftBehind = v)));

@@ -83,12 +83,12 @@ The points are fixed and come from a text file. To use your own, put a `cutting-
 
 It only draws: it doesn't move your view, doesn't click and doesn't react to what you cut. Hypixel's rules don't mention lines in the world, so nobody can promise that they're allowed. Use it at your own risk.
 
-### Tree helper (mangroves)
+### Tree helper (mangroves and figs)
 
-`/ut tree` (or a key, or Settings → Route recorder → Tree helper) watches the mangrove you're cutting on Galatea:
+`/ut tree` (or a key, or Settings → Route recorder → Tree helper) watches the mangrove or fig you're cutting on Galatea:
 
-- **Counter:** how much of the tree is gone. The rest falls by itself at 85 %. It turns green when your hits should be enough. That's a good guess, not a promise.
-- **Top or trunk not finished:** part of it still stands and has stopped falling, so every hit below it counts half.
+- **Counter:** how much of the tree is gone. The rest falls by itself at 85 %. It turns green when your hits should be enough. That's a good guess, not a promise. On figs you'll see green less often, because Hypixel stops showing your hits after about a dozen per tree.
+- **Top or trunk not finished:** part of it still stands and has stopped falling, so your next hits count half (mangroves: top, trunk, roots; figs: trunk, then branches).
 - **Go back:** a tree you left stopped falling too early. With [Waypointer](https://github.com/ethanrjs/waypointer) it names the waypoint.
 
 Each part has its own switch. It needs the "Sweep" lines in chat. It's off until you turn it on, only shows things and never clicks or aims. Hypixel's rules don't mention it, so nobody can promise that it's allowed. Use it at your own risk.

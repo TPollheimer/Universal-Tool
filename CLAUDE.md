@@ -31,7 +31,7 @@ README.md describes the features for players. This file is what you need to work
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
 | Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Hits and tree gifts work on Hypixel since 1.2.1; mana still doesn't show up. |
 | Cutting line (`/ut line`), new in 1.3.0 | Unit tests and an in-game test (what you look at is under the crosshair). Not tried on Hypixel. |
-| Tree helper (`/ut tree`), new in 1.3.0, mangroves only | Unit tests, an in-game test, and his four mangrove recordings played through `TreeWatch`: 8 "go back", 5 of them trees that never gave a gift, 3 he finished later. Not tried on Hypixel. |
+| Tree helper (`/ut tree`), new in 1.3.0, mangroves and figs | Unit tests, an in-game test, and five of his recordings played through `TreeWatch`: 8 "go back" on mangroves (5 never gave a gift, 3 he finished later), 19 on figs (16 visits: 14 never gave a gift, 2 he finished later). Not tried on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -121,7 +121,9 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - **The tree helper** (`tree/`, asked for by the owner on 2026-12-26: "leave now", "you forgot the top", "go back"). He sees it as the chat's numbers made visible. It only shows text, and it's off by default.
   - Measured in about 140 trees: a hit starts a wave at the log he hit; it takes one log per tick and spreads through touching logs (corners count). Simulated from the hits, the number of fallen logs is right to about 3 %, the exact logs to about 80 %. The rest falls at once at 85 %. Figs follow the same 85 %.
   - "Leave" needs 86 % expected. It shows about 0.4 s before the end; in the recordings no tree stopped after it.
-  - Fig isn't in it yet: the recorder leaves out logs farther than 48 blocks, so "go back" couldn't be checked, and Hypixel stops showing hits after about 11 per tree.
+  - Figs are the mirror of mangroves: the trunk first, and a branch counts half while any of the trunk stands. They have no roots. Hypixel stops showing hits after about a dozen per fig, so "leave" showed for only 13 of 80.
+  - A tree gift with no tree seen falling is for the tree he left (it fell out of sight).
+  - In his fig recording 80 gifts came from about 98 trees he had cut more than 60 % of. Many stood at 84 %, one or two logs short: worth telling him, it's more than aim or order cost.
   - Don't mark the leftover logs in the world: it would show blocks through others.
 - **Mangroves** (he switched to them on 2026-12-26 after fig). From a Discord guide he sent, checked against the wiki:
   - Order: branches from the top, then the trunk, then the roots; the wrong order halves the logs. Toughness 25 for branches, 50 for trunk and roots. Logs break in one hit from about 455 Sweep (branches) and 909 (trunk and roots). Up to 20 logs a hit only at about 1055 Sweep, so here more Sweep does help.

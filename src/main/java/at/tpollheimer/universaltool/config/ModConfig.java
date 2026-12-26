@@ -59,7 +59,7 @@ public final class ModConfig {
 	public String msaClientId = "";
 	/** The cutting line: where to aim at a tree. Off until you turn it on: Hypixel's rules don't mention lines in the world. */
 	public boolean cuttingLine = false;
-	/** The tree helper: counts the logs of the mangrove you're cutting. Off until you turn it on, for the same reason. */
+	/** The tree helper: counts the logs of the mangrove or fig you're cutting. Off until you turn it on, for the same reason. */
 	public boolean treeHelper = false;
 	/** Its parts: the counter with "you can leave", what you left behind, and "go back" with its sound. */
 	public boolean treeCounter = true, treeLeftBehind = true, treeGoBack = true, treeSound = true;
