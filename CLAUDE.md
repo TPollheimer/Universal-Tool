@@ -113,7 +113,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - Mana is still missing (no `M` lines). Hypixel sends "You helped cut" twice per gift.
   - First tree, waypoints 1 and 2: held 0.55, 0.70, 1.05, 0.81 s at the trunk and 2.34, 2.20, 2.30, 2.45 s on the branch; from first hit to gift 5.7, 5.1, 5.2, 4.9 s.
 - **The cutting line** (`line/`, new in 1.3.0, picked by the owner on 2026-12-26): standing at a spot, he wants to see **where to aim** and in which order. `LineFile` reads `cutting-lines.txt` (spots with aim points), `CuttingLine` draws them on the HUD through the camera's matrix. His own file in `config/universal-tool` replaces the mod's, so new trees can be sent to him as a file.
-  - One tree so far, made from his aim in the recording above. Next: compare with a recording made with the line, then the other trees.
+  - So far: his first fig (from the recording above) and the two giant mangroves, each with a spot for the top, the trunk and the roots (picked on 2026-12-26). Next: compare with a recording made with the line, then his other 10 mangroves.
   - Fixed, the same every lap: no moving the mouse, no clicking, no live signal like "leave now", no distance numbers. Off by default. He knows Hypixel hasn't approved lines in the world.
   - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
 - **Mangroves** (he switched to them on 2026-12-26 after fig). From a Discord guide he sent, checked against the wiki:
@@ -142,6 +142,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
     - 27 % of the hits halved. The third lap lost its lead at the giant (-615, 102, -57): 22 of 28 halved, 16 s instead of 6 to 9. At the other giant 4 to 13 a lap.
     - 18 of 83 etherwarps failed: 7 at E9 (-703, 105, -26) from the ground at (-688, 94, -48), aiming at (-700, 103, -31) or (-702, 105, -25); 4 at E7 from the skip point, aiming at (-714, 109, -51).
     - His best time at each tree and between them adds up to about 92 s a lap (91k an hour).
+  - **When a mangrove hit is halved** (fits 169 of 194 hits at the giants): the part before has to be down completely, falling included. Top: y 110 and up. Trunk: y 102 to 109. Roots: below. The top is down about 3 to 4 s after the first hit, whatever he does. In the slow visits something was left over: one log at (-616, 102, -60) halved every hit at E13 in lap 3 (16 s), and part of the top stood for 8 s at E7 in lap 1. So the forgotten piece costs time, not the early halved hits while the top is still falling.
   - The guide's route has 21 waypoints (E = etherwarp, L = land on a lily pad), y 87 to 109, about x -730 to -590, z -66 to 90.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 

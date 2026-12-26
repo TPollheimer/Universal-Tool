@@ -24,12 +24,12 @@ class LineFileTest {
 	@Test
 	void theModsOwnLinesAreInReach() throws Exception {
 		List<LineFile.Spot> spots = bundled();
-		assertEquals(2, spots.size());
+		assertEquals(8, spots.size());
 		for (LineFile.Spot s : spots) {
 			assertTrue(s.aims().size() >= 2, s.name());
 			for (LineFile.Point p : s.aims()) {
 				double side = Math.hypot(p.x() - s.at().x(), p.z() - s.at().z());
-				assertTrue(side < 6 && p.y() > s.at().y() - 2 && p.y() < s.at().y() + 14, s.name() + " " + p);
+				assertTrue(side < 8 && p.y() > s.at().y() - 2 && p.y() < s.at().y() + 14, s.name() + " " + p);
 			}
 		}
 	}
@@ -43,6 +43,17 @@ class LineFileTest {
 		assertEquals("Fig 1, branches", LineFile.at(spots, -540.5, 125, 50.5).name());
 		assertEquals("Fig 1, branches", LineFile.at(spots, -539.7, 123.92, 49).name());
 		assertNull(LineFile.at(spots, -558, 112, 66.2));
+		// The giant mangroves: landing, falling down the trunk, and walking around in the water
+		assertEquals("Giant E7, top", LineFile.at(spots, -715.5, 110, -51.5).name());
+		assertEquals("Giant E7, trunk", LineFile.at(spots, -715.5, 107.1, -51.5).name());
+		assertEquals("Giant E7, trunk", LineFile.at(spots, -715.5, 104.8, -51.5).name());
+		assertEquals("Giant E7, roots", LineFile.at(spots, -719.2, 95, -50.6).name());
+		assertEquals("Giant E7, roots", LineFile.at(spots, -712.7, 95, -53.2).name());
+		assertEquals("Giant E13, top", LineFile.at(spots, -613.5, 110, -56.5).name());
+		assertEquals("Giant E13, trunk", LineFile.at(spots, -614, 102, -56.5).name());
+		assertEquals("Giant E13, roots", LineFile.at(spots, -608.3, 96.7, -54.8).name());
+		assertEquals("Giant E13, roots", LineFile.at(spots, -614.3, 92.9, -60.6).name());
+		assertNull(LineFile.at(spots, -642, 104, -66));
 	}
 
 	@Test

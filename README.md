@@ -77,7 +77,7 @@ It only watches: it changes nothing you do and sends nothing anywhere. Names, ch
 
 ### Cutting line
 
-`/ut line` (or a key, or Settings → Route recorder → Cutting line) shows where to aim when you stand at a spot it knows: numbered points joined by a thin line, 1 is green. So far it knows one big fig on Galatea, from one player's recording. It's off until you turn it on.
+`/ut line` (or a key, or Settings → Route recorder → Cutting line) shows where to aim when you stand at a spot it knows: numbered points joined by a thin line, 1 is green. So far it knows one big fig and the two giant mangroves on Galatea, from one player's recordings. It's off until you turn it on.
 
 The points are fixed and come from a text file. To use your own, put a `cutting-lines.txt` into `config/universal-tool` (the [one in the mod](src/main/resources/assets/universal-tool/cutting-lines.txt) shows the format) and type `/ut line reload`.
 

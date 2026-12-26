@@ -19,3 +19,48 @@ aim -540.3 127.5 47
 aim -538.6 125.6 47
 aim -539.4 125.9 50
 aim -540.9 124 49.9
+
+# Hypixel SkyBlock, Galatea: the two giant mangroves, from the owner's recordings of 2026-12-26. Everything at the top
+# first, then the trunk, then the roots: a hit counts half while anything of the part before still stands.
+spot -715.5 110 -51.5 Giant E7, top
+aim -716.5 110.5 -51.5
+aim -713.5 109.5 -53.5
+aim -712.5 109.5 -52.5
+aim -713.5 109.5 -51.5
+aim -712.5 109.5 -50.5
+
+spot -715.5 102 -51.5 Giant E7, trunk
+aim -713.5 107.5 -51.5
+aim -714.5 103.5 -51.5
+aim -713.5 102.5 -49.5
+
+spot -715.8 95 -51.5 Giant E7, roots
+aim -715.5 99.5 -54.5
+aim -717.5 98.5 -56.5
+aim -718.5 97.5 -52.5
+aim -719.5 98.5 -49.5
+aim -714.5 97.5 -44.5
+aim -712.5 101.5 -47.5
+aim -709.5 98.5 -55.5
+
+spot -613.5 110 -56.5 Giant E13, top
+aim -615.5 109.5 -54.5
+aim -616.5 109.5 -55.5
+aim -615.5 110.5 -57.5
+aim -616.5 109.5 -57.5
+aim -612.5 110.5 -56.5
+aim -611.5 110.5 -56.5
+
+spot -613.5 102 -56.5 Giant E13, trunk
+aim -614.5 103.5 -56.5
+aim -616.5 103.5 -57.5
+aim -615.5 102.5 -59.5
+
+spot -611.5 94.5 -57 Giant E13, roots
+aim -616.5 100.5 -57.5
+aim -613.5 99.5 -53.5
+aim -611.5 98.5 -53.5
+aim -611.5 96.5 -57.5
+aim -607.5 96.5 -56.5
+aim -612.5 101.5 -57.5
+aim -614.5 97.5 -59.5
