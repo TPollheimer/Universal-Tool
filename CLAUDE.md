@@ -131,6 +131,12 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
     - Mangroves start growing back after about 40 s (at least 30), so a lap of a minute isn't too short.
     - 25 % of the hits halved, in every lap the 2nd or 3rd hit at waypoint 1 and one or two of the 3rd to 5th at 3. 26 of 98 etherwarps failed; at waypoint 6 he aims at z 32 instead of 31.
     - Suggested: add the giant at E13 (-616, 109, -53) between his waypoints 8 and 9 (44 blocks from 8). Not tried yet.
+  - All mangroves he found (third mangrove recording, 2026-12-26, 3:46, every tree cut once, 20 trees; centre of the logs, number of logs, usual seconds from first log to gift):
+    - Giants: (-714, 102, -52) 340, 8.6 s; (-615, 102, -57) 330, 11 s. No other giants.
+    - Normal: (-671, 94, 30) 187, 5.1; (-641, 101, -66) 187, 5.5; (-704, 100, -26) 176, 5.7; (-672, 94, -10) 174, 5.0; (-642, 94, -20) 173, 7.4; (-651, 101, 53) 168, 4.7; (-732, 101, 55) 168, 7.7; (-630, 101, 76) 164, 4.5; (-591, 100, 66) 161, 4.6; (-655, 101, 90) 160, 4.8; (-728, 101, -29) 147, 5.5; (-672, 93, -33) 130, 4.7.
+    - Small: (-688, 99, -48) 105; (-613, 99, 65) 104; (-715, 98, 71) 103; (-649, 99, -85) 97; (-692, 99, 52) 95; (-633, 99, 96) 87. About 3 s each.
+    - The wiki has one protected mangrove, (-609, 81, 31); some protected trees there have no type.
+  - **Route suggested to him** ("Mangrove Giants", 14 waypoints, 12 trees, both giants): his 10, 2, 4, 5, 6, 7, then (-704, 105, -27), (-712, 109, -53) giant, (-688, 98, -46), (-642, 103, -66), (-616, 109, -53) giant, (-657, 102, -43) pass, his 8, his 9 pass. Without his small trees 1 and 3. By a rough calculation about 5 % more logs an hour than his own, laps of about 105 to 125 s. The warps 7 to -704, -704 to the giant, the giant to -688 and -688 to -642 were never tried. Sent as JSON for Waypointer's import. Not tried yet.
   - The guide's route has 21 waypoints (E = etherwarp, L = land on a lily pad), y 87 to 109, about x -730 to -590, z -66 to 90.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
