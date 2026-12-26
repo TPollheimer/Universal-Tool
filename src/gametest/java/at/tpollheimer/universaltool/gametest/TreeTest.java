@@ -49,12 +49,13 @@ public class TreeTest implements FabricClientGameTest {
 			check(s.back() != null, "it doesn't call you back to the tree: " + s);
 			context.takeScreenshot("tree-go-back");
 
-			// Six hits with the message for more logs than there are: enough, although most of the tree still stands
+			// Eight hits all over the tree, 18 logs each: enough, although most of the tree still stands
 			run(world, "fill -44 99 -4 -36 99 14 minecraft:stone", "fill -42 100 6 -38 101 10 minecraft:mangrove_wood", "fill -40 102 8 -40 109 8 minecraft:mangrove_wood", "fill -42 110 6 -38 111 10 minecraft:mangrove_wood", "tp @a -39.5 100 0.5 0 -20");
 			context.waitTicks(20);
 			world.getConnection().waitForChunksRender();
-			int[] heights = {111, 110, 107, 104, 101, 100};
-			for (int h : heights) hit(context, world, HIT, "setblock -40 " + h + " 8 minecraft:air");
+			for (String log : new String[] {"-42 111 6", "-38 111 10", "-42 110 10", "-38 110 6", "-40 105 8", "-42 101 6", "-38 101 10", "-42 100 10"}) {
+				hit(context, world, HIT, "setblock " + log + " minecraft:air");
+			}
 			s = context.computeOnClient(mc -> TreeHelper.status());
 			check(s.next() && s.percent() < 20, "it doesn't say that the hits are enough: " + s);
 			context.takeScreenshot("tree-next");
