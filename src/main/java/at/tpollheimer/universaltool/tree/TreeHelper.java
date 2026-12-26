@@ -13,6 +13,7 @@ import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
 import at.tpollheimer.universaltool.record.RecordLog;
+import at.tpollheimer.universaltool.record.Recorder;
 import at.tpollheimer.universaltool.record.Waypointer;
 import at.tpollheimer.universaltool.tree.TreeWatch.Pos;
 import at.tpollheimer.universaltool.util.SkyBlock;
@@ -70,12 +71,14 @@ public final class TreeHelper {
 			reset();
 		}
 		if (!on() || mc.player == null) return;
+		int[] aim = mc.options.keyAttack.isDown() && Platform.screen() == null ? Recorder.aim(mc) : null;
+		WATCH.cutting(ms(), aim == null ? null : new Pos(aim[0], aim[1], aim[2]));
 		status = WATCH.status(ms(), mc.player.getX(), mc.player.getZ());
 		Pos back = status.back();
 		// Out of sight nobody knows whether it still falls
 		if (back != null && !mc.level.isLoaded(new BlockPos(back.x(), back.y(), back.z()))) {
 			back = null;
-			status = new TreeWatch.Status(status.percent(), status.part(), status.partLogs(), null, 0);
+			status = new TreeWatch.Status(status.percent(), status.next(), status.part(), status.partLogs(), null, 0);
 		}
 		if (back != null && !back.equals(remindedOf) && ModConfig.get().treeGoBack) {
 			remindedName = waypoint(back);
@@ -88,7 +91,7 @@ public final class TreeHelper {
 		if (!on() || !forTest && !SkyBlock.isOn()) return;
 		String text = message.getString();
 		if (RecordLog.isTreeGift(text)) WATCH.gift(ms());
-		for (RecordLog.Hit h : RecordLog.hits(text)) WATCH.hit(ms(), !h.penalty().equals("0"));
+		for (RecordLog.Hit h : RecordLog.hits(text)) WATCH.hit(ms(), (int) Double.parseDouble(h.logs()), !h.penalty().equals("0"));
 	}
 
 	public static void onBlock(BlockPos pos, BlockState before, BlockState after) {
@@ -147,6 +150,8 @@ public final class TreeHelper {
 			box(g, "Go back" + (remindedName.isEmpty() ? "" : " to " + remindedName) + ": the tree still stands (" + s.backPercent() + " %)", x, y - 46, 1.5f, 0xFFFF5555);
 		} else if (s.part() != null && cfg.treeLeftBehind) {
 			box(g, s.part() + " not finished: " + s.partLogs() + (s.partLogs() == 1 ? " log" : " logs") + " left", x, y - 46, 1.5f, 0xFFFFB13D);
+		} else if (s.next() && cfg.treeNext) {
+			box(g, "Next tree", x, y - 46, 1.5f, 0xFF55FF55);
 		}
 	}
 

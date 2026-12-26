@@ -22,7 +22,7 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.3.0 was released on 2026-12-26.** 1.3.1 is next (lines for all his figs, his way at the first one, no "you can leave"). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.3.0 was released on 2026-12-26.** 1.3.1 is next (lines for all his figs, his way at the first one, "next tree" instead of "you can leave"). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
@@ -126,7 +126,8 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
 - **The tree helper** (`tree/`, asked for by the owner on 2026-12-26: "leave now", "you forgot the top", "go back"). He sees it as the chat's numbers made visible. It only shows text, and it's off by default.
   - The rest of a tree falls at once at 85 % of its logs. Hypixel shows that as 100 % above the tree ("FIG TREE 79%" was 67 %), and so does the mod. Its own percentage is off by default for that reason, and because it covered Waypointer's arrow.
-  - **"You can leave" was in 1.3.0 and is gone in 1.3.1:** he found it too late or wrong. Checked on 186 fig visits: early enough to help (about 1 s), it was also shown at 19 of the 20 trees that stayed standing. He knows by himself after how many branches to go. Don't build it again without a new idea.
+  - **"You can leave" was in 1.3.0 and is gone in 1.3.1:** he found it too late or wrong. Checked on 186 fig visits: early enough to help (about 1 s), it was also shown at 19 of the 20 trees that stayed standing. He knows by himself after how many branches to go. Don't bring that way back.
+  - **"Next tree"** (1.3.1, his idea of 2026-12-26: check off the stem and the branches he hits). Every hit, also those the chat no longer shows, takes 20 logs that spread from the log he hit; it shows once that makes 88 % of the tree. Just counting branches doesn't tell fallen and standing trees apart. In his six recordings: shown at 76 of 314 trees, about 1 s before the gift, and at none of the 34 left standing. At 86 % it's shown more often but wrong at 5. Knowing all hits (afterwards) would allow about 40 %: the live recognition of hits is the weak spot.
   - He says "go back" fits very well (2026-12-26).
   - Figs are the mirror of mangroves: the trunk first, and a branch counts half while any of the trunk stands. They have no roots. Hypixel stops showing hits after 11 per fig.
   - A tree gift with no tree seen falling is for the tree he left (it fell out of sight).

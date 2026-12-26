@@ -1,8 +1,10 @@
 package at.tpollheimer.universaltool.tree;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Comparator;
 import java.util.HashSet;
@@ -29,7 +31,7 @@ class TreeWatchTest {
 
 	/** Like the server: the message, and then a log a tick, the nearest first. */
 	private void hit(Pos at, int fall, boolean halved) {
-		watch.hit(ms, halved);
+		watch.hit(ms, fall, halved);
 		List<Pos> wave = world.stream().filter(p -> Math.abs(p.x() - at.x()) < 10).sorted(Comparator.comparingInt((Pos p) -> Math.abs(p.x() - at.x()) + Math.abs(p.y() - at.y()) + Math.abs(p.z() - at.z()))).limit(fall).toList();
 		assertEquals(at, wave.get(0));
 		for (int i = 0; i < wave.size(); i++) {
@@ -53,6 +55,42 @@ class TreeWatchTest {
 		assertEquals(-1, now().percent());
 		hit(new Pos(0, 11, 0), 18, false);
 		assertEquals(19, now().percent()); // 18 of 108, and 85 % of them are Hypixel's 100 %
+	}
+
+	@Test
+	void saysNextTreeBeforeEverythingFell() {
+		tree(0);
+		watch.hit(ms, 50, false);
+		fall(new Pos(0, 11, 0));
+		assertFalse(now().next());
+		watch.hit(ms + 50, 50, false);
+		ms += 50;
+		fall(new Pos(0, 5, 0));
+		assertEquals(2, now().percent()); // only 2 logs are gone, but 100 of 108 will go
+		assertTrue(now().next());
+		// They don't: then it was wrong, and it stops saying so
+		ms += 1100;
+		assertFalse(now().next());
+	}
+
+	@Test
+	void seesHitsTheChatNoLongerShows() {
+		for (boolean cutting : new boolean[] {false, true}) {
+			watch.clear();
+			world.clear();
+			tree(0);
+			for (int i = 0; i < 11; i++) {
+				watch.hit(ms, 1, false);
+				fall(new Pos(i % 5 - 2, 11, i / 5 - 2));
+				ms += 50;
+			}
+			for (Pos p : List.of(new Pos(2, 11, 2), new Pos(0, 9, 0), new Pos(0, 4, 0), new Pos(2, 0, 2), new Pos(-2, 0, -2), new Pos(-2, 10, -2))) {
+				if (cutting) watch.cutting(ms, p);
+				ms += 200;
+				fall(p);
+			}
+			assertEquals(cutting, now().next());
+		}
 	}
 
 	@Test

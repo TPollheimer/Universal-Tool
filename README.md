@@ -87,6 +87,7 @@ It only draws: it doesn't move your view, doesn't click and doesn't react to wha
 
 `/ut tree` (or a key, or Settings → Route recorder → Tree helper) watches the mangrove or fig you're cutting on Galatea:
 
+- **Next tree:** the stem and branches you hit should be enough. It counts every hit and how far it spreads, and it only shows when it's sure: at about every fourth tree, about a second before it falls.
 - **Top or trunk not finished:** part of it still stands and has stopped falling, so your next hits count half (mangroves: top, trunk, roots; figs: trunk, then branches).
 - **Go back:** a tree you left stopped falling too early. With [Waypointer](https://github.com/ethanrjs/waypointer) it names the waypoint.
 - **Percentage** (off by default): how far the tree is, the same number Hypixel shows above it. The tree falls at 100 %.

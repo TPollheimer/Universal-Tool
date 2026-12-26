@@ -207,7 +207,8 @@ public final class Recorder {
 		return (System.nanoTime() - start) / 1_000_000;
 	}
 
-	private static int[] aim(Minecraft mc) {
+	/** The block you look at, however far, or null. */
+	public static int[] aim(Minecraft mc) {
 		Vec3 eye = mc.player.getEyePosition();
 		BlockHitResult hit = mc.level.clip(new ClipContext(eye, eye.add(mc.player.getViewVector(1f).scale(REACH)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
 		if (hit.getType() == HitResult.Type.MISS) return null;
