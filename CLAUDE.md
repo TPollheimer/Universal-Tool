@@ -105,6 +105,10 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - His lap is 8 big trees, about 8 of 190 logs and 2 of 104. That fits the time the trees need to grow back. Whether the 2 small ones are worth it depends on the tree gifts: needs a recording with 1.2.1.
   - The recorder doesn't see stats menus; he tends to assume it does. Ask for a screenshot.
 - **The zoom makes his aim worse at short range:** he tried a minimum distance of 4 blocks and went back to 20 (2026-12-26). Don't suggest zooming for close warps again. A marker that shows whether you can land on the block you aim at was offered, not decided.
+- **Next to build: the cutting line** (the owner picked it on 2026-12-26). What matters to him: standing at a spot, he wants to see **where to aim**, and in which order. Per tree and per standing spot: fixed aim points joined by a thin line, trunk first, then branch to branch, ending towards the next tree.
+  - It comes from his own fastest run on that tree, taken from a 1.2.1 recording (`S` lines show which hits cut 20 logs and which only 10). Start with one big tree and compare with a recording made without the line.
+  - Fixed, the same every lap: no moving the mouse, no clicking, no live signal like "leave now", no distance numbers. He knows Hypixel hasn't approved lines in the world.
+  - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
 ### Mouse drivers
@@ -158,4 +162,4 @@ Things that cost time before:
 
 ## Releasing
 
-Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`; `.github/check-tag.sh` stops the build if it doesn't (v1.1.0 and v1.2.0 both came out with 1.0.0 jars at first, because `main` was still the old code then).
+Raise `mod_version` in `gradle.properties` first. A tag `vX.Y.Z` on that commit makes CI publish the GitHub release with both jars. The commit a release is made from must not say `[skip ci]`, or GitHub skips the build and there are no jars. Pushing tags from a Claude session was refused (403), so the owner creates the release on GitHub. The tag has to match `mod_version`; `.github/check-tag.sh` stops the build if it doesn't (v1.1.0 and v1.2.0 both came out with 1.0.0 jars at first, because `main` was still the old code then).
