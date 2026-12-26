@@ -29,7 +29,7 @@ README.md describes the features for players. This file is what you need to work
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
-| Route recorder (`/ut record`), new in 1.2.0 | Unit tests and an in-game test. The part that reads Waypointer's route was only tested with a stand-in, and nothing yet on Hypixel. |
+| Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). **Mana and tree gifts didn't show up in it (no `M` or `G` lines), cause unknown.** |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -86,6 +86,11 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 
 - **Why:** the owner wants to know what costs him time when foraging fig trees on Galatea (warping with etherwarp between Waypointer waypoints). He sends a recording, you analyse it, then he decides what gets built. A better route drawn as a line is an idea for after that.
 - The file starts with a legend of its lines. The recorder only watches; keep names, chat text and server addresses out of it.
+- First recording (2026-12-26, 3 minutes, another player in the lobby; the file isn't in the repo). Fig logs are `stripped_spruce_wood`. What it showed:
+  - A tree falls completely once about 85 % of its logs are cut. Logs fall at about 40 a second whether he holds the mouse or not, and go on falling after he warps away. Too few hits and it stalls.
+  - A cut tree starts growing back after about 85 s and is whole after about 93 s. His lap took 92 s: 43 s holding, 39 s between trees, 10 s going up the same tree.
+  - Etherwarp: 14 of 14 worked while not moving up or down, 17 of 24 while falling or jumping. Aim was on the right block in most misses, so aim isn't the main problem. Click to warp takes about 0.2 s.
+  - Waypoint 17: over 2 s of falling and walking from the landing spot to the trunk, both laps.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
 ### Mouse drivers
