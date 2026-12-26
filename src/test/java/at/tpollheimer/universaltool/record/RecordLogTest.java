@@ -102,5 +102,6 @@ class RecordLogTest {
 		assertTrue(RecordLog.isLog("mangrove_log"));
 		assertTrue(RecordLog.isLog("muddy_mangrove_roots"));
 		assertFalse(RecordLog.isLog("mangrove_leaves"));
+		assertFalse(RecordLog.isLog("big_dripleaf_stem"));
 	}
 }

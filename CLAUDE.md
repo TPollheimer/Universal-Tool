@@ -121,6 +121,10 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - A gift is 20 Heart of the Forest XP, fig 10. The guide's "fig is better in every metric" is older than the Torrhus Canyon prices; compare with his own recordings.
   - What he's after (2026-12-26): 1,638,400 Mangrove Logs for 4 Wolfhound Leggings, he had 169,233. So logs per hour count here, not tree gifts. His ping was 151 ms.
   - His chat: 845 Sweep, 17 logs a hit on trunk and roots, 18 on branches; the first hit of a tree 939 Sweep, 18 to 19 logs. So he is about 64 Sweep short of breaking trunk and roots in one hit.
+  - First mangrove recording (2026-12-26, 1.2.1, 4:22, 2.3 laps, his first tries on that route). Logs are `mangrove_wood`.
+    - Laps of 115 s, about 11 gifts each; 170 s holding, 92 s moving. 11 of 53 etherwarps failed, again beside the waypoint block.
+    - 27 % of the hits were halved (113 of 412, about 57 full hits lost; on fig it was 11 %). Mostly the first hits at E1 and E5, and the lower half of the trees at E2 and E3, while branches were left. E7 and E13: almost none.
+    - A normal gift is about 2000 Foraging Experience. The two giant trees at E7 and E13 gave 4000 or 8000, for about twice the time.
   - The guide's route has 21 waypoints (E = etherwarp, L = land on a lily pad), y 87 to 109, about x -730 to -590, z -66 to 90.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 

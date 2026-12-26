@@ -166,6 +166,7 @@ public final class RecordLog implements Closeable {
 
 	/** Whether a block is part of a tree's trunk, branches or roots (not its leaves). */
 	public static boolean isLog(String id) {
+		if (id.contains("dripleaf")) return false; // its stem grows all over Galatea
 		return id.endsWith("_log") || id.endsWith("_wood") || id.endsWith("_stem") || id.endsWith("_hyphae") || id.endsWith("mangrove_roots");
 	}
 
