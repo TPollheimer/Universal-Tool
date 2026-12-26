@@ -29,10 +29,13 @@ public final class RecordLog implements Closeable {
 			# B,ms,x,y,z,before,after = a log near you changed
 			# G,ms,what = tree_gift, no_mana or blocked
 			# G,ms,cut,percent = your share of the tree; G,ms,rewards,number = how many rewards you got
+			# S,ms,sweep,logs,percent = one hit: how many logs it cut, and the penalty for the wrong order (0 or 50)
 			# H,ms,text = one line of what a tree gift lists when you point at it (your rewards)
 			# M,ms,mana,max
 			# R,ms,number,route = a Waypointer route; P,ms,route number,position,x,y,z,name = its waypoints
 			""";
+	private static final Pattern SWEEP = Pattern.compile("^SWEEP: ([\\d,.]*\\d).*?([\\d.]+) LOGS$");
+	private static final Pattern PENALTY = Pattern.compile("\\(-(\\d+)%\\)");
 	private static final Pattern CUT = Pattern.compile("YOU HELPED CUT ([\\d.]+)%");
 	private static final Pattern REWARDS = Pattern.compile("GAINED ([\\d,]+) REWARDS?");
 	private static final Pattern MANA = Pattern.compile("([\\d,]+)/([\\d,]+)✎");
@@ -42,7 +45,7 @@ public final class RecordLog implements Closeable {
 	private double x, y, z;
 	private boolean placed;
 	private long etherClick = -1, delays;
-	private int warps, etherwarps, missed, gifts, rewards;
+	private int warps, etherwarps, missed, gifts, rewards, hits, halved;
 
 	public RecordLog(Writer out, String versions) throws IOException {
 		this.out = out;
@@ -108,6 +111,10 @@ public final class RecordLog implements Closeable {
 		String kind = kind(text);
 		if (kind != null) line('G', ms, kind);
 		String t = plain(text);
+		if (t.startsWith("SWEEP: ")) {
+			for (String s : t.split("\n")) sweep(ms, s.strip());
+			return;
+		}
 		if (t.contains(":")) return;
 		Matcher cut = CUT.matcher(t), got = REWARDS.matcher(t);
 		boolean isCut = cut.find(), isGot = got.find();
@@ -122,6 +129,17 @@ public final class RecordLog implements Closeable {
 		}
 		if (!isCut && !isGot && !"tree_gift".equals(kind)) return;
 		for (String s : hover.get().replaceAll("§.", "").split("\n")) if (!s.isBlank()) line('H', ms, clean(s.strip()));
+	}
+
+	/** "Sweep: 806.42 -> 20.0 logs" or "Sweep: 806.42, 20.0 logs (-50%) -> 10.0 logs", whatever the arrow looks like. */
+	private void sweep(long ms, String t) throws IOException {
+		Matcher m = SWEEP.matcher(t);
+		if (!m.find()) return;
+		Matcher p = PENALTY.matcher(t);
+		String penalty = p.find() ? p.group(1) : "0";
+		hits++;
+		if (!penalty.equals("0")) halved++;
+		line('S', ms, m.group(1).replace(",", "") + "," + m.group(2) + "," + penalty);
 	}
 
 	public void route(long ms, int number, String name) throws IOException {
@@ -159,6 +177,7 @@ public final class RecordLog implements Closeable {
 			if (etherwarps > 0) s += String.format(Locale.ROOT, " (%.2f s on average)", delays / 1000.0 / etherwarps);
 			s += ", " + missed + " didn't go through";
 		}
+		if (hits > 0) s += ". " + hits + (hits == 1 ? " hit, " : " hits, ") + halved + " with fewer logs (wrong order)";
 		if (gifts > 0) s += ". " + gifts + (gifts == 1 ? " tree gift with " : " tree gifts with ") + rewards + (rewards == 1 ? " reward" : " rewards");
 		return s;
 	}

@@ -71,7 +71,7 @@ Sneak with an Aspect of the End/Void that has the Etherwarp Merger and the view 
 
 ### Route recorder
 
-`/ut record` (or a key you bind, or Settings → Route recorder) starts a recording, the same again stops it. It writes down where you stand and look, your keys and clicks, warps, logs that disappear near you, mana, tree gifts with their rewards and, if you use [Waypointer](https://github.com/ethanrjs/waypointer), the route it's showing. When it stops, chat shows how many etherwarps worked and how long they took. The file (`config/universal-tool/recordings/*.csv`) is plain text for looking at what costs you time.
+`/ut record` (or a key you bind, or Settings → Route recorder) starts a recording, the same again stops it. It writes down where you stand and look, your keys and clicks, warps, logs that disappear near you, mana, how many logs each hit cut, tree gifts with their rewards and, if you use [Waypointer](https://github.com/ethanrjs/waypointer), the route it's showing. When it stops, chat shows how many etherwarps worked and how long they took. The file (`config/universal-tool/recordings/*.csv`) is plain text for looking at what costs you time.
 
 It only watches: it changes nothing you do and sends nothing anywhere. Names, chat text and the server's address aren't in the file; the only text it keeps from a message is the list of rewards of a tree gift. A recording stops by itself after 10 minutes or when you change worlds.
 

@@ -76,6 +76,18 @@ class RecordLogTest {
 	}
 
 	@Test
+	void countsTheOwnersSweepLines() throws Exception {
+		RecordLog log = new RecordLog(out, "test");
+		log.message(1, "§2Sweep§7: §a895.86 §7-> §a20.0 logs", () -> "");
+		log.message(2, "§2Sweep§7: §a806.42§7, 20.0 logs §7(§c-50%§7) -> §a10.0 logs\n  §6Pro tip: §cCut the trunk first!!", () -> "");
+		log.message(3, "Sweep: 1,006.4 ➜ 20 logs", () -> "");
+		log.message(4, "[Sacks] +924 items, -960 items. (Last 6s.)", () -> "");
+		log.message(5, "Someone: Sweep: 5 -> 9 logs", () -> "");
+		assertEquals(List.of("S,1,895.86,20.0,0", "S,2,806.42,10.0,50", "S,3,1006.4,20,0"), lines());
+		assertEquals("0:10: 0 warps. 3 hits, 1 with fewer logs (wrong order)", log.summary(10_000));
+	}
+
+	@Test
 	void commasInNamesDontBreakLines() throws Exception {
 		RecordLog log = new RecordLog(out, "test");
 		log.route(0, 0, "fig, fast\nroute");
