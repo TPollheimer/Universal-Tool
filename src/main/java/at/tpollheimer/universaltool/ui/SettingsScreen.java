@@ -155,7 +155,7 @@ public class SettingsScreen extends BaseScreen {
 				}, false)));
 		rows.add(new Row("Your recordings", "They stay on your computer until you share or delete them", new Action(() -> "Open", Recorder::openFolder, false)));
 		section("Cutting line");
-		rows.add(new Row("Show where to aim", "Numbered points at a tree, for spots it knows (one fig and the two giant mangroves on Galatea so far). It only draws. Hypixel's rules don't mention this: use it at your own risk",
+		rows.add(new Row("Show where to aim", "Numbered points at a tree, for spots it knows (19 figs and the two giant mangroves on Galatea so far). It only draws. Hypixel's rules don't mention this: use it at your own risk",
 				toggle(() -> cfg.cuttingLine, v -> cfg.cuttingLine = v)));
 		section("Tree helper");
 		rows.add(new Row("Watch the tree I'm cutting", "Mangroves and figs: counts the logs and tells you what's left. It only shows things. Hypixel's rules don't mention this: use it at your own risk",

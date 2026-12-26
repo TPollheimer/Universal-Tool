@@ -22,7 +22,7 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.3.0 was released on 2026-12-26.** 1.3.1 is next (his line at the first fig, no "you can leave"). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.3.0 was released on 2026-12-26.** 1.3.1 is next (lines for all his figs, his way at the first one, no "you can leave"). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
@@ -118,7 +118,8 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - 5 of 88 trees stayed standing (17 of 98 at noon). But 8.8 gifts a minute against 9.0, laps of 119, 122 and 138 s against 110: going back to a tree 40 to 80 blocks away cost 8 to 11 s, and he was trying things out.
 - He doesn't want a goal counter (2026-12-26). He asked for SkyOcean's craft helper: about 4000 lines of Kotlin with several libraries, MIT code; suggested to use SkyOcean next to this mod.
 - **The cutting line** (`line/`, new in 1.3.0, picked by the owner on 2026-12-26): standing at a spot, he wants to see **where to aim** and in which order. `LineFile` reads `cutting-lines.txt` (spots with aim points), `CuttingLine` draws them on the HUD through the camera's matrix. His own file in `config/universal-tool` replaces the mod's, so new trees can be sent to him as a file.
-  - So far: his first fig (from the recording above) and the two giant mangroves, each with a spot for the top, the trunk and the roots (picked on 2026-12-26). Next: compare with a recording made with the line, then his other 10 mangroves.
+  - So far: all 19 figs of his route (one spot for the trunk, one for the branches) and the two giant mangroves (top, trunk, roots). Next: compare with a recording made with the lines, then his other 10 mangroves, which need his own way too.
+  - How the figs were made (2026-12-26): hits recognised from both long recordings, only laps where the tree fell; branch logs he hits in at least 60 % of them, in the order of the lap that has most; then more points until a simulation (20 logs a hit) takes as much as his own hits. His order is the same in 74 to 100 % of the pairs. At waypoint 8 the tree stood in 5 of 10 laps, so it has more points than he hits.
   - He likes seeing one part at a time. The points have to be **his way of cutting**, or the tree doesn't fall: take the logs he hits in every lap (a log that goes while he aimed at it 100 to 300 ms before, with the left button down), not the ones with an `S` line only.
   - The line itself is fixed, the same every lap: no moving the mouse, no clicking, no distance numbers. Off by default. Live signals are the tree helper's job (he decided that on 2026-12-26). He knows Hypixel hasn't approved lines in the world.
   - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
