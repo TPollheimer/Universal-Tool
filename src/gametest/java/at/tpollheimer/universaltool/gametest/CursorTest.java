@@ -101,6 +101,30 @@ public class CursorTest implements FabricClientGameTest {
 			check(Math.hypot(reopened[0], reopened[1]) < 1, "reopening at once put the cursor off-centre: " + fmt(reopened));
 			context.waitTicks(2);
 
+			// 3f. The cursor is hidden while it's held (26.2 on Linux), and always comes back
+			context.runOnClient(mc -> at.tpollheimer.universaltool.compat.Platform.setScreen(null));
+			context.waitTicks(3);
+			int[] modes = context.computeOnClient(mc -> {
+				openWithBurst(mc, new double[][] {{10, 10}});
+				return new int[] {cursorMode(mc)};
+			});
+			context.waitTicks(3);
+			int after = context.computeOnClient(CursorTest::cursorMode);
+			log("cursor mode while held 0x" + Integer.toHexString(modes[0]) + ", after 0x" + Integer.toHexString(after));
+			if (modes[0] != 0) {
+				check(modes[0] == 0x34002, "the cursor isn't hidden while it's held");
+				check(after == 0x34001, "the cursor didn't come back after the menu opened");
+			}
+			// Closed again at once: the game has the mouse, and nothing may free it
+			context.runOnClient(mc -> {
+				openWithBurst(mc, new double[][] {{10, 10}});
+				at.tpollheimer.universaltool.compat.Platform.setScreen(null);
+				mc.mouseHandler.grabMouse();
+			});
+			context.waitTicks(3);
+			boolean free = context.computeOnClient(mc -> mc.mouseHandler.isMouseGrabbed() && cursorMode(mc) == 0x34001);
+			check(!free, "the cursor was shown while playing");
+
 			// 4. Moving from one menu to another keeps the cursor where it is
 			context.runOnClient(mc -> at.tpollheimer.universaltool.compat.Platform.setScreen(new InventoryScreen(mc.player)));
 			context.getInput().setCursorPos(center[0] + 60, center[1] + 30);
@@ -184,6 +208,15 @@ public class CursorTest implements FabricClientGameTest {
 			return new double[] {x[0] - mc.getWindow().getScreenWidth() / 2.0, y[0] - mc.getWindow().getScreenHeight() / 2.0};
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return null;
+		}
+	}
+
+	/** GLFW's cursor mode (0x34001 normal, 0x34002 hidden, 0x34003 captured), or 0 where there's no GLFW. */
+	private static int cursorMode(Minecraft mc) {
+		try {
+			return (int) Class.forName("org.lwjgl.glfw.GLFW").getMethod("glfwGetInputMode", long.class, int.class).invoke(null, mc.getWindow().handle(), 0x33001);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return 0;
 		}
 	}
 

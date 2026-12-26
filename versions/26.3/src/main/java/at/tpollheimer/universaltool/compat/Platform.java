@@ -37,6 +37,13 @@ public final class Platform {
 		// SDL3 (26.3): the game warps the cursor itself when a menu frees it; nothing extra to do here
 	}
 
+	/** Only 26.2 needs this (GLFW); SDL3 puts the cursor in the middle by itself. */
+	public static void holdCursor(double x, double y) {
+	}
+
+	public static void showCursor(double x, double y) {
+	}
+
 	public static void setScreen(Screen screen) {
 		Minecraft.getInstance().gui.setScreen(screen);
 	}

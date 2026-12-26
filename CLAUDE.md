@@ -32,7 +32,7 @@ README.md describes the features for players. This file is what you need to work
 | Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Hits and tree gifts work on Hypixel since 1.2.1; mana still doesn't show up. |
 | Cutting line (`/ut line`), new in 1.3.0 | Unit tests and an in-game test (what you look at is under the crosshair). The owner likes how it looks on Hypixel; the first fig got his own way in 1.3.1. |
 | Tree helper (`/ut tree`), new in 1.3.0, mangroves and figs | Unit tests, an in-game test, and five of his recordings played through `TreeWatch`: 8 "go back" on mangroves (5 never gave a gift, 3 he finished later), 19 on figs (16 visits: 14 never gave a gift, 2 he finished later). "Go back" confirmed by the owner on Hypixel. |
-| Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
+| Cursor in the middle when a menu opens | In-game test, with and without the fix. **The owner reported it broken on 2026-12-26** (in the middle until he moved, then where it was before); fixed in 1.3.1 for 26.2 on Linux, not confirmed yet. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
 | Taking settings over from Greenhouse Tool | Unit tests |
@@ -209,6 +209,7 @@ The screenshots of each run are on the branches `screenshots-26.2` and `screensh
 Things that cost time before:
 
 - 26.3 uses SDL3 instead of GLFW. `Platform.warpCursor` does nothing there, and shared code must not touch GLFW classes.
+- The cursor under XWayland (26.2 on most Linux desktops): warping a **visible** cursor changes only what the game reads, not the real cursor. `glfwGetCursorPos` lies too, and Xvfb in CI doesn't show it. Hide, warp, wait, show: then the desktop holds the pointer. Reproduced with a small GLFW program in headless sway (`WLR_BACKENDS=headless`, `seat * pointer_constraint enable`, a virtual pointer from a client that stays connected, moving while the "menu" opens): old way 10 of 10 wrong, new way 0 of 10. Not tried on KDE or GNOME.
 - `MouseHandler.onMove` has a different signature per version, so `CursorMixin` has two hooks with `require = 0`. A wrong hook there fails silently; `CursorTest` catches it.
 - Open screens with `Platform.setScreen`, not `mc.setScreen`.
 - `CameraMixin` must stay `@ModifyReturnValue`. Replacing the value outright broke Zoomify.

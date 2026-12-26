@@ -11,6 +11,10 @@ import at.tpollheimer.universaltool.config.ModConfig;
  * (about 7–17 ms at 144–60 FPS, never more than {@link #MAX_HOLD_MS}) movement is dropped and the cursor put back in
  * the middle (the game's own position and the real one). Only the moment a menu opens from playing: moving between
  * menus keeps the cursor where it was.
+ *
+ * <p>On Linux the cursor is hidden during these frames. Most desktops run the game through XWayland, and that ignores a
+ * game that moves a visible cursor: the game thought it was in the middle, and with the next movement it was where the
+ * flick had carried it. A hidden one is held still, and comes back in the middle.
  */
 public final class CursorCenter {
 	/** Never longer than this, even if the game stalls right after the menu opens. */
@@ -19,6 +23,7 @@ public final class CursorCenter {
 	static final int HOLD_FRAMES = 2;
 	private static long holdUntil;
 	private static int framesLeft;
+	private static boolean held;
 	/** Frames seen (for the in-game test: proves the frame hook is in). */
 	private static long frames;
 
@@ -31,17 +36,23 @@ public final class CursorCenter {
 		holdUntil = System.currentTimeMillis() + MAX_HOLD_MS;
 		framesLeft = HOLD_FRAMES;
 		recenter(mc);
+		at.tpollheimer.universaltool.compat.Platform.holdCursor(centerX(mc), centerY(mc));
+		held = true;
 	}
 
 	/** Whether movement right now is late movement to drop. */
 	public static boolean holding() {
-		return framesLeft > 0 && ModConfig.get().centerCursor && System.currentTimeMillis() < holdUntil;
+		return (framesLeft > 0 || held) && ModConfig.get().centerCursor && System.currentTimeMillis() < holdUntil;
 	}
 
 	/** A new frame starts. */
 	public static void frame() {
 		frames++;
 		if (framesLeft > 0) framesLeft--;
+		if (framesLeft > 0 || !held) return;
+		Minecraft mc = Minecraft.getInstance();
+		at.tpollheimer.universaltool.compat.Platform.showCursor(centerX(mc), centerY(mc));
+		held = false;
 	}
 
 	public static long framesSeen() {

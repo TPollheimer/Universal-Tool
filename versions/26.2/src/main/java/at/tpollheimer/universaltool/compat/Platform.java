@@ -24,6 +24,7 @@ import net.minecraft.util.Util;
 /** Small version-specific helpers (Minecraft 26.2). */
 public final class Platform {
 	public static final String MC_VERSION = "26.2";
+	private static final boolean LINUX = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("linux");
 	private static KeyMapping.Category category;
 
 	private Platform() {
@@ -37,6 +38,28 @@ public final class Platform {
 	public static void warpCursor(double x, double y) {
 		var w = Minecraft.getInstance().getWindow();
 		org.lwjgl.glfw.GLFW.glfwSetCursorPos(w.handle(), x, y);
+	}
+
+	/**
+	 * Linux: hides the cursor and holds it still. Under Wayland the desktop only lets the game move the cursor while
+	 * it's hidden; moving the visible one changes what the game thinks, not where it is.
+	 */
+	public static void holdCursor(double x, double y) {
+		if (!LINUX) return;
+		long window = Minecraft.getInstance().getWindow().handle();
+		org.lwjgl.glfw.GLFW.glfwSetInputMode(window, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_HIDDEN);
+		org.lwjgl.glfw.GLFW.glfwSetCursorPos(window, x, y);
+	}
+
+	/** Shows the held cursor again, at this point. Movement still waiting is read first, so it can't come after. */
+	public static void showCursor(double x, double y) {
+		if (!LINUX) return;
+		long window = Minecraft.getInstance().getWindow().handle();
+		org.lwjgl.glfw.GLFW.glfwPollEvents();
+		// The menu was closed meanwhile: the game holds the mouse again
+		if (Minecraft.getInstance().mouseHandler.isMouseGrabbed()) return;
+		org.lwjgl.glfw.GLFW.glfwSetCursorPos(window, x, y);
+		org.lwjgl.glfw.GLFW.glfwSetInputMode(window, org.lwjgl.glfw.GLFW.GLFW_CURSOR, org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL);
 	}
 
 	public static void setScreen(Screen screen) {

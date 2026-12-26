@@ -96,7 +96,7 @@ Each part has its own switch. It needs the "Sweep" lines in chat. It's off until
 
 ### Menus open with the cursor in the middle
 
-When a menu opens while you're still moving the mouse, movement that's still on its way in could drag the cursor off. For the next frame after a menu opens from playing (at most 50 ms), that movement is dropped and the cursor stays in the middle. Moving between menus keeps the cursor where it was. Settings → General → Menus.
+When a menu opens while you're still moving the mouse, movement that's still on its way in could drag the cursor off. For the next frame after a menu opens from playing (at most 50 ms), that movement is dropped and the cursor stays in the middle. On Linux (26.2) the cursor is hidden for that moment, because under Wayland the desktop only lets a game move a hidden one. Moving between menus keeps the cursor where it was. Settings → General → Menus.
 
 ### Server textures stay loaded
 
