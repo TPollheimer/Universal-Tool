@@ -164,9 +164,9 @@ public final class RecordLog implements Closeable {
 		return text.replaceAll("§.", "").strip().toUpperCase(Locale.ROOT);
 	}
 
-	/** Whether a block is part of a tree's trunk or branches (not its leaves). */
+	/** Whether a block is part of a tree's trunk, branches or roots (not its leaves). */
 	public static boolean isLog(String id) {
-		return id.endsWith("_log") || id.endsWith("_wood") || id.endsWith("_stem") || id.endsWith("_hyphae");
+		return id.endsWith("_log") || id.endsWith("_wood") || id.endsWith("_stem") || id.endsWith("_hyphae") || id.endsWith("mangrove_roots");
 	}
 
 	/** "1:05: 12 warps. Etherwarp: 10 worked (0.21 s on average), 2 didn't go through" */

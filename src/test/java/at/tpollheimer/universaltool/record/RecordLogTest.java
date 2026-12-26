@@ -100,6 +100,7 @@ class RecordLogTest {
 	void logs() {
 		assertTrue(RecordLog.isLog("stripped_spruce_wood"));
 		assertTrue(RecordLog.isLog("mangrove_log"));
+		assertTrue(RecordLog.isLog("muddy_mangrove_roots"));
 		assertFalse(RecordLog.isLog("mangrove_leaves"));
 	}
 }
