@@ -119,6 +119,8 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - **Mangroves** (he switched to them on 2026-12-26 after fig). From a Discord guide he sent, checked against the wiki:
   - Order: branches from the top, then the trunk, then the roots; the wrong order halves the logs. Toughness 25 for branches, 50 for trunk and roots. Logs break in one hit from about 455 Sweep (branches) and 909 (trunk and roots). Up to 20 logs a hit only at about 1055 Sweep, so here more Sweep does help.
   - A gift is 20 Heart of the Forest XP, fig 10. The guide's "fig is better in every metric" is older than the Torrhus Canyon prices; compare with his own recordings.
+  - What he's after (2026-12-26): 1,638,400 Mangrove Logs for 4 Wolfhound Leggings, he had 169,233. So logs per hour count here, not tree gifts. His ping was 151 ms.
+  - His chat: 845 Sweep, 17 logs a hit on trunk and roots, 18 on branches; the first hit of a tree 939 Sweep, 18 to 19 logs. So he is about 64 Sweep short of breaking trunk and roots in one hit.
   - The guide's route has 21 waypoints (E = etherwarp, L = land on a lily pad), y 87 to 109, about x -730 to -590, z -66 to 90.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
