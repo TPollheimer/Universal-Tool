@@ -34,7 +34,7 @@ public class SettingsScreen extends BaseScreen {
 			{"General", "Look, menus, server textures and the mod's files"},
 			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
 			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
-			{"Route recorder", "Writes down how you play a route, to find what costs time"},
+			{"Route recorder", "Find what costs time on a route, and see where to aim"},
 			{"Accounts", "Switching Minecraft accounts"},
 			{"Memes", "Gemstone cat and the big-drop montage"},
 			{"Greenhouse", "Looking for the greenhouse features? They're in Greenhouse Tool"}};
@@ -43,6 +43,7 @@ public class SettingsScreen extends BaseScreen {
 	private static final java.util.Map<String, String> PAGE_OF = java.util.Map.ofEntries(
 			java.util.Map.entry("Look", "General"), java.util.Map.entry("Server textures", "General"), java.util.Map.entry("Files", "General"),
 			java.util.Map.entry("Menus", "General"),
+			java.util.Map.entry("Cutting line", "Route recorder"),
 			java.util.Map.entry("Drops that start the montage", "Memes"), java.util.Map.entry("How it plays", "Memes"),
 			java.util.Map.entry("Your meme files", "Memes"));
 
