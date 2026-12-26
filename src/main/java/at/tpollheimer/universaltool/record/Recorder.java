@@ -5,6 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashSet;
+import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -12,6 +15,8 @@ import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
@@ -174,10 +179,20 @@ public final class Recorder {
 	public static void onMessage(Component message) {
 		if (!running()) return;
 		try {
-			log.message(ms(), message.getString());
+			log.message(ms(), message.getString(), () -> hover(message));
 		} catch (IOException e) {
 			failed(e);
 		}
+	}
+
+	/** The texts that show when you point at the message, one after the other. */
+	private static String hover(Component message) {
+		Set<String> texts = new LinkedHashSet<>();
+		message.visit((style, part) -> {
+			if (style.getHoverEvent() instanceof HoverEvent.ShowText show) texts.add(show.value().getString());
+			return Optional.empty();
+		}, Style.EMPTY);
+		return String.join("\n", texts);
 	}
 
 	/** A small sign that it's running. */

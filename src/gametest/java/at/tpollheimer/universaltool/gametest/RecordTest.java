@@ -6,8 +6,10 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.record.Recorder;
@@ -38,6 +40,7 @@ public class RecordTest implements FabricClientGameTest {
 		entries.get(0).getEntrypoint().onWaypointerApiReady(() -> List.of(new Group("Fig test", List.of(new Point(1, 2, 3, "first"), new Point(4, 5, 6, "second")))));
 		check(Waypointer.available(), "Waypointer's API didn't arrive");
 
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> !message.getString().contains("Tree Gift") && !message.getString().contains("✎"));
 		context.runOnClient(mc -> Platform.setScreen(null));
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
@@ -54,6 +57,10 @@ public class RecordTest implements FabricClientGameTest {
 			context.getInput().pressKey(use);
 			context.waitTicks(10);
 			context.takeScreenshot("recorder");
+			// Another mod hides both, like a chat filter or a status bar mod does
+			world.getServer().runCommand("tellraw @a {text:\"Fig Tree Gift\\nYou helped cut 100.0% and gained 4 rewards!\",hover_event:{action:\"show_text\",value:\"Fig Log x64\"}}");
+			context.runOnClient(mc -> mc.getChatListener().handleOverlay(Component.literal("100/100❤     321/400✎ Mana")));
+			context.waitTicks(5);
 			world.getServer().runCommand("execute as @p at @s run tp @s ~20 ~5 ~");
 			context.waitTicks(20);
 			context.runOnClient(mc -> Recorder.stop(null));
@@ -67,7 +74,7 @@ public class RecordTest implements FabricClientGameTest {
 				}
 			});
 			System.out.println("[RecordTest]\n" + text);
-			for (String wanted : new String[] {"R,0,0,Fig test", "P,0,0,1,4,5,6,second", "\nT,", "\nI,", "\nW,", ",L,", ",R,", ",air,stripped_spruce_wood", ",stripped_spruce_wood,air"}) {
+			for (String wanted : new String[] {"R,0,0,Fig test", "P,0,0,1,4,5,6,second", "\nT,", "\nI,", "\nW,", ",L,", ",R,", ",air,stripped_spruce_wood", ",stripped_spruce_wood,air", ",tree_gift", ",cut,100.0", ",rewards,4", ",Fig Log x64", ",321,400"}) {
 				check(text.contains(wanted), "the recording has no \"" + wanted.strip() + "\"");
 			}
 			check(!text.contains(context.computeOnClient(mc -> mc.getUser().getName())), "the player's name is in the recording");

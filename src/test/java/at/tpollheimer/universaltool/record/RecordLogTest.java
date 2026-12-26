@@ -45,16 +45,34 @@ class RecordLogTest {
 	@Test
 	void keepsWhatMessagesMeanButNeverTheirText() throws Exception {
 		RecordLog log = new RecordLog(out, "test");
-		log.message(1, "§c2,100/2,100❤     §b1,234/2,000✎ Mana");
-		log.message(2, "§c2,000/2,100❤     §b1,234/2,000✎ Mana");
-		log.message(3, "                §a§lTREE GIFT");
-		log.message(4, "§cThere are blocks in the way!");
-		log.message(5, "§c§lNOT ENOUGH MANA");
-		log.message(6, "[MVP+] Someone: secret tree gift, not enough mana");
-		log.message(7, "From Friend: hello");
+		log.message(1, "§c2,100/2,100❤     §b1,234/2,000✎ Mana", () -> "");
+		log.message(2, "§c2,000/2,100❤     §b1,234/2,000✎ Mana", () -> "");
+		log.message(3, "                §a§lTREE GIFT", () -> "");
+		log.message(4, "§cThere are blocks in the way!", () -> "");
+		log.message(5, "§c§lNOT ENOUGH MANA", () -> "");
+		log.message(6, "[MVP+] Someone: secret tree gift, not enough mana", () -> "");
+		log.message(7, "From Friend: hello", () -> "");
 		assertEquals(List.of("M,1,1234,2000", "G,3,tree_gift", "G,4,blocked", "G,5,no_mana"), lines());
 		assertFalse(out.toString().contains("Someone"));
 		assertNull(RecordLog.kind("Party > Someone: TREE GIFT"));
+	}
+
+	@Test
+	void readsTheOwnersFigTreeGift() throws Exception {
+		RecordLog log = new RecordLog(out, "test");
+		log.message(5, "§a§lFig Tree Gift\n§7You helped cut §a100.0% §7and gained §a4 rewards§7! §8(106)", () -> "§6Rewards\n§a+1,200 Foraging XP\n\n§fFig Log x64");
+		assertEquals(List.of("G,5,tree_gift", "G,5,cut,100.0", "G,5,rewards,4", "H,5,Rewards", "H,5,+1 200 Foraging XP", "H,5,Fig Log x64"), lines());
+		assertEquals("0:10: 0 warps. 1 tree gift with 4 rewards", log.summary(10_000));
+	}
+
+	@Test
+	void readsAGiftSentLineByLine() throws Exception {
+		RecordLog log = new RecordLog(out, "test");
+		log.message(5, "             §2§lFIG TREE GIFT", () -> "");
+		log.message(5, "      §7You helped cut §a42.5%§7 of this tree", () -> "");
+		log.message(5, "      §7and gained §a1 reward§7!", () -> "Fig Log");
+		log.message(6, "Someone: You helped cut 50% and gained 9 rewards!", () -> "secret");
+		assertEquals(List.of("G,5,tree_gift", "G,5,cut,42.5", "G,5,rewards,1", "H,5,Fig Log"), lines());
 	}
 
 	@Test

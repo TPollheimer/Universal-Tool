@@ -22,14 +22,14 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.1.0 was released on 2026-12-25.** 1.2.0 is next. Since that day everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.2.0 was released on 2026-12-26.** 1.2.1 is next. Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
-| Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). **Mana and tree gifts didn't show up in it (no `M` or `G` lines), cause unknown.** |
+| Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Mana and tree gifts were missing up to 1.2.0; the fix in 1.2.1 isn't confirmed on Hypixel yet. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -85,7 +85,9 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 ### Route recorder
 
 - **Why:** the owner wants to know what costs him time when foraging fig trees on Galatea (warping with etherwarp between Waypointer waypoints). He sends a recording, you analyse it, then he decides what gets built. A better route drawn as a line is an idea for after that.
-- The file starts with a legend of its lines. The recorder only watches; keep names, chat text and server addresses out of it.
+- The file starts with a legend of its lines. The recorder only watches; keep names, chat text and server addresses out of it. The one exception is a tree gift's hover text (the player's own rewards).
+- Tree gifts are a good part of the profit, so the owner wants them analysed: gifts per lap, his share of the cut, number of rewards. The message reads "Fig Tree Gift", "You helped cut 100.0% and gained 4 rewards!".
+- Messages are read in `ALLOW_GAME`, in a phase before all other mods. If any mod returns false there, `MODIFY_GAME` and `GAME` never run, and Skyblocker or a chat mod may do that.
 - First recording (2026-12-26, 3 minutes, another player in the lobby; the file isn't in the repo). Fig logs are `stripped_spruce_wood`. What it showed:
   - A tree falls completely once about 85 % of its logs are cut. Logs fall at about 40 a second whether he holds the mouse or not, and go on falling after he warps away. Too few hits and it stalls.
   - A cut tree starts growing back after about 85 s and is whole after about 93 s. His lap took 92 s: 43 s holding, 39 s between trees, 10 s going up the same tree.

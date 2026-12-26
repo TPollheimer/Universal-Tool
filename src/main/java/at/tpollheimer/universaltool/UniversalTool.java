@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
@@ -26,6 +27,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import at.tpollheimer.universaltool.accounts.SessionSwitcher;
 import at.tpollheimer.universaltool.compat.Platform;
@@ -82,15 +84,17 @@ public class UniversalTool implements ClientModInitializer {
 			ModConfig.save();
 		});
 
-		// MODIFY_GAME runs for every message, even ones another mod hides afterwards
-		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+		// Read messages before any other mod: once one hides a message, no later listener gets it. We never hide any.
+		Identifier first = Identifier.fromNamespaceAndPath(MOD_ID, "first");
+		ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(first, Event.DEFAULT_PHASE);
+		ClientReceiveMessageEvents.ALLOW_GAME.register(first, (message, overlay) -> {
 			try {
 				GemstoneMeme.onMessage(message, overlay);
 				Recorder.onMessage(message);
 			} catch (Exception e) {
 				LOGGER.warn("Couldn't read a chat message", e);
 			}
-			return message;
+			return true;
 		});
 		Platform.registerHud(NAMESPACE, "meme", GemstoneMeme::render);
 		Platform.registerHud(NAMESPACE, "recorder", Recorder::render);

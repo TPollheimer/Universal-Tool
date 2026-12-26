@@ -4,6 +4,7 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Locale;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -27,9 +28,13 @@ public final class RecordLog implements Closeable {
 			# W,ms,x,y,z,x,y,z = a warp, from and to
 			# B,ms,x,y,z,before,after = a log near you changed
 			# G,ms,what = tree_gift, no_mana or blocked
+			# G,ms,cut,percent = your share of the tree; G,ms,rewards,number = how many rewards you got
+			# H,ms,text = one line of what a tree gift lists when you point at it (your rewards)
 			# M,ms,mana,max
 			# R,ms,number,route = a Waypointer route; P,ms,route number,position,x,y,z,name = its waypoints
 			""";
+	private static final Pattern CUT = Pattern.compile("YOU HELPED CUT ([\\d.]+)%");
+	private static final Pattern REWARDS = Pattern.compile("GAINED ([\\d,]+) REWARDS?");
 	private static final Pattern MANA = Pattern.compile("([\\d,]+)/([\\d,]+)✎");
 
 	private final Writer out;
@@ -37,7 +42,7 @@ public final class RecordLog implements Closeable {
 	private double x, y, z;
 	private boolean placed;
 	private long etherClick = -1, delays;
-	private int warps, etherwarps, missed;
+	private int warps, etherwarps, missed, gifts, rewards;
 
 	public RecordLog(Writer out, String versions) throws IOException {
 		this.out = out;
@@ -88,8 +93,12 @@ public final class RecordLog implements Closeable {
 		line('B', ms, x + "," + y + "," + z + "," + before + "," + after);
 	}
 
-	/** Keeps only what a server message means, never its text. */
-	public void message(long ms, String text) throws IOException {
+	/**
+	 * Keeps only what a server message means, never its text. Only a tree gift's hover text is kept: it lists the rewards.
+	 *
+	 * @param hover asked for only when it's needed
+	 */
+	public void message(long ms, String text, Supplier<String> hover) throws IOException {
 		Matcher m = MANA.matcher(text.replaceAll("§.", ""));
 		if (m.find()) {
 			String mana = m.group(1).replace(",", "") + ',' + m.group(2).replace(",", "");
@@ -98,6 +107,21 @@ public final class RecordLog implements Closeable {
 		}
 		String kind = kind(text);
 		if (kind != null) line('G', ms, kind);
+		String t = plain(text);
+		if (t.contains(":")) return;
+		Matcher cut = CUT.matcher(t), got = REWARDS.matcher(t);
+		boolean isCut = cut.find(), isGot = got.find();
+		if (isCut) {
+			gifts++;
+			line('G', ms, "cut," + cut.group(1));
+		}
+		if (isGot) {
+			String number = got.group(1).replace(",", "");
+			rewards += Integer.parseInt(number);
+			line('G', ms, "rewards," + number);
+		}
+		if (!isCut && !isGot && !"tree_gift".equals(kind)) return;
+		for (String s : hover.get().replaceAll("§.", "").split("\n")) if (!s.isBlank()) line('H', ms, clean(s.strip()));
 	}
 
 	public void route(long ms, int number, String name) throws IOException {
@@ -110,12 +134,16 @@ public final class RecordLog implements Closeable {
 
 	/** What a message is about, or null. Player chat has a colon after the name, so it never counts. */
 	static String kind(String text) {
-		String t = text.replaceAll("§.", "").strip().toUpperCase(Locale.ROOT);
+		String t = plain(text);
 		if (t.contains("NOT ENOUGH MANA") && !t.contains(":")) return "no_mana";
 		if (t.contains(":")) return null;
-		if (t.startsWith("TREE GIFT")) return "tree_gift";
+		if (t.contains("TREE GIFT")) return "tree_gift"; // "Fig Tree Gift"
 		if (t.startsWith("THERE ARE BLOCKS IN THE WAY")) return "blocked";
 		return null;
+	}
+
+	private static String plain(String text) {
+		return text.replaceAll("§.", "").strip().toUpperCase(Locale.ROOT);
 	}
 
 	/** Whether a block is part of a tree's trunk or branches (not its leaves). */
@@ -131,6 +159,7 @@ public final class RecordLog implements Closeable {
 			if (etherwarps > 0) s += String.format(Locale.ROOT, " (%.2f s on average)", delays / 1000.0 / etherwarps);
 			s += ", " + missed + " didn't go through";
 		}
+		if (gifts > 0) s += ". " + gifts + (gifts == 1 ? " tree gift with " : " tree gifts with ") + rewards + (rewards == 1 ? " reward" : " rewards");
 		return s;
 	}
 
