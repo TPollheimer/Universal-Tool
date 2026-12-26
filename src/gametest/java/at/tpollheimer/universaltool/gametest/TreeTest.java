@@ -1,0 +1,65 @@
+package at.tpollheimer.universaltool.gametest;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import at.tpollheimer.universaltool.compat.Platform;
+import at.tpollheimer.universaltool.tree.TreeHelper;
+import at.tpollheimer.universaltool.tree.TreeWatch;
+
+/** The tree helper in the real game: hits from the chat, logs that go away, and leaving a tree that still stands. */
+@SuppressWarnings("UnstableApiUsage")
+public class TreeTest implements FabricClientGameTest {
+	private static final String HIT = "{text:\"Sweep: 845.52 -> 18.0 logs\"}", HALF = "{text:\"Sweep: 845.52, 18.0 logs (-50%) -> 9.0 logs\"}";
+
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		context.runOnClient(mc -> {
+			Platform.setScreen(null);
+			TreeHelper.useForTest(true);
+		});
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			// 25 + 25 logs of roots, a trunk of 8, 25 + 25 logs of top
+			run(world, "gamemode creative @a", "fill -4 99 -4 4 99 14 minecraft:stone", "fill -2 100 6 2 101 10 minecraft:mangrove_wood",
+					"fill 0 102 8 0 109 8 minecraft:mangrove_wood", "fill -2 110 6 2 111 10 minecraft:mangrove_wood", "tp @a 0.5 100 0.5 0 -20");
+			context.waitTicks(20);
+			world.getConnection().waitForChunksRender();
+			check(context.computeOnClient(mc -> TreeHelper.status()).percent() == -1, "it counts before the first hit");
+
+			hit(context, world, HIT, "setblock 0 111 8 minecraft:air");
+			run(world, "fill -2 111 6 2 111 10 minecraft:air");
+			context.waitTicks(5);
+			TreeWatch.Status s = context.computeOnClient(mc -> TreeHelper.status());
+			check(s.percent() == 23, "25 of 108 logs are gone, it says " + s.percent() + " %");
+			context.takeScreenshot("tree-counter");
+
+			hit(context, world, HALF, "setblock 0 105 8 minecraft:air");
+			context.waitTicks(20);
+			s = context.computeOnClient(mc -> TreeHelper.status());
+			check("Top".equals(s.part()) && s.partLogs() == 25, "it doesn't say that 25 logs of the top are left: " + s);
+			context.takeScreenshot("tree-top-left");
+
+			run(world, "fill -2 110 6 2 110 10 minecraft:air", "fill 0 102 8 0 109 8 minecraft:air", "fill -2 101 6 2 101 8 minecraft:air", "tp @a 40.5 100 0.5 0 -20");
+			context.waitTicks(30);
+			s = context.computeOnClient(mc -> TreeHelper.status());
+			check(s.back() != null, "it doesn't call you back to the tree: " + s);
+			context.takeScreenshot("tree-go-back");
+			context.runOnClient(mc -> TreeHelper.useForTest(false));
+		}
+	}
+
+	private static void hit(ClientGameTestContext context, TestSingleplayerContext world, String message, String log) {
+		run(world, "tellraw @a " + message, log);
+		context.waitTicks(2);
+	}
+
+	private static void run(TestSingleplayerContext world, String... commands) {
+		for (String c : commands) world.getServer().runCommand(c);
+	}
+
+	private static void check(boolean ok, String what) {
+		if (!ok) throw new AssertionError("Tree helper test: " + what);
+	}
+}

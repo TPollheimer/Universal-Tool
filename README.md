@@ -83,6 +83,16 @@ The points are fixed and come from a text file. To use your own, put a `cutting-
 
 It only draws: it doesn't move your view, doesn't click and doesn't react to what you cut. Hypixel's rules don't mention lines in the world, so nobody can promise that they're allowed. Use it at your own risk.
 
+### Tree helper (mangroves)
+
+`/ut tree` (or a key, or Settings → Route recorder → Tree helper) watches the mangrove you're cutting on Galatea:
+
+- **Counter:** how much of the tree is gone. The rest falls by itself at 85 %. It turns green when your hits should be enough. That's a good guess, not a promise.
+- **Top or trunk not finished:** part of it still stands and has stopped falling, so every hit below it counts half.
+- **Go back:** a tree you left stopped falling too early. With [Waypointer](https://github.com/ethanrjs/waypointer) it names the waypoint.
+
+Each part has its own switch. It needs the "Sweep" lines in chat. It's off until you turn it on, only shows things and never clicks or aims. Hypixel's rules don't mention it, so nobody can promise that it's allowed. Use it at your own risk.
+
 ### Menus open with the cursor in the middle
 
 When a menu opens while you're still moving the mouse, movement that's still on its way in could drag the cursor off. For the next frame after a menu opens from playing (at most 50 ms), that movement is dropped and the cursor stays in the middle. Moving between menus keeps the cursor where it was. Settings → General → Menus.
@@ -101,7 +111,7 @@ This moved here from Greenhouse Tool in 1.1.0. The first start copies your setti
 
 ## Staying within Hypixel's rules
 
-Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, the tree helper only counts logs and shows text, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
 
 ## Building and testing
 

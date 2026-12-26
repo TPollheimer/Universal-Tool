@@ -37,6 +37,7 @@ import at.tpollheimer.universaltool.meme.GemstoneMeme;
 import at.tpollheimer.universaltool.record.Recorder;
 import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
+import at.tpollheimer.universaltool.tree.TreeHelper;
 import at.tpollheimer.universaltool.ui.AccountsScreen;
 import at.tpollheimer.universaltool.ui.MouseScreen;
 import at.tpollheimer.universaltool.ui.SettingsScreen;
@@ -52,7 +53,7 @@ public class UniversalTool implements ClientModInitializer {
 	public static final String NAMESPACE = "universal_tool";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Universal Tool");
 
-	private static BooleanSupplier openKey, recordKey, lineKey;
+	private static BooleanSupplier openKey, recordKey, lineKey, treeKey;
 	private static Screen pendingScreen;
 
 	@Override
@@ -67,6 +68,7 @@ public class UniversalTool implements ClientModInitializer {
 		openKey = Platform.registerKey(NAMESPACE, "key.universal_tool.open", Platform.UNBOUND);
 		recordKey = Platform.registerKey(NAMESPACE, "key.universal_tool.record", Platform.UNBOUND);
 		lineKey = Platform.registerKey(NAMESPACE, "key.universal_tool.line", Platform.UNBOUND);
+		treeKey = Platform.registerKey(NAMESPACE, "key.universal_tool.tree", Platform.UNBOUND);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (pendingScreen != null) {
@@ -78,8 +80,10 @@ public class UniversalTool implements ClientModInitializer {
 			}
 			while (recordKey.getAsBoolean()) Recorder.toggle();
 			while (lineKey.getAsBoolean()) CuttingLine.toggle();
+			while (treeKey.getAsBoolean()) TreeHelper.toggle();
 			EtherwarpZoom.tick();
 			Recorder.tick();
+			TreeHelper.tick();
 			GemstoneMeme.tick();
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -94,6 +98,7 @@ public class UniversalTool implements ClientModInitializer {
 			try {
 				GemstoneMeme.onMessage(message, overlay);
 				Recorder.onMessage(message);
+				TreeHelper.onMessage(message);
 			} catch (Exception e) {
 				LOGGER.warn("Couldn't read a chat message", e);
 			}
@@ -102,6 +107,7 @@ public class UniversalTool implements ClientModInitializer {
 		Platform.registerHud(NAMESPACE, "meme", GemstoneMeme::render);
 		Platform.registerHud(NAMESPACE, "recorder", Recorder::render);
 		Platform.registerHud(NAMESPACE, "cutting_line", CuttingLine::render);
+		Platform.registerHud(NAMESPACE, "tree", TreeHelper::render);
 
 		// Accounts: remember who the launcher started us as, and add an "Accounts" button to the title and server list
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SessionSwitcher.rememberLaunchUser());
@@ -149,6 +155,10 @@ public class UniversalTool implements ClientModInitializer {
 							CuttingLine.reload();
 							return Command.SINGLE_SUCCESS;
 						})))
+				.then(ClientCommands.literal("tree").executes(ctx -> {
+					TreeHelper.toggle();
+					return Command.SINGLE_SUCCESS;
+				}))
 				.then(ClientCommands.literal("record")
 						.executes(ctx -> {
 							Recorder.toggle();

@@ -104,4 +104,11 @@ class RecordLogTest {
 		assertFalse(RecordLog.isLog("mangrove_leaves"));
 		assertFalse(RecordLog.isLog("big_dripleaf_stem"));
 	}
+
+	@Test
+	void readsHitsForTheTreeHelper() {
+		assertEquals(java.util.List.of(new RecordLog.Hit("806.42", "10.0", "50")), RecordLog.hits("§2Sweep: §a806.42§7, 20.0 logs §c(-50%) §7-> 10.0 logs"));
+		assertEquals("0", RecordLog.hits("Sweep: 845.52 -> 18.0 logs").get(0).penalty());
+		assertEquals(java.util.List.of(), RecordLog.hits("Somebody: Sweep: 845.52 -> 18.0 logs"));
+	}
 }

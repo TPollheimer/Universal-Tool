@@ -133,13 +133,30 @@ public final class RecordLog implements Closeable {
 
 	/** "Sweep: 806.42 -> 20.0 logs" or "Sweep: 806.42, 20.0 logs (-50%) -> 10.0 logs", whatever the arrow looks like. */
 	private void sweep(long ms, String t) throws IOException {
-		Matcher m = SWEEP.matcher(t);
-		if (!m.find()) return;
-		Matcher p = PENALTY.matcher(t);
-		String penalty = p.find() ? p.group(1) : "0";
+		Hit hit = hit(t);
+		if (hit == null) return;
 		hits++;
-		if (!penalty.equals("0")) halved++;
-		line('S', ms, m.group(1).replace(",", "") + "," + m.group(2) + "," + penalty);
+		if (!hit.penalty().equals("0")) halved++;
+		line('S', ms, hit.sweep() + "," + hit.logs() + "," + hit.penalty());
+	}
+
+	/** One hit as the chat tells it. */
+	public record Hit(String sweep, String logs, String penalty) {
+	}
+
+	/** Reads one line about a hit, or null. */
+	static Hit hit(String line) {
+		Matcher m = SWEEP.matcher(line);
+		if (!m.find()) return null;
+		Matcher p = PENALTY.matcher(line);
+		return new Hit(m.group(1).replace(",", ""), m.group(2), p.find() ? p.group(1) : "0");
+	}
+
+	/** The hits a message tells about, mostly none or one. */
+	public static java.util.List<Hit> hits(String message) {
+		String t = plain(message);
+		if (!t.startsWith("SWEEP: ")) return java.util.List.of();
+		return t.lines().map(s -> hit(s.strip())).filter(java.util.Objects::nonNull).toList();
 	}
 
 	public void route(long ms, int number, String name) throws IOException {

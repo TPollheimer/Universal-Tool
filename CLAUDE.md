@@ -31,6 +31,7 @@ README.md describes the features for players. This file is what you need to work
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
 | Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Hits and tree gifts work on Hypixel since 1.2.1; mana still doesn't show up. |
 | Cutting line (`/ut line`), new in 1.3.0 | Unit tests and an in-game test (what you look at is under the crosshair). Not tried on Hypixel. |
+| Tree helper (`/ut tree`), new in 1.3.0, mangroves only | Unit tests, an in-game test, and his four mangrove recordings played through `TreeWatch`: 8 "go back", 5 of them trees that never gave a gift, 3 he finished later. Not tried on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -73,6 +74,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `record/` | `Recorder` (watches the game), `RecordLog` (writes the file, counts warps; no Minecraft classes), `Waypointer` (reads its route through its public API by name, no dependency) |
 | `line/` | The cutting line: `LineFile` (reads the file, no Minecraft classes), `CuttingLine` (draws) |
+| `tree/` | The tree helper: `TreeWatch` (counts, no Minecraft classes), `TreeHelper` (reads the game, shows text) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
 | `meme/`, `mixin/HudMixin` | `GemstoneMeme` (triggers, drawing), `DropText` (reads drop messages), `FrameClip` (your own clips); `HudMixin` hides the HUD during the montage |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
@@ -114,8 +116,13 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - First tree, waypoints 1 and 2: held 0.55, 0.70, 1.05, 0.81 s at the trunk and 2.34, 2.20, 2.30, 2.45 s on the branch; from first hit to gift 5.7, 5.1, 5.2, 4.9 s.
 - **The cutting line** (`line/`, new in 1.3.0, picked by the owner on 2026-12-26): standing at a spot, he wants to see **where to aim** and in which order. `LineFile` reads `cutting-lines.txt` (spots with aim points), `CuttingLine` draws them on the HUD through the camera's matrix. His own file in `config/universal-tool` replaces the mod's, so new trees can be sent to him as a file.
   - So far: his first fig (from the recording above) and the two giant mangroves, each with a spot for the top, the trunk and the roots (picked on 2026-12-26). Next: compare with a recording made with the line, then his other 10 mangroves.
-  - Fixed, the same every lap: no moving the mouse, no clicking, no live signal like "leave now", no distance numbers. Off by default. He knows Hypixel hasn't approved lines in the world.
+  - The line itself is fixed, the same every lap: no moving the mouse, no clicking, no distance numbers. Off by default. Live signals are the tree helper's job (he decided that on 2026-12-26). He knows Hypixel hasn't approved lines in the world.
   - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
+- **The tree helper** (`tree/`, asked for by the owner on 2026-12-26: "leave now", "you forgot the top", "go back"). He sees it as the chat's numbers made visible. It only shows text, and it's off by default.
+  - Measured in about 140 trees: a hit starts a wave at the log he hit; it takes one log per tick and spreads through touching logs (corners count). Simulated from the hits, the number of fallen logs is right to about 3 %, the exact logs to about 80 %. The rest falls at once at 85 %. Figs follow the same 85 %.
+  - "Leave" needs 86 % expected. It shows about 0.4 s before the end; in the recordings no tree stopped after it.
+  - Fig isn't in it yet: the recorder leaves out logs farther than 48 blocks, so "go back" couldn't be checked, and Hypixel stops showing hits after about 11 per tree.
+  - Don't mark the leftover logs in the world: it would show blocks through others.
 - **Mangroves** (he switched to them on 2026-12-26 after fig). From a Discord guide he sent, checked against the wiki:
   - Order: branches from the top, then the trunk, then the roots; the wrong order halves the logs. Toughness 25 for branches, 50 for trunk and roots. Logs break in one hit from about 455 Sweep (branches) and 909 (trunk and roots). Up to 20 logs a hit only at about 1055 Sweep, so here more Sweep does help.
   - A gift is 20 Heart of the Forest XP, fig 10. The guide's "fig is better in every metric" is older than the Torrhus Canyon prices; compare with his own recordings.

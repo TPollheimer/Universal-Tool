@@ -10,12 +10,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 import at.tpollheimer.universaltool.record.Recorder;
+import at.tpollheimer.universaltool.tree.TreeHelper;
 
-/** Tells the recorder about blocks that changed (it keeps only logs). */
+/** Tells the recorder and the tree helper about blocks that changed (they keep only logs). */
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelMixin {
 	@Inject(method = "sendBlockUpdated", at = @At("HEAD"))
 	private void universaltool$block(BlockPos pos, BlockState before, BlockState after, int flags, CallbackInfo ci) {
 		if (Recorder.running()) Recorder.onBlock(pos.immutable(), before, after);
+		TreeHelper.onBlock(pos, before, after);
 	}
 }
