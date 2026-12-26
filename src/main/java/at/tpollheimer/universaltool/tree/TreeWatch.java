@@ -10,23 +10,20 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Follows the tree (mangrove or fig) you're cutting: how many of its logs are gone, how many your hits will still take, what was left
+ * Follows the tree (mangrove or fig) you're cutting: how much of it is gone, what was left
  * behind, and whether a tree you left stopped falling too early. It only counts. No Minecraft classes.
  *
- * <p>How Hypixel's trees fall (measured in recordings): each hit starts a wave at the log you hit that takes one log per
- * game tick, spreading to the logs that touch it. Once 85 % are gone, the rest falls at once. Mangroves
- * go top, trunk, roots; figs go trunk, top. A hit counts half while anything of the part before still stands.
+ * <p>How Hypixel's trees fall (measured in recordings): each hit takes one log per game tick, spreading from the log you
+ * hit. Once 85 % are gone, the rest falls at once; Hypixel calls that 100 %. Mangroves go top, trunk, roots; figs go
+ * trunk, top. A hit counts half while anything of the part before still stands.
  */
 public final class TreeWatch {
-	/** The rest of a tree falls by itself once this many percent are gone. */
-	public static final int FALLS = 85;
-	/** "You can leave" waits for a little more than that, because the waves are only a good guess. */
-	private static final double LEAVE = 0.86;
+	/** The rest of a tree falls by itself once this share is gone. */
+	private static final double FALLS = 0.85;
 	/** Bigger than any tree on Galatea (357), and smaller than a building. */
 	private static final int BIGGEST = 700, SMALLEST = 40;
 	/** The first log goes this soon after the message about the hit. */
 	private static final long HIT_MS = 150;
-	private static final long TICK_MS = 50;
 	/** Nothing fell for this long: it stopped. */
 	private static final long STOPPED_MS = 1000, LEFT_BEHIND_MS = 700;
 	private static final double AWAY = 10;
@@ -38,31 +35,18 @@ public final class TreeWatch {
 	}
 
 	/**
-	 * @param percent   how much of the tree is gone, or -1 when there's no tree to count
-	 * @param leave     your hits so far should be enough
+	 * @param percent   how much of the tree is done as Hypixel counts it (it falls at 100), or -1 when there's no tree
 	 * @param part      "Top" or "Trunk" when something of it was left behind, else null
 	 * @param partLogs  how many logs of it
 	 * @param back      a log of the tree you left that still stands, else null
 	 * @param backPercent how much of that tree is gone
 	 */
-	public record Status(int percent, boolean leave, String part, int partLogs, Pos back, int backPercent) {
-	}
-
-	private static final class Wave {
-		final int start, logs;
-		final long ms;
-
-		Wave(int start, int logs, long ms) {
-			this.start = start;
-			this.logs = logs;
-			this.ms = ms;
-		}
+	public record Status(int percent, String part, int partLogs, Pos back, int backPercent) {
 	}
 
 	private static final class Tree {
 		final List<Pos> logs;
 		final Map<Pos, Integer> index = new HashMap<>();
-		final int[][] near;
 		/** Mangroves are cut from the top, figs from the trunk. */
 		final boolean topFirst;
 		/** When each log went, -1 while it stands. */
@@ -72,8 +56,7 @@ public final class TreeWatch {
 		int gone;
 		long lastFall, lastHit;
 		Pos hit;
-		boolean halved, enough;
-		final List<Wave> waves = new ArrayList<>();
+		boolean halved;
 
 		Tree(Set<Pos> all, boolean topFirst) {
 			this.topFirst = topFirst;
@@ -81,8 +64,6 @@ public final class TreeWatch {
 			for (int i = 0; i < logs.size(); i++) index.put(logs.get(i), i);
 			goneAt = new long[logs.size()];
 			java.util.Arrays.fill(goneAt, -1);
-			near = new int[logs.size()][];
-			for (int i = 0; i < near.length; i++) near[i] = around(logs.get(i)).stream().map(index::get).filter(n -> n != null).mapToInt(n -> n).toArray();
 			parts();
 		}
 
@@ -120,33 +101,9 @@ public final class TreeWatch {
 			return share() > 0.97;
 		}
 
-		/** Logs that are gone, plus those the waves on their way will still take. */
-		int expected(long ms) {
-			waves.removeIf(w -> ms - w.ms > (w.logs + 2) * TICK_MS);
-			boolean[] taken = new boolean[logs.size()];
-			int more = 0;
-			for (Wave w : waves) {
-				int left = w.logs - (int) ((ms - w.ms) / TICK_MS) - 1;
-				boolean[] seen = new boolean[logs.size()];
-				ArrayDeque<Integer> next = new ArrayDeque<>();
-				next.add(w.start);
-				seen[w.start] = true;
-				while (left > 0 && !next.isEmpty()) {
-					int i = next.poll();
-					if (goneAt[i] < 0 && !taken[i]) {
-						taken[i] = true;
-						more++;
-						left--;
-					}
-					// A wave can't cross what was gone before it came
-					for (int n : near[i]) {
-						if (seen[n] || goneAt[n] >= 0 && goneAt[n] < w.ms - 10) continue;
-						seen[n] = true;
-						next.add(n);
-					}
-				}
-			}
-			return gone + more;
+		/** The way Hypixel shows it. */
+		int percent() {
+			return (int) Math.min(100, share() / FALLS * 100);
 		}
 
 		double distance(double x, double z) {
@@ -158,7 +115,6 @@ public final class TreeWatch {
 
 	private Tree now, before;
 	private long hitMs = -1;
-	private int hitLogs;
 	private boolean hitHalved;
 	private long giftMs = -1;
 	/** Gifts that just came, minus trees seen falling around then. */
@@ -166,9 +122,8 @@ public final class TreeWatch {
 	private final List<Long> fell = new ArrayList<>();
 
 	/** A message told about a hit. Which log it was shows a moment later, when that log goes. */
-	public void hit(long ms, double logs, boolean halved) {
+	public void hit(long ms, boolean halved) {
 		hitMs = ms;
-		hitLogs = (int) logs;
 		hitHalved = halved;
 	}
 
@@ -208,7 +163,6 @@ public final class TreeWatch {
 			if (stood && t.fallen()) fell.add(ms);
 		}
 		if (isHit) {
-			t.waves.add(new Wave(i, hitLogs, ms));
 			t.hit = p;
 			t.halved = hitHalved;
 			t.lastHit = ms;
@@ -261,19 +215,14 @@ public final class TreeWatch {
 		if (now != null && ms - Math.max(now.lastFall, now.lastHit) > FORGET_MS) now = null;
 		if (before != null && (before.fallen() || ms - before.lastFall > FORGET_MS)) before = null;
 		int percent = -1, partLogs = 0;
-		boolean leave = false;
 		String part = null;
 		Tree left = before;
 		if (now != null) {
 			boolean away = now.distance(x, z) > AWAY;
 			if (away && !now.fallen()) left = now;
-			boolean stopped = ms - now.lastFall > STOPPED_MS;
 			if (!away && !now.fallen()) {
-				percent = (int) (now.share() * 100);
-				if (stopped) now.enough = false;
-				else if (now.expected(ms) >= LEAVE * now.logs.size()) now.enough = true;
-				leave = now.enough;
-				if (!leave && now.halved && now.hit != null) {
+				percent = now.percent();
+				if (now.halved && now.hit != null) {
 					if (now.topFirst && now.hit.y < now.top && (partLogs = leftBehind(now, ms, now.top, Integer.MAX_VALUE)) > 0) part = "Top";
 					else if ((now.topFirst ? now.hit.y <= now.roots : now.hit.y >= now.top) && (partLogs = leftBehind(now, ms, now.roots + 1, now.top - 1)) > 0) part = "Trunk";
 				}
@@ -284,9 +233,9 @@ public final class TreeWatch {
 		// Not for a tree you only touched on the way
 		if (left != null && !left.fallen() && left.share() > 0.6 && ms - left.lastFall > STOPPED_MS && ms - left.lastFall < REMIND_MS && left.distance(x, z) > AWAY) {
 			back = left.hit;
-			backPercent = (int) (left.share() * 100);
+			backPercent = left.percent();
 		}
-		return new Status(percent, leave, part, part == null ? 0 : partLogs, back, backPercent);
+		return new Status(percent, part, part == null ? 0 : partLogs, back, backPercent);
 	}
 
 	/** Logs that stand between these heights, or 0 while some of them are still falling. */

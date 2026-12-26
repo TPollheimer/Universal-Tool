@@ -75,7 +75,7 @@ public final class TreeHelper {
 		// Out of sight nobody knows whether it still falls
 		if (back != null && !mc.level.isLoaded(new BlockPos(back.x(), back.y(), back.z()))) {
 			back = null;
-			status = new TreeWatch.Status(status.percent(), status.leave(), status.part(), status.partLogs(), null, 0);
+			status = new TreeWatch.Status(status.percent(), status.part(), status.partLogs(), null, 0);
 		}
 		if (back != null && !back.equals(remindedOf) && ModConfig.get().treeGoBack) {
 			remindedName = waypoint(back);
@@ -88,7 +88,7 @@ public final class TreeHelper {
 		if (!on() || !forTest && !SkyBlock.isOn()) return;
 		String text = message.getString();
 		if (RecordLog.isTreeGift(text)) WATCH.gift(ms());
-		for (RecordLog.Hit h : RecordLog.hits(text)) WATCH.hit(ms(), Double.parseDouble(h.logs()), !h.penalty().equals("0"));
+		for (RecordLog.Hit h : RecordLog.hits(text)) WATCH.hit(ms(), !h.penalty().equals("0"));
 	}
 
 	public static void onBlock(BlockPos pos, BlockState before, BlockState after) {
@@ -140,9 +140,8 @@ public final class TreeHelper {
 		if (s == null || !forTest && !SkyBlock.isOn()) return;
 		ModConfig cfg = ModConfig.get();
 		int x = Platform.guiWidth() / 2, y = Platform.guiHeight() / 2;
-		if (s.percent() >= 0 && cfg.treeCounter) {
-			String text = s.leave() ? "Tree " + s.percent() + " %: you can leave" : "Tree " + s.percent() + " / " + TreeWatch.FALLS + " %";
-			box(g, text, x, y + 14, 1, s.leave() ? 0xFF55FF55 : 0xFFFFFFFF);
+		if (s.percent() >= 0 && cfg.treePercent) {
+			box(g, "Tree " + s.percent() + " %", x, y + 14, 1, 0xFFFFFFFF);
 		}
 		if (s.back() != null && cfg.treeGoBack) {
 			box(g, "Go back" + (remindedName.isEmpty() ? "" : " to " + remindedName) + ": the tree still stands (" + s.backPercent() + " %)", x, y - 46, 1.5f, 0xFFFF5555);

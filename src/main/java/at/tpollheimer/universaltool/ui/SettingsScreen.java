@@ -160,7 +160,7 @@ public class SettingsScreen extends BaseScreen {
 		section("Tree helper");
 		rows.add(new Row("Watch the tree I'm cutting", "Mangroves and figs: counts the logs and tells you what's left. It only shows things. Hypixel's rules don't mention this: use it at your own risk",
 				toggle(() -> cfg.treeHelper, v -> cfg.treeHelper = v)));
-		rows.add(new Row("Counter", "How much is gone. Green: your hits should be enough, you can leave", toggle(() -> cfg.treeCounter, v -> cfg.treeCounter = v)));
+		rows.add(new Row("Percentage", "How far the tree is, the same number Hypixel shows above it", toggle(() -> cfg.treePercent, v -> cfg.treePercent = v)));
 		rows.add(new Row("Left something behind", "When part of the top or trunk stands and has stopped falling", toggle(() -> cfg.treeLeftBehind, v -> cfg.treeLeftBehind = v)));
 		rows.add(new Row("Go back", "When a tree you left stopped falling too early", toggle(() -> cfg.treeGoBack, v -> cfg.treeGoBack = v)));
 		rows.add(new Row("Sound for \"Go back\"", "A bell, only for you", toggle(() -> cfg.treeSound, v -> cfg.treeSound = v)));

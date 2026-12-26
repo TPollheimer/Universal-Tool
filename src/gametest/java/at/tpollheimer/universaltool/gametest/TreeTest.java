@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
 import at.tpollheimer.universaltool.compat.Platform;
+import at.tpollheimer.universaltool.config.ModConfig;
 import at.tpollheimer.universaltool.tree.TreeHelper;
 import at.tpollheimer.universaltool.tree.TreeWatch;
 
@@ -18,6 +19,7 @@ public class TreeTest implements FabricClientGameTest {
 		context.runOnClient(mc -> {
 			Platform.setScreen(null);
 			TreeHelper.useForTest(true);
+			ModConfig.get().treePercent = true;
 		});
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
@@ -32,7 +34,7 @@ public class TreeTest implements FabricClientGameTest {
 			run(world, "fill -2 111 6 2 111 10 minecraft:air");
 			context.waitTicks(5);
 			TreeWatch.Status s = context.computeOnClient(mc -> TreeHelper.status());
-			check(s.percent() == 23, "25 of 108 logs are gone, it says " + s.percent() + " %");
+			check(s.percent() == 27, "25 of 108 logs are gone, Hypixel would say 27 %, it says " + s.percent() + " %");
 			context.takeScreenshot("tree-counter");
 
 			hit(context, world, HALF, "setblock 0 105 8 minecraft:air");
@@ -59,7 +61,10 @@ public class TreeTest implements FabricClientGameTest {
 			s = context.computeOnClient(mc -> TreeHelper.status());
 			check("Trunk".equals(s.part()) && s.partLogs() == 1, "it doesn't say that one log of the fig's trunk is left: " + s);
 			context.takeScreenshot("tree-fig");
-			context.runOnClient(mc -> TreeHelper.useForTest(false));
+			context.runOnClient(mc -> {
+				TreeHelper.useForTest(false);
+				ModConfig.get().treePercent = false;
+			});
 		}
 	}
 

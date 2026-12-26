@@ -22,7 +22,7 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.2.1 was released on 2026-12-26.** 1.3.0 is next. Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.3.0 was released on 2026-12-26.** 1.3.1 is next (his line at the first fig, no "you can leave"). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
@@ -30,8 +30,8 @@ README.md describes the features for players. This file is what you need to work
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
 | Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Hits and tree gifts work on Hypixel since 1.2.1; mana still doesn't show up. |
-| Cutting line (`/ut line`), new in 1.3.0 | Unit tests and an in-game test (what you look at is under the crosshair). Not tried on Hypixel. |
-| Tree helper (`/ut tree`), new in 1.3.0, mangroves and figs | Unit tests, an in-game test, and five of his recordings played through `TreeWatch`: 8 "go back" on mangroves (5 never gave a gift, 3 he finished later), 19 on figs (16 visits: 14 never gave a gift, 2 he finished later). Not tried on Hypixel. |
+| Cutting line (`/ut line`), new in 1.3.0 | Unit tests and an in-game test (what you look at is under the crosshair). The owner likes how it looks on Hypixel; the first fig got his own way in 1.3.1. |
+| Tree helper (`/ut tree`), new in 1.3.0, mangroves and figs | Unit tests, an in-game test, and five of his recordings played through `TreeWatch`: 8 "go back" on mangroves (5 never gave a gift, 3 he finished later), 19 on figs (16 visits: 14 never gave a gift, 2 he finished later). "Go back" confirmed by the owner on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -114,14 +114,19 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - About 11 `S` lines per tree whatever its size: Hypixel stops showing them, so they can't be used to count hits. 11 % of them were halved, so the wrong order isn't a big problem.
   - Mana is still missing (no `M` lines). Hypixel sends "You helped cut" twice per gift.
   - First tree, waypoints 1 and 2: held 0.55, 0.70, 1.05, 0.81 s at the trunk and 2.34, 2.20, 2.30, 2.45 s on the branch; from first hit to gift 5.7, 5.1, 5.2, 4.9 s.
+- Fourth long fig recording (2026-12-26, 20:06, mod 1.3.0 with line and tree helper, 10 minutes, 88 gifts):
+  - 5 of 88 trees stayed standing (17 of 98 at noon). But 8.8 gifts a minute against 9.0, laps of 119, 122 and 138 s against 110: going back to a tree 40 to 80 blocks away cost 8 to 11 s, and he was trying things out.
+- He doesn't want a goal counter (2026-12-26). He asked for SkyOcean's craft helper: about 4000 lines of Kotlin with several libraries, MIT code; suggested to use SkyOcean next to this mod.
 - **The cutting line** (`line/`, new in 1.3.0, picked by the owner on 2026-12-26): standing at a spot, he wants to see **where to aim** and in which order. `LineFile` reads `cutting-lines.txt` (spots with aim points), `CuttingLine` draws them on the HUD through the camera's matrix. His own file in `config/universal-tool` replaces the mod's, so new trees can be sent to him as a file.
   - So far: his first fig (from the recording above) and the two giant mangroves, each with a spot for the top, the trunk and the roots (picked on 2026-12-26). Next: compare with a recording made with the line, then his other 10 mangroves.
+  - He likes seeing one part at a time. The points have to be **his way of cutting**, or the tree doesn't fall: take the logs he hits in every lap (a log that goes while he aimed at it 100 to 300 ms before, with the left button down), not the ones with an `S` line only.
   - The line itself is fixed, the same every lap: no moving the mouse, no clicking, no distance numbers. Off by default. Live signals are the tree helper's job (he decided that on 2026-12-26). He knows Hypixel hasn't approved lines in the world.
   - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
 - **The tree helper** (`tree/`, asked for by the owner on 2026-12-26: "leave now", "you forgot the top", "go back"). He sees it as the chat's numbers made visible. It only shows text, and it's off by default.
-  - Measured in about 140 trees: a hit starts a wave at the log he hit; it takes one log per tick and spreads through touching logs (corners count). Simulated from the hits, the number of fallen logs is right to about 3 %, the exact logs to about 80 %. The rest falls at once at 85 %. Figs follow the same 85 %.
-  - "Leave" needs 86 % expected. It shows about 0.4 s before the end; in the recordings no tree stopped after it.
-  - Figs are the mirror of mangroves: the trunk first, and a branch counts half while any of the trunk stands. They have no roots. Hypixel stops showing hits after about a dozen per fig, so "leave" showed for only 13 of 80.
+  - The rest of a tree falls at once at 85 % of its logs. Hypixel shows that as 100 % above the tree ("FIG TREE 79%" was 67 %), and so does the mod. Its own percentage is off by default for that reason, and because it covered Waypointer's arrow.
+  - **"You can leave" was in 1.3.0 and is gone in 1.3.1:** he found it too late or wrong. Checked on 186 fig visits: early enough to help (about 1 s), it was also shown at 19 of the 20 trees that stayed standing. He knows by himself after how many branches to go. Don't build it again without a new idea.
+  - He says "go back" fits very well (2026-12-26).
+  - Figs are the mirror of mangroves: the trunk first, and a branch counts half while any of the trunk stands. They have no roots. Hypixel stops showing hits after 11 per fig.
   - A tree gift with no tree seen falling is for the tree he left (it fell out of sight).
   - In his fig recording 80 gifts came from about 98 trees he had cut more than 60 % of. Many stood at 84 %, one or two logs short: worth telling him, it's more than aim or order cost.
   - Don't mark the leftover logs in the world: it would show blocks through others.

@@ -5,20 +5,22 @@
 #
 # To use other lines, put your own cutting-lines.txt into config/universal-tool and type /ut line reload.
 
-# Hypixel SkyBlock, Galatea: the big fig at waypoints 1 and 2 of the owner's route. From his recording of 2026-12-26.
-spot -544.3 112 47.8 Fig 1, trunk
-aim -542 113.6 47.8
-aim -541 118.4 48.2
-aim -541 121.5 48.3
-aim -540.5 124.4 50
+# Hypixel SkyBlock, Galatea: the big fig at waypoints 1 and 2 of the owner's route. The way he cuts it in every lap of his
+# recording of 2026-12-26, 20:06: up the trunk, then once around the top, and last the log he stands on.
+spot -543.5 112 47.5 Fig 1, trunk
+aim -541.5 113.5 47.5
+aim -541.5 117.5 47.5
+aim -540.5 120.5 48.5
 
 spot -540.5 125 50.5 Fig 1, branches
-aim -540.5 127 49.8
-aim -541.2 127.2 49
-aim -540.3 127.5 47
-aim -538.6 125.6 47
-aim -539.4 125.9 50
-aim -540.9 124 49.9
+aim -540.5 127.5 49.5
+aim -541.5 127.5 48.5
+aim -540.5 127.5 46.5
+aim -537.5 125.5 46.5
+aim -541.5 125.5 45.5
+aim -543.5 125.5 50.5
+aim -541.5 125.5 52.5
+aim -539.5 124.5 50.5
 
 # Hypixel SkyBlock, Galatea: the two giant mangroves, from the owner's recordings of 2026-12-26. Everything at the top
 # first, then the trunk, then the roots: a hit counts half while anything of the part before still stands.

@@ -61,8 +61,8 @@ public final class ModConfig {
 	public boolean cuttingLine = false;
 	/** The tree helper: counts the logs of the mangrove or fig you're cutting. Off until you turn it on, for the same reason. */
 	public boolean treeHelper = false;
-	/** Its parts: the counter with "you can leave", what you left behind, and "go back" with its sound. */
-	public boolean treeCounter = true, treeLeftBehind = true, treeGoBack = true, treeSound = true;
+	/** Its parts: the percentage (Hypixel shows the same, so off), what you left behind, and "go back" with its sound. */
+	public boolean treePercent = false, treeLeftBehind = true, treeGoBack = true, treeSound = true;
 
 	/** An "Accounts" button on the title screen and the server list. */
 	public boolean accountsButtonOnTitle = true;
