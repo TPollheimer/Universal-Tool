@@ -104,6 +104,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - His stats (2026-12-26): Foraging Fortune 1303, Fig Fortune 261, Timber 1.32 %. His "Early Bird" perk gives +100 Fortune for the first 250 trees a day.
   - His lap is 8 big trees, about 8 of 190 logs and 2 of 104. That fits the time the trees need to grow back. Whether the 2 small ones are worth it depends on the tree gifts: needs a recording with 1.2.1.
   - The recorder doesn't see stats menus; he tends to assume it does. Ask for a screenshot.
+- **The zoom makes his aim worse at short range:** he tried a minimum distance of 4 blocks and went back to 20 (2026-12-26). Don't suggest zooming for close warps again. A marker that shows whether you can land on the block you aim at was offered, not decided.
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 
 ### Mouse drivers
