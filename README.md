@@ -75,6 +75,14 @@ Sneak with an Aspect of the End/Void that has the Etherwarp Merger and the view 
 
 It only watches: it changes nothing you do and sends nothing anywhere. Names, chat text and the server's address aren't in the file; the only text it keeps from a message is the list of rewards of a tree gift. A recording stops by itself after 10 minutes or when you change worlds.
 
+### Cutting line
+
+`/ut line` (or a key, or Settings → Route recorder → Cutting line) shows where to aim when you stand at a spot it knows: numbered points joined by a thin line, 1 is green. So far it knows one big fig on Galatea, from one player's recording. It's off until you turn it on.
+
+The points are fixed and come from a text file. To use your own, put a `cutting-lines.txt` into `config/universal-tool` (the [one in the mod](src/main/resources/assets/universal-tool/cutting-lines.txt) shows the format) and type `/ut line reload`.
+
+It only draws: it doesn't move your view, doesn't click and doesn't react to what you cut. Hypixel's rules don't mention lines in the world, so nobody can promise that they're allowed. Use it at your own risk.
+
 ### Menus open with the cursor in the middle
 
 When a menu opens while you're still moving the mouse, movement that's still on its way in could drag the cursor off. For the next frame after a menu opens from playing (at most 50 ms), that movement is dropped and the cursor stays in the middle. Moving between menus keeps the cursor where it was. Settings → General → Menus.
@@ -93,7 +101,7 @@ This moved here from Greenhouse Tool in 1.1.0. The first start copies your setti
 
 ## Staying within Hypixel's rules
 
-Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
 
 ## Building and testing
 

@@ -1,5 +1,6 @@
 {
   "key.universal_tool.open": "Open Universal Tool settings",
+  "key.universal_tool.line": "Show or hide the cutting line",
   "key.universal_tool.record": "Start or stop the route recorder",
   "key.category.universal_tool.main": "Universal Tool"
 }

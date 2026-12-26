@@ -22,14 +22,15 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.2.0 was released on 2026-12-26.** 1.2.1 is next. Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.2.1 was released on 2026-12-26.** 1.3.0 is next. Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
-| Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Mana and tree gifts were missing up to 1.2.0; the fix in 1.2.1 isn't confirmed on Hypixel yet. |
+| Route recorder (`/ut record`), new in 1.2.0 | Unit tests, an in-game test, and the owner's first recording on Hypixel (26.2, with the real Waypointer route). Hits and tree gifts work on Hypixel since 1.2.1; mana still doesn't show up. |
+| Cutting line (`/ut line`), new in 1.3.0 | Unit tests and an in-game test (what you look at is under the crosshair). Not tried on Hypixel. |
 | Cursor in the middle when a menu opens | In-game test, with and without the fix. Not confirmed by the owner. |
 | Account switcher, server packs stay loaded | Moved over unchanged from Greenhouse Tool |
 | Gemstone cat and drop montage (`/ut meme`) | Moved over from Greenhouse Tool 1.21.1. Unit tests and an in-game test with made-up clips. Not confirmed by the owner. |
@@ -71,6 +72,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 | `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (its reports), `AimoSettings` / `AimoButtons` (reports to and from bytes), `HidSystem` / `HidDevice` with `LinuxHid`, `WindowsHid`, `MacHid`, `Os`, `MouseFinder` (all mice), `MouseReport` (issue links), `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `record/` | `Recorder` (watches the game), `RecordLog` (writes the file, counts warps; no Minecraft classes), `Waypointer` (reads its route through its public API by name, no dependency) |
+| `line/` | The cutting line: `LineFile` (reads the file, no Minecraft classes), `CuttingLine` (draws) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
 | `meme/`, `mixin/HudMixin` | `GemstoneMeme` (triggers, drawing), `DropText` (reads drop messages), `FrameClip` (your own clips); `HudMixin` hides the HUD during the montage |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
@@ -105,9 +107,14 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
   - His lap is 8 big trees, about 8 of 190 logs and 2 of 104. That fits the time the trees need to grow back. Whether the 2 small ones are worth it depends on the tree gifts: needs a recording with 1.2.1.
   - The recorder doesn't see stats menus; he tends to assume it does. Ask for a screenshot.
 - **The zoom makes his aim worse at short range:** he tried a minimum distance of 4 blocks and went back to 20 (2026-12-26). Don't suggest zooming for close warps again. A marker that shows whether you can land on the block you aim at was offered, not decided.
-- **Next to build: the cutting line** (the owner picked it on 2026-12-26). What matters to him: standing at a spot, he wants to see **where to aim**, and in which order. Per tree and per standing spot: fixed aim points joined by a thin line, trunk first, then branch to branch, ending towards the next tree.
-  - It comes from his own fastest run on that tree, taken from a 1.2.1 recording (`S` lines show which hits cut 20 logs and which only 10). Start with one big tree and compare with a recording made without the line.
-  - Fixed, the same every lap: no moving the mouse, no clicking, no live signal like "leave now", no distance numbers. He knows Hypixel hasn't approved lines in the world.
+- Third long recording (2026-12-26, 1.2.1, 9 minutes, 4.8 laps, 80 trees, **no line: the one to compare with**):
+  - Laps 101 to 112 s, 107 on average. Rewards follow the size of the tree: per gift about 1000 / 600 / 300 Foraging Experience for about 300 / 190 / 104 logs. All rewards dropped by about a third at 5:18, cause unknown (something ran out).
+  - About 11 `S` lines per tree whatever its size: Hypixel stops showing them, so they can't be used to count hits. 11 % of them were halved, so the wrong order isn't a big problem.
+  - Mana is still missing (no `M` lines). Hypixel sends "You helped cut" twice per gift.
+  - First tree, waypoints 1 and 2: held 0.55, 0.70, 1.05, 0.81 s at the trunk and 2.34, 2.20, 2.30, 2.45 s on the branch; from first hit to gift 5.7, 5.1, 5.2, 4.9 s.
+- **The cutting line** (`line/`, new in 1.3.0, picked by the owner on 2026-12-26): standing at a spot, he wants to see **where to aim** and in which order. `LineFile` reads `cutting-lines.txt` (spots with aim points), `CuttingLine` draws them on the HUD through the camera's matrix. His own file in `config/universal-tool` replaces the mod's, so new trees can be sent to him as a file.
+  - One tree so far, made from his aim in the recording above. Next: compare with a recording made with the line, then the other trees.
+  - Fixed, the same every lap: no moving the mouse, no clicking, no live signal like "leave now", no distance numbers. Off by default. He knows Hypixel hasn't approved lines in the world.
   - Lines between waypoints aren't needed: Waypointer has them (route lines, off by default).
 - Aim help (slowing or moving the mouse near a waypoint, locking it) is against Hypixel's rules: not in this mod. Offered instead, not decided: keep the etherwarp zoom for half a second when the aim slips off a block, a precision key, a small crosshair while zoomed.
 

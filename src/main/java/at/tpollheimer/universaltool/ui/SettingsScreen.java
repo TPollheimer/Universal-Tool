@@ -153,6 +153,9 @@ public class SettingsScreen extends BaseScreen {
 					Recorder.toggle();
 				}, false)));
 		rows.add(new Row("Your recordings", "They stay on your computer until you share or delete them", new Action(() -> "Open", Recorder::openFolder, false)));
+		section("Cutting line");
+		rows.add(new Row("Show where to aim", "Numbered points at a tree, for spots it knows (one fig on Galatea so far). It only draws. Hypixel's rules don't mention this: use it at your own risk",
+				toggle(() -> cfg.cuttingLine, v -> cfg.cuttingLine = v)));
 
 		section("Accounts");
 		rows.add(new Row("Accounts button", "On the title screen and the server list", toggle(() -> cfg.accountsButtonOnTitle, v -> cfg.accountsButtonOnTitle = v)));

@@ -10,7 +10,8 @@
       "at.tpollheimer.universaltool.gametest.ZoomTest",
       "at.tpollheimer.universaltool.gametest.CursorTest",
       "at.tpollheimer.universaltool.gametest.MemeTest",
-      "at.tpollheimer.universaltool.gametest.RecordTest"
+      "at.tpollheimer.universaltool.gametest.RecordTest",
+      "at.tpollheimer.universaltool.gametest.LineTest"
     ]
   },
   "depends": {

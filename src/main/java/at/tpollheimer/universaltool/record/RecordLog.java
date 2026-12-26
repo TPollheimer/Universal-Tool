@@ -119,11 +119,11 @@ public final class RecordLog implements Closeable {
 		Matcher cut = CUT.matcher(t), got = REWARDS.matcher(t);
 		boolean isCut = cut.find(), isGot = got.find();
 		if (isCut) {
-			gifts++;
 			line('G', ms, "cut," + cut.group(1));
 		}
 		if (isGot) {
 			String number = got.group(1).replace(",", "");
+			gifts++; // not at "cut": Hypixel says that twice
 			rewards += Integer.parseInt(number);
 			line('G', ms, "rewards," + number);
 		}

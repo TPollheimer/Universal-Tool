@@ -60,8 +60,9 @@ class RecordLogTest {
 	@Test
 	void readsTheOwnersFigTreeGift() throws Exception {
 		RecordLog log = new RecordLog(out, "test");
+		log.message(4, "Fig Tree Gift You helped cut 100%", () -> "");
 		log.message(5, "§a§lFig Tree Gift\n§7You helped cut §a100.0% §7and gained §a4 rewards§7! §8(106)", () -> "§6Rewards\n§a+1,200 Foraging XP\n\n§fFig Log x64");
-		assertEquals(List.of("G,5,tree_gift", "G,5,cut,100.0", "G,5,rewards,4", "H,5,Rewards", "H,5,+1 200 Foraging XP", "H,5,Fig Log x64"), lines());
+		assertEquals(List.of("G,4,tree_gift", "G,4,cut,100", "G,5,tree_gift", "G,5,cut,100.0", "G,5,rewards,4", "H,5,Rewards", "H,5,+1 200 Foraging XP", "H,5,Fig Log x64"), lines());
 		assertEquals("0:10: 0 warps. 1 tree gift with 4 rewards", log.summary(10_000));
 	}
 

@@ -1,0 +1,21 @@
+# Where to aim, in which order, for the cutting line (/ut line).
+#
+# spot x y z name    where you stand
+# aim x y z          a point to aim at from there, in order
+#
+# To use other lines, put your own cutting-lines.txt into config/universal-tool and type /ut line reload.
+
+# Hypixel SkyBlock, Galatea: the big fig at waypoints 1 and 2 of the owner's route. From his recording of 2026-12-26.
+spot -544.3 112 47.8 Fig 1, trunk
+aim -542 113.6 47.8
+aim -541 118.4 48.2
+aim -541 121.5 48.3
+aim -540.5 124.4 50
+
+spot -540.5 125 50.5 Fig 1, branches
+aim -540.5 127 49.8
+aim -541.2 127.2 49
+aim -540.3 127.5 47
+aim -538.6 125.6 47
+aim -539.4 125.9 50
+aim -540.9 124 49.9

@@ -32,6 +32,7 @@ import net.minecraft.resources.Identifier;
 import at.tpollheimer.universaltool.accounts.SessionSwitcher;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.line.CuttingLine;
 import at.tpollheimer.universaltool.meme.GemstoneMeme;
 import at.tpollheimer.universaltool.record.Recorder;
 import at.tpollheimer.universaltool.theme.Theme;
@@ -51,7 +52,7 @@ public class UniversalTool implements ClientModInitializer {
 	public static final String NAMESPACE = "universal_tool";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Universal Tool");
 
-	private static BooleanSupplier openKey, recordKey;
+	private static BooleanSupplier openKey, recordKey, lineKey;
 	private static Screen pendingScreen;
 
 	@Override
@@ -65,6 +66,7 @@ public class UniversalTool implements ClientModInitializer {
 
 		openKey = Platform.registerKey(NAMESPACE, "key.universal_tool.open", Platform.UNBOUND);
 		recordKey = Platform.registerKey(NAMESPACE, "key.universal_tool.record", Platform.UNBOUND);
+		lineKey = Platform.registerKey(NAMESPACE, "key.universal_tool.line", Platform.UNBOUND);
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (pendingScreen != null) {
@@ -75,6 +77,7 @@ public class UniversalTool implements ClientModInitializer {
 				if (Platform.screen() == null) Platform.setScreen(new SettingsScreen(null));
 			}
 			while (recordKey.getAsBoolean()) Recorder.toggle();
+			while (lineKey.getAsBoolean()) CuttingLine.toggle();
 			EtherwarpZoom.tick();
 			Recorder.tick();
 			GemstoneMeme.tick();
@@ -98,6 +101,7 @@ public class UniversalTool implements ClientModInitializer {
 		});
 		Platform.registerHud(NAMESPACE, "meme", GemstoneMeme::render);
 		Platform.registerHud(NAMESPACE, "recorder", Recorder::render);
+		Platform.registerHud(NAMESPACE, "cutting_line", CuttingLine::render);
 
 		// Accounts: remember who the launcher started us as, and add an "Accounts" button to the title and server list
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SessionSwitcher.rememberLaunchUser());
@@ -136,6 +140,15 @@ public class UniversalTool implements ClientModInitializer {
 				.then(ClientCommands.literal("settings").executes(ctx -> open(new SettingsScreen(null))))
 				.then(ClientCommands.literal("mouse").executes(ctx -> open(new MouseScreen(null))))
 				.then(ClientCommands.literal("accounts").executes(ctx -> open(new AccountsScreen(null))))
+				.then(ClientCommands.literal("line")
+						.executes(ctx -> {
+							CuttingLine.toggle();
+							return Command.SINGLE_SUCCESS;
+						})
+						.then(ClientCommands.literal("reload").executes(ctx -> {
+							CuttingLine.reload();
+							return Command.SINGLE_SUCCESS;
+						})))
 				.then(ClientCommands.literal("record")
 						.executes(ctx -> {
 							Recorder.toggle();

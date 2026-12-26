@@ -57,6 +57,9 @@ public final class ModConfig {
 
 	/** Azure app (client) ID for Microsoft sign-in; empty = the built-in one. */
 	public String msaClientId = "";
+	/** The cutting line: where to aim at a tree. Off until you turn it on: Hypixel's rules don't mention lines in the world. */
+	public boolean cuttingLine = false;
+
 	/** An "Accounts" button on the title screen and the server list. */
 	public boolean accountsButtonOnTitle = true;
 
