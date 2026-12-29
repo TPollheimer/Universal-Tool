@@ -90,16 +90,23 @@ jobs:
             versions/${{ matrix.mc }}/build/libs/*.jar
             !versions/${{ matrix.mc }}/build/libs/*-sources.jar
 
+      # From RELEASE_NOTES.md, unless you typed your own on GitHub
+      - name: Release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          typed=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" -q '.body // ""' 2>/dev/null) || typed=""
+          bash .github/release-notes.sh "$GITHUB_REF_NAME" "$typed" > "$RUNNER_TEMP/notes.md"
+
       # Pushing a tag such as v1.1.0 publishes a GitHub release with the jars attached
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           name: Universal Tool ${{ github.ref_name }}
-          body: |
-            Download the jar that matches your Minecraft version (26.2 or 26.3) and put it in your mods folder.
-            Needs Fabric Loader and Fabric API.
-            Open it in game with /ut (or bind a key under Controls).
+          # Empty if the release has notes already: then those stay
+          body_path: ${{ runner.temp }}/notes.md
           files: |
             versions/${{ matrix.mc }}/build/libs/*.jar
             !versions/${{ matrix.mc }}/build/libs/*-sources.jar
