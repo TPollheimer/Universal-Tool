@@ -14,6 +14,7 @@ import at.tpollheimer.universaltool.compat.BaseScreen;
 import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.health.LowHealth;
 import at.tpollheimer.universaltool.keep.EarlyStart;
 import at.tpollheimer.universaltool.keep.Keeper;
 import at.tpollheimer.universaltool.meme.GemstoneMeme;
@@ -38,6 +39,7 @@ public class SettingsScreen extends BaseScreen {
 			{"General", "Look, menus, server textures and the mod's files"},
 			{"All mods", "Every mod's settings in one place, and saved for your next modpack"},
 			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
+			{"Low health", "A big warning when your health gets low"},
 			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
 			{"Route recorder", "Find what costs time on a route, and see where to aim"},
 			{"Accounts", "Switching Minecraft accounts"},
@@ -142,6 +144,18 @@ public class SettingsScreen extends BaseScreen {
 		section("Mouse");
 		rows.add(new Row("Your mouse", "DPI stages, polling rate, lighting and button layout, saved on the mouse (only supported mice)",
 				new Action(() -> "Open", () -> Platform.setScreen(new MouseScreen(this)), false)));
+
+		section("Low health");
+		rows.add(new Row("Warn me", "A big \"LOW HEALTH\" above the crosshair", toggle(() -> cfg.lowHealth, v -> cfg.lowHealth = v)));
+		rows.add(new Row("Below", "Percent of your full health. /ut health 40 does the same", new Stepper(
+				() -> cfg.lowHealthPercent + "%", () -> cfg.lowHealthPercent = Math.max(5, cfg.lowHealthPercent - 5),
+				() -> cfg.lowHealthPercent = Math.min(95, cfg.lowHealthPercent + 5))));
+		rows.add(new Row("Red edges", "The top and bottom of the screen glow red", toggle(() -> cfg.lowHealthEdges, v -> cfg.lowHealthEdges = v)));
+		rows.add(new Row("Sound", "One note each time you drop below it, only for you", toggle(() -> cfg.lowHealthSound, v -> cfg.lowHealthSound = v)));
+		rows.add(new Row("Try it", "Shows it for 3 seconds", new Action(() -> "Show", () -> {
+			Platform.setScreen(null);
+			LowHealth.preview();
+		}, false)));
 
 		section("Etherwarp zoom");
 		rows.add(new Row("Zoom in for etherwarp", "Sneak with an AOTE/AOTV with Etherwarp Merger or the Etherwarp Conduit (SkyBlock)",
@@ -294,19 +308,21 @@ public class SettingsScreen extends BaseScreen {
 		int sideW = w < 420 ? 92 : 124;
 		int sx0 = x0 + 6, sx1 = sx0 + sideW;
 		int sy = top + 4;
+		// All topics fit, also in a small window
+		int itemH = Math.max(11, Math.min(SIDE_ITEM_H, (bottom - sy) / PAGES.length - 1)), textY = (itemH - 8) / 2;
 		for (String[] pg : PAGES) {
 			String name = pg[0];
 			boolean sel = name.equals(page);
-			boolean hover = p.hover(sx0, sy, sideW, SIDE_ITEM_H);
-			p.row(sx0, sy, sx1, SIDE_ITEM_H, 0, sel, hover && !sel);
-			if (sel) g.fill(sx0, sy, sx0 + 2, sy + SIDE_ITEM_H - 1, t.accentPrimary | 0xFF000000);
+			boolean hover = p.hover(sx0, sy, sideW, itemH);
+			p.row(sx0, sy, sx1, itemH, 0, sel, hover && !sel);
+			if (sel) g.fill(sx0, sy, sx0 + 2, sy + itemH - 1, t.accentPrimary | 0xFF000000);
 			int count = 0;
 			for (Row r : pages.get(name)) if (r.control != null) count++;
 			String n = String.valueOf(count);
-			g.text(g.clip(name, sideW - 18 - g.width(n)), sx0 + 7, sy + 6, sel ? t.heading : t.textSecondary, t.textShadow);
-			g.text(n, sx1 - 5 - g.width(n), sy + 6, t.textFaint, false);
-			if (!sel) hits.add(sx0, sy, sideW, SIDE_ITEM_H, () -> select(name), null);
-			sy += SIDE_ITEM_H + 1;
+			g.text(g.clip(name, sideW - 18 - g.width(n)), sx0 + 7, sy + textY, sel ? t.heading : t.textSecondary, t.textShadow);
+			g.text(n, sx1 - 5 - g.width(n), sy + textY, t.textFaint, false);
+			if (!sel) hits.add(sx0, sy, sideW, itemH, () -> select(name), null);
+			sy += itemH + 1;
 		}
 		g.fill(sx1 + 5, top, sx1 + 6, bottom, Painter.alpha(t.chipBorder, 0x60));
 

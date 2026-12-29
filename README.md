@@ -27,6 +27,7 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
 | `/ut` | Settings (also bindable to a key under Controls) |
 | `/ut mods [search]` | Search and change every mod's settings (also bindable) |
 | `/ut keep` | Your saved settings |
+| `/ut health [percent]` | Low health warning on or off, or below how many percent |
 | `/ut mouse` | Your mouse's settings |
 | `/ut accounts` | Switch Minecraft accounts |
 | `/ut meme cat` / `glossy` / `dye` / `phoenix` / `dragon` / `daedalus` / `reload` | Try the meme, or reload your meme files |
@@ -91,6 +92,10 @@ Saved accounts live in `config/universal-tool/accounts.dat`, encrypted with a ke
 
 Sign-in uses Prism Launcher's Microsoft app id, since Mojang only lets approved apps sign in to Minecraft. If you get your own app approved, set `msaClientId` in `config/universal-tool/config.json`.
 
+### Low health warning
+
+A big red "LOW HEALTH" with your percentage shows above the crosshair when your health is below 30 %, with one note and red edges at the top and bottom of the screen. It goes away 5 % above the limit, so it doesn't flicker. Settings → Low health: on/off, the percentage, edges, sound, and "Try it". It works on any server and reads the hearts, so extra (golden) hearts don't count. It only shows text and never heals for you. While the drop montage hides other HUDs, it's hidden too.
+
 ### Etherwarp zoom (Hypixel SkyBlock)
 
 Sneak with an Aspect of the End/Void that has the Etherwarp Merger and the view zooms in smoothly; let go and it zooms back out. It only zooms when you aim at a block you could warp to: at least 24 blocks away (adjustable) and at most 61 (etherwarp's reach with Tuned Transmission). Settings → Etherwarp zoom: on/off, distances, how far (default 60 %), how smooth (default 0.10 s) and how fast the mouse turns while zoomed (default 50 %). Only the field of view changes. It stacks with Zoomify and other zoom mods, and stays out of the way while their zoom key is held.
@@ -138,7 +143,7 @@ This moved here from Greenhouse Tool in 1.1.0. The first start copies your setti
 
 ## Staying within Hypixel's rules
 
-Universal Tool never plays for you: no clicks, movement or macros. The settings search only changes what you could change in each mod's own menu; whether a mod or a setting is allowed is up to that mod. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, the tree helper only counts logs and shows text, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+Universal Tool never plays for you: no clicks, movement or macros. The settings search only changes what you could change in each mod's own menu; whether a mod or a setting is allowed is up to that mod. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, the tree helper only counts logs and shows text, the low health warning only shows text and plays a sound, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
 
 ## Building and testing
 

@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.function.BooleanSupplier;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import org.slf4j.Logger;
@@ -32,6 +33,7 @@ import net.minecraft.resources.Identifier;
 import at.tpollheimer.universaltool.accounts.SessionSwitcher;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.health.LowHealth;
 import at.tpollheimer.universaltool.keep.EarlyStart;
 import at.tpollheimer.universaltool.keep.Keeper;
 import at.tpollheimer.universaltool.line.CuttingLine;
@@ -94,6 +96,7 @@ public class UniversalTool implements ClientModInitializer {
 			EtherwarpZoom.tick();
 			Recorder.tick();
 			TreeHelper.tick();
+			LowHealth.tick();
 			GemstoneMeme.tick();
 		});
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -125,6 +128,7 @@ public class UniversalTool implements ClientModInitializer {
 		Platform.registerHud(NAMESPACE, "recorder", Recorder::render);
 		Platform.registerHud(NAMESPACE, "cutting_line", CuttingLine::render);
 		Platform.registerHud(NAMESPACE, "tree", TreeHelper::render);
+		Platform.registerHud(NAMESPACE, "low_health", LowHealth::render);
 
 		// Accounts: remember who the launcher started us as, and add an "Accounts" button to the title and server list
 		ClientLifecycleEvents.CLIENT_STARTED.register(client -> SessionSwitcher.rememberLaunchUser());
@@ -191,6 +195,22 @@ public class UniversalTool implements ClientModInitializer {
 					TreeHelper.toggle();
 					return Command.SINGLE_SUCCESS;
 				}))
+				.then(ClientCommands.literal("health")
+						.executes(ctx -> {
+							ModConfig cfg = ModConfig.get();
+							cfg.lowHealth = !cfg.lowHealth;
+							ModConfig.save();
+							feedback(ctx.getSource(), cfg.lowHealth ? "Low health warning on, below " + cfg.lowHealthPercent + " %." : "Low health warning off.");
+							return Command.SINGLE_SUCCESS;
+						})
+						.then(ClientCommands.argument("percent", IntegerArgumentType.integer(5, 95)).executes(ctx -> {
+							ModConfig cfg = ModConfig.get();
+							cfg.lowHealth = true;
+							cfg.lowHealthPercent = IntegerArgumentType.getInteger(ctx, "percent");
+							ModConfig.save();
+							feedback(ctx.getSource(), "Low health warning on, below " + cfg.lowHealthPercent + " %.");
+							return Command.SINGLE_SUCCESS;
+						})))
 				.then(ClientCommands.literal("record")
 						.executes(ctx -> {
 							Recorder.toggle();

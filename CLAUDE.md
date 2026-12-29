@@ -22,12 +22,13 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.3.1 was released on 2026-12-27.** 1.4.0 is next (search over all mods' settings, settings saver). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.3.1 was released on 2026-12-27.** 1.4.0 is next (search over all mods' settings, settings saver, low health warning). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
 | Settings of all mods (`/ut mods`), new in 1.4.0 | In-game test with the real Zoomify (YACL) and stand-ins for SkyHanni, Odin, SBO, NoFrills and SkyOcean's library, written from their source. **Not tried with the real mods.** Skyblocker and Butcher aren't covered by a test. |
 | Settings saver (`/ut keep`), new in 1.4.0 | Unit tests (Linux, Windows, macOS) and an in-game test of its screens. **Not tried with a real modpack change.** |
+| Low health warning (`/ut health`), new in 1.4.0 | Unit tests and an in-game test. It takes the hearts' share of the maximum; **not confirmed on Hypixel**. |
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
@@ -77,6 +78,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 | `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (its reports), `AimoSettings` / `AimoButtons` (reports to and from bytes), `HidSystem` / `HidDevice` with `LinuxHid`, `WindowsHid`, `MacHid`, `Os`, `MouseFinder` (all mice), `MouseReport` (issue links), `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `record/` | `Recorder` (watches the game), `RecordLog` (writes the file, counts warps; no Minecraft classes), `Waypointer` (reads its route through its public API by name, no dependency) |
+| `health/` | The low health warning: `HealthWatch` (when, no Minecraft classes), `LowHealth` (shows it) |
 | `line/` | The cutting line: `LineFile` (reads the file, no Minecraft classes), `CuttingLine` (draws) |
 | `tree/` | The tree helper: `TreeWatch` (counts, no Minecraft classes), `TreeHelper` (reads the game, shows text) |
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |

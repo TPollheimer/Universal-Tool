@@ -57,6 +57,10 @@ public final class ModConfig {
 
 	/** Azure app (client) ID for Microsoft sign-in; empty = the built-in one. */
 	public String msaClientId = "";
+	/** The big low health warning: below how many percent, with a sound and red edges. */
+	public boolean lowHealth = true;
+	public int lowHealthPercent = 30;
+	public boolean lowHealthSound = true, lowHealthEdges = true;
 	/** The cutting line: where to aim at a tree. Off until you turn it on: Hypixel's rules don't mention lines in the world. */
 	public boolean cuttingLine = false;
 	/** The tree helper: counts the logs of the mangrove or fig you're cutting. Off until you turn it on, for the same reason. */
@@ -164,6 +168,7 @@ public final class ModConfig {
 		etherZoomMinDistance = Math.max(0, Math.min(50, etherZoomMinDistance));
 		etherZoomMaxDistance = Math.max(etherZoomMinDistance + 1, Math.min(61, etherZoomMaxDistance));
 		etherZoomTime = Math.max(0, Math.min(1, etherZoomTime));
+		lowHealthPercent = Math.max(5, Math.min(95, lowHealthPercent));
 		memeChaos = Math.max(1, Math.min(3, memeChaos));
 		memeSpeed = Math.max(0.5, Math.min(4, memeSpeed));
 		memeEndingSpeed = Math.max(0.5, Math.min(4, memeEndingSpeed));

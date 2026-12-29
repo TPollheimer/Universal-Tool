@@ -13,6 +13,7 @@
       "at.tpollheimer.universaltool.gametest.RecordTest",
       "at.tpollheimer.universaltool.gametest.LineTest",
       "at.tpollheimer.universaltool.gametest.TreeTest",
+      "at.tpollheimer.universaltool.gametest.HealthTest",
       "at.tpollheimer.universaltool.mods.ModsTest"
     ]
   },
