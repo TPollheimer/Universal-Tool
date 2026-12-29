@@ -120,6 +120,11 @@ public final class Platform {
 		return new Key(key::consumeClick, () -> key.isUnbound() ? "" : key.getTranslatedKeyMessage().getString());
 	}
 
+	/** A readable name for a key code, as this version's mods store it. */
+	public static String keyName(int code) {
+		return com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(code).getDisplayName().getString();
+	}
+
 	/** True while the chat box is open (the mouse is free, so HUD buttons can be clicked). */
 	public static boolean chatOpen() {
 		return screen() instanceof ChatScreen;

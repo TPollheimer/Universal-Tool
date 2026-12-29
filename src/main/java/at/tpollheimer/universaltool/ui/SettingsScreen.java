@@ -14,7 +14,11 @@ import at.tpollheimer.universaltool.compat.BaseScreen;
 import at.tpollheimer.universaltool.compat.Gfx;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.keep.EarlyStart;
+import at.tpollheimer.universaltool.keep.Keeper;
 import at.tpollheimer.universaltool.meme.GemstoneMeme;
+import at.tpollheimer.universaltool.mods.ModEntry;
+import at.tpollheimer.universaltool.mods.ModList;
 import at.tpollheimer.universaltool.record.Recorder;
 import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
@@ -32,6 +36,7 @@ public class SettingsScreen extends BaseScreen {
 	/** The topics in the sidebar, in order, with the line shown under the topic's title. */
 	private static final String[][] PAGES = {
 			{"General", "Look, menus, server textures and the mod's files"},
+			{"All mods", "Every mod's settings in one place, and saved for your next modpack"},
 			{"Mouse", "Your gaming mouse's settings, saved on the mouse"},
 			{"Etherwarp zoom", "Zoom in while etherwarp is ready"},
 			{"Route recorder", "Find what costs time on a route, and see where to aim"},
@@ -43,6 +48,7 @@ public class SettingsScreen extends BaseScreen {
 	private static final java.util.Map<String, String> PAGE_OF = java.util.Map.ofEntries(
 			java.util.Map.entry("Look", "General"), java.util.Map.entry("Server textures", "General"), java.util.Map.entry("Files", "General"),
 			java.util.Map.entry("Menus", "General"),
+			java.util.Map.entry("Search", "All mods"), java.util.Map.entry("Settings saver", "All mods"),
 			java.util.Map.entry("Cutting line", "Route recorder"), java.util.Map.entry("Tree helper", "Route recorder"),
 			java.util.Map.entry("Drops that start the montage", "Memes"), java.util.Map.entry("How it plays", "Memes"),
 			java.util.Map.entry("Your meme files", "Memes"));
@@ -120,6 +126,18 @@ public class SettingsScreen extends BaseScreen {
 
 		section("Files");
 		rows.add(new Row("Config folder", "Settings, custom themes, mouse backups", new Action(() -> "Open", () -> Platform.openUri(UniversalTool.configDir().toUri().toString()), false)));
+
+		section("Search");
+		rows.add(new Row("Search every mod's settings", "Find a setting by name, see which mod has it and where, and change it. /ut mods does the same",
+				new Action(() -> "Open", () -> Platform.setScreen(new ModsScreen(this, "")), false)));
+		Keeper keeper = EarlyStart.keeper();
+		if (keeper != null) {
+			section("Settings saver");
+			rows.add(new Row("Save my settings", "When you close the game: every mod's settings and your keybinds, in a folder outside the modpack. A new modpack then asks if you want them back",
+					toggle(keeper::on, keeper::setOn)));
+			rows.add(new Row("Saved settings", "Bring some back, or undo that", new Action(() -> "Open", () -> Platform.setScreen(new KeepScreen(this, keeper, null)), false)));
+			rows.add(new Row("Save now", "Without closing the game", new Action(() -> "Save", () -> showToast(keeper.saveNow() != null ? "Saved" : "Not saved"), false)));
+		}
 
 		section("Mouse");
 		rows.add(new Row("Your mouse", "DPI stages, polling rate, lighting and button layout, saved on the mouse (only supported mice)",
@@ -213,6 +231,20 @@ public class SettingsScreen extends BaseScreen {
 		section("Greenhouse");
 		rows.add(new Row("Greenhouse Tool", "Flows, harvest tracker, plant timers and gear check are a separate mod. Opens its download page in your browser",
 				new Action(() -> "Download", () -> Platform.openUri(GREENHOUSE_TOOL), false)));
+	}
+
+	/** Our own settings for the search over all mods. Buttons only open this screen's topics, so they're left out. */
+	public void listInto(ModEntry entry) {
+		for (var topic : pages.entrySet()) {
+			String group = null;
+			for (Row r : topic.getValue()) {
+				if (r.control == null) group = r.label;
+				String path = group == null ? topic.getKey() : topic.getKey() + " > " + group;
+				if (r.control instanceof Toggle tg) entry.settings.add(ModList.toggle(entry, path, r.label, r.help, tg.get, tg.set));
+				else if (r.control instanceof Choice ch) entry.settings.add(ModList.cycle(entry, path, r.label, r.help, ch.value, way -> ch.next.run()));
+				else if (r.control instanceof Stepper st) entry.settings.add(ModList.cycle(entry, path, r.label, r.help, st.value, way -> (way > 0 ? st.plus : st.minus).run()));
+			}
+		}
 	}
 
 	/** Starts a group of settings: under its topic, with a small heading if the topic has more than one group. */

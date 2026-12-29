@@ -12,7 +12,8 @@
       "at.tpollheimer.universaltool.gametest.MemeTest",
       "at.tpollheimer.universaltool.gametest.RecordTest",
       "at.tpollheimer.universaltool.gametest.LineTest",
-      "at.tpollheimer.universaltool.gametest.TreeTest"
+      "at.tpollheimer.universaltool.gametest.TreeTest",
+      "at.tpollheimer.universaltool.mods.ModsTest"
     ]
   },
   "depends": {

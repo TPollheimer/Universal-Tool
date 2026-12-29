@@ -32,6 +32,8 @@ import net.minecraft.resources.Identifier;
 import at.tpollheimer.universaltool.accounts.SessionSwitcher;
 import at.tpollheimer.universaltool.compat.Platform;
 import at.tpollheimer.universaltool.config.ModConfig;
+import at.tpollheimer.universaltool.keep.EarlyStart;
+import at.tpollheimer.universaltool.keep.Keeper;
 import at.tpollheimer.universaltool.line.CuttingLine;
 import at.tpollheimer.universaltool.meme.GemstoneMeme;
 import at.tpollheimer.universaltool.record.Recorder;
@@ -39,6 +41,8 @@ import at.tpollheimer.universaltool.theme.Theme;
 import at.tpollheimer.universaltool.theme.Themes;
 import at.tpollheimer.universaltool.tree.TreeHelper;
 import at.tpollheimer.universaltool.ui.AccountsScreen;
+import at.tpollheimer.universaltool.ui.KeepScreen;
+import at.tpollheimer.universaltool.ui.ModsScreen;
 import at.tpollheimer.universaltool.ui.MouseScreen;
 import at.tpollheimer.universaltool.ui.SettingsScreen;
 import at.tpollheimer.universaltool.zoom.EtherwarpZoom;
@@ -53,8 +57,9 @@ public class UniversalTool implements ClientModInitializer {
 	public static final String NAMESPACE = "universal_tool";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Universal Tool");
 
-	private static BooleanSupplier openKey, recordKey, lineKey, treeKey;
+	private static BooleanSupplier openKey, modsKey, recordKey, lineKey, treeKey;
 	private static Screen pendingScreen;
+	private static boolean askedAboutSettings;
 
 	@Override
 	public void onInitializeClient() {
@@ -66,6 +71,7 @@ public class UniversalTool implements ClientModInitializer {
 		if (!Themes.select(ModConfig.get().theme)) ModConfig.get().theme = Themes.current().id;
 
 		openKey = Platform.registerKey(NAMESPACE, "key.universal_tool.open", Platform.UNBOUND);
+		modsKey = Platform.registerKey(NAMESPACE, "key.universal_tool.mods", Platform.UNBOUND);
 		recordKey = Platform.registerKey(NAMESPACE, "key.universal_tool.record", Platform.UNBOUND);
 		lineKey = Platform.registerKey(NAMESPACE, "key.universal_tool.line", Platform.UNBOUND);
 		treeKey = Platform.registerKey(NAMESPACE, "key.universal_tool.tree", Platform.UNBOUND);
@@ -78,6 +84,10 @@ public class UniversalTool implements ClientModInitializer {
 			while (openKey.getAsBoolean()) {
 				if (Platform.screen() == null) Platform.setScreen(new SettingsScreen(null));
 			}
+			while (modsKey.getAsBoolean()) {
+				if (Platform.screen() == null) Platform.setScreen(new ModsScreen(null, ""));
+			}
+			askAboutSettings();
 			while (recordKey.getAsBoolean()) Recorder.toggle();
 			while (lineKey.getAsBoolean()) CuttingLine.toggle();
 			while (treeKey.getAsBoolean()) TreeHelper.toggle();
@@ -89,6 +99,13 @@ public class UniversalTool implements ClientModInitializer {
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
 			Recorder.stop(null);
 			ModConfig.save();
+		});
+
+		// Save everyone's settings last, when the other mods have written theirs
+		Identifier last = Identifier.fromNamespaceAndPath(MOD_ID, "last");
+		ClientLifecycleEvents.CLIENT_STOPPING.addPhaseOrdering(Event.DEFAULT_PHASE, last);
+		ClientLifecycleEvents.CLIENT_STOPPING.register(last, client -> {
+			if (EarlyStart.keeper() != null) EarlyStart.keeper().stop();
 		});
 
 		// Read messages before any other mod: once one hides a message, no later listener gets it. We never hide any.
@@ -127,6 +144,16 @@ public class UniversalTool implements ClientModInitializer {
 		LOGGER.info("Universal Tool loaded for Minecraft {}, theme {}", Platform.MC_VERSION, Themes.current().id);
 	}
 
+	/** On the title screen, once per start: a new modpack asks if you want your settings back, and a finished restore says so. */
+	private static void askAboutSettings() {
+		if (askedAboutSettings || !(Platform.screen() instanceof TitleScreen title)) return;
+		askedAboutSettings = true;
+		Keeper keeper = EarlyStart.keeper();
+		if (keeper == null) return;
+		String news = keeper.takeNews();
+		if (news != null || keeper.on() && keeper.question() != null) Platform.setScreen(new KeepScreen(title, keeper, news));
+	}
+
 	/** Once: copies your meme files from Greenhouse Tool's config folder. If that fails, the next start tries again. */
 	private static void takeMemeFilesOver() {
 		if (ModConfig.get().importedMemeFiles) return;
@@ -144,6 +171,11 @@ public class UniversalTool implements ClientModInitializer {
 		return ClientCommands.literal(name)
 				.executes(ctx -> open(new SettingsScreen(null)))
 				.then(ClientCommands.literal("settings").executes(ctx -> open(new SettingsScreen(null))))
+				.then(ClientCommands.literal("mods")
+						.executes(ctx -> open(new ModsScreen(null, "")))
+						.then(ClientCommands.argument("search", StringArgumentType.greedyString())
+								.executes(ctx -> open(new ModsScreen(null, StringArgumentType.getString(ctx, "search"))))))
+				.then(ClientCommands.literal("keep").executes(ctx -> EarlyStart.keeper() == null ? 0 : open(new KeepScreen(null, EarlyStart.keeper(), null))))
 				.then(ClientCommands.literal("mouse").executes(ctx -> open(new MouseScreen(null))))
 				.then(ClientCommands.literal("accounts").executes(ctx -> open(new AccountsScreen(null))))
 				.then(ClientCommands.literal("line")

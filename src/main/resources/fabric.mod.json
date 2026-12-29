@@ -3,7 +3,7 @@
   "id": "universal-tool",
   "version": "${version}",
   "name": "Universal Tool",
-  "description": "Client tools for Minecraft 26.x: your gaming mouse's settings in game (DPI, lighting, buttons), an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, server packs that stay loaded, and a gemstone meme.",
+  "description": "Client tools for Minecraft 26.x: every mod's settings in one search and saved for your next modpack, your gaming mouse's settings in game (DPI, lighting, buttons), an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, server packs that stay loaded, and a gemstone meme.",
   "authors": [
     "TPollheimer"
   ],
@@ -17,6 +17,9 @@
   "entrypoints": {
     "client": [
       "at.tpollheimer.universaltool.UniversalTool"
+    ],
+    "preLaunch": [
+      "at.tpollheimer.universaltool.keep.EarlyStart"
     ],
     "waypointer:api": [
       "at.tpollheimer.universaltool.record.Waypointer::ready"
