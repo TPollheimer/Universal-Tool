@@ -65,6 +65,7 @@ public class ModsTest implements FabricClientGameTest {
 			back.run();
 			check(config.title, "undo didn't switch it back");
 			check(price.type("12.5m") != null && config.minimumTitle == 12_500_000, "typed price: " + config.minimumTitle);
+			check(price.value().equals("12,500,000") && price.type(price.value()) == null && price.error == null, "a big number as it's shown: " + price.value() + " " + price.error);
 			check(price.type("80m") == null && price.error != null && config.minimumTitle == 12_500_000, "a price over the maximum was taken");
 			back = place.cycle(1);
 			check(config.place == SkyHanniMod.Place.TOP_RIGHT && place.value().equals("Top right"), "dropdown: " + place.value());

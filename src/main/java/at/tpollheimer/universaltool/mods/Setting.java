@@ -180,7 +180,7 @@ public final class Setting {
 
 	private static String format(double v) {
 		if (Double.isNaN(v)) return "?";
-		if (v == Math.rint(v) && Math.abs(v) < 1e15) return Long.toString((long) v);
+		if (v == Math.rint(v) && Math.abs(v) < 1e15) return Math.abs(v) < 10_000 ? Long.toString((long) v) : String.format(Locale.ROOT, "%,d", (long) v);
 		return new java.math.BigDecimal(v).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
 	}
 
