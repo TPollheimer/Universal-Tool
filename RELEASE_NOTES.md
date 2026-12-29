@@ -1,29 +1,15 @@
-# Universal Tool 1.4.0
+# Universal Tool 1.4.1
 
-## New
+## New in the settings search (`/ut mods`)
 
-**Search every mod's settings: `/ut mods`**
-- Search the settings of your installed mods at once, see where each one is in its mod's own menu, and change it right there
-- Reads SkyHanni, Skyblocker, Odin, SkyOcean, SBO, Butcher, NoFrills (features on/off) and other mods that use YACL or ResourcefulConfig
-- Undo takes back your changes one by one
-- Other mods get a button that opens their menu (needs Mod Menu)
+- **Enhanced Storage**, and any other mod that uses MidnightLib, can be searched and changed
+- **blade-addons** too
+- **NoammAddons** too, but only the "legit" build. The "cheat" build keeps its "Open" button, because its settings can get you banned
+- **Sodium, Waypointer and Catharsis** are listed, with where to find their settings
 
-**Settings saver: `/ut keep`**
-- Saves every mod's settings and your keybinds outside the modpack each time you close the game
-- A new modpack with Universal Tool in it asks if you want them back. Say yes and restart once
-- You can leave out single mods, or undo it
-- Account logins are never saved. Settings can contain API keys, so don't share that folder
+## Fixed
 
-**Low health warning: `/ut health`**
-- A big warning when your health drops below 30 %
-- `/ut health 40` changes the limit. Edges and sound can be turned off
-
-## Good to know
-
-- The settings search is new and has not been tried with every mod yet. If a mod is missing or a change doesn't stay, please report it on GitHub with your latest.log
-- The settings saver has not been tried in the game on Windows and macOS yet
-
-Thanks to [One For All](https://github.com/OFASkyblock/one-for-all) by OFASkyblock (MIT): most of the code that reads the other mods comes from there.
+- Editing a text with colour codes in the settings search lost the codes
 
 ## Install
 

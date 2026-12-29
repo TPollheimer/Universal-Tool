@@ -130,14 +130,14 @@ public class ModsScreen extends BaseScreen {
 
 	private void edit(Setting s) {
 		editing = s;
-		valueBox.setValue(s.value());
+		valueBox.setValue(s.raw());
 		valueBox.visible = true;
 		setFocused(valueBox);
 	}
 
 	private void endEdit(boolean save) {
 		Setting s = editing;
-		if (save && !editText.equals(s.value())) {
+		if (save && !editText.equals(s.raw())) {
 			changed(s, s.type(editText));
 			if (noteBad) return; // still open, to correct it
 		}
@@ -285,7 +285,7 @@ public class ModsScreen extends BaseScreen {
 			}
 			case LINK -> {
 				if (s.mod.hasMenu()) x = chip(p, x, cy, "Open", false, t.accentPrimary, y + 5 >= top && y + 19 <= bottom && editing == null ? () -> openMenu(s) : null);
-				String v = g.clip(s.value(), 80);
+				String v = g.clip(s.value(), s.mod.hasMenu() ? 80 : 220);
 				if (!v.isEmpty()) {
 					x -= g.width(v) + 5;
 					g.text(v, x, cy + 2, t.textSecondary, false);

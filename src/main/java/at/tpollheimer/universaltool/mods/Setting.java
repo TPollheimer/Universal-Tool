@@ -184,6 +184,11 @@ public final class Setting {
 		return new java.math.BigDecimal(v).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
 	}
 
+	/** A text exactly as the mod has it, with its colour codes: what's edited. */
+	public String raw() {
+		return kind == Kind.TEXT ? read(() -> String.valueOf(textGet.get()), "") : value();
+	}
+
 	// ---- Changing it. Each returns how to take it back, or null if nothing changed
 
 	public Runnable toggle() {

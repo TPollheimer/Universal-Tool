@@ -31,6 +31,7 @@ public class ModsTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		context.runOnClient(mc -> Themes.select("glass"));
 		readers(context);
+		moreReaders(context);
 		screen(context);
 		keeper(context);
 	}
@@ -137,6 +138,65 @@ public class ModsTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Since 1.4.1: Enhanced Storage's library, blade-addons and NoammAddons. */
+	private static void moreReaders(ClientGameTestContext context) {
+		context.runOnClient(mc -> {
+			var storage = eu.midnightdust.lib.config.MidnightConfig.Storage.class;
+			try {
+				eu.midnightdust.lib.config.MidnightConfig.register("enhanced_storage", storage);
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError(e);
+			}
+			ModEntry es = read(new MidnightLibAdapter(), "enhanced_storage", "Enhanced Storage");
+			find(es, "Enable overlay").toggle();
+			check(!eu.midnightdust.lib.config.MidnightConfig.Storage.enableOverlay, "Enhanced Storage's switch didn't change");
+			Setting width = find(es, "Page width"), size = find(es, "Text size");
+			check(width.type("12") != null && eu.midnightdust.lib.config.MidnightConfig.Storage.pageWidth == 12, "its number: " + width.value());
+			check(width.type("19") == null, "it took more than the maximum");
+			size.nudge(1);
+			check(size.value().equals("1.1"), "its decimal number after one +: " + size.value());
+			find(es, "Side").cycle(1);
+			check(eu.midnightdust.lib.config.MidnightConfig.Storage.side == eu.midnightdust.lib.config.MidnightConfig.Side.RIGHT, "its choice didn't change");
+			check(find(es, "Layout density").kind == Setting.Kind.LINK, "the layout density can only be changed in its own menu");
+			check(find(es, "Needs another").readOnly && find(es, "Needs another").toggle() == null, "a setting without effect could be changed");
+			es.save();
+			check(eu.midnightdust.lib.config.MidnightConfig.writes == 1, "Enhanced Storage wasn't saved");
+
+			ModEntry ba = read(new BladeAddonsAdapter(), "blade-addons", "blade-addons");
+			find(ba, "Secret spawn timer").toggle();
+			check(blade.addon.utils.config.Config.timer, "blade-addons' switch didn't change");
+			Setting chests = find(ba, "Warning at chest"), prefix = find(ba, "Message prefix");
+			check(chests.path().equals("Dungeons › Croesus") && chests.type("55") != null && blade.addon.utils.config.Config.chests == 55, "its number: " + chests.path() + " " + chests.value());
+			find(ba, "Hiding range").nudge(1);
+			check(blade.addon.utils.config.Config.range == 4, "its decimal number: " + blade.addon.utils.config.Config.range);
+			find(ba, "Display when").cycle(1);
+			check(blade.addon.utils.config.Config.when == blade.addon.utils.config.Config.When.IN_BOSS, "its choice didn't change");
+			check(prefix.value().equals("[BA]") && prefix.raw().equals("§6[BA]"), "a text's colour codes would be lost when it's edited: " + prefix.raw());
+			check(prefix.type("&b[Blade]") != null && blade.addon.utils.config.Config.prefix.equals("§b[Blade]"), "its text: " + blade.addon.utils.config.Config.prefix);
+			check(prefix.type("x".repeat(101)) == null && prefix.raw().equals("&b[Blade]"), "a text that's too long was cut off");
+			check(find(ba, "Archer color").kind == Setting.Kind.LINK, "colours belong in its own menu");
+			ba.save();
+			check(blade.addon.utils.config.Config.manager.saves == 1, "blade-addons wasn't saved");
+
+			ModEntry noamm = read(new NoammAddonsAdapter(), "noammaddons", "NoammAddons");
+			var feature = com.github.noamm9.features.FeatureManager.INSTANCE.feature;
+			find(noamm, "Party Helper").toggle();
+			check(feature.enabled && feature.started == 1, "NoammAddons' feature wasn't started through its own toggle()");
+			Setting delay = find(noamm, "Delay");
+			delay.nudge(1);
+			check(delay.value().equals("0.6") && delay.path().equals("General › Party Helper › Timing"), "its number: " + delay.value() + " in " + delay.path());
+			find(noamm, "Mode").cycle(-1);
+			check(find(noamm, "Mode").value().equals("Title"), "its choice: " + find(noamm, "Mode").value());
+			check(noamm.settings.stream().noneMatch(s -> s.title().equals("Hidden One")), "a setting it hides is listed");
+			noamm.save();
+			check(com.github.noamm9.config.ConfigManager.INSTANCE.saves == 1, "NoammAddons wasn't saved");
+			com.github.noamm9.NoammAddons.isCheat = true;
+			ModEntry cheat = read(new NoammAddonsAdapter(), "noammaddons", "NoammAddons");
+			check(cheat.settings.size() == 1 && cheat.settings.getFirst().kind == Setting.Kind.LINK, "the cheat build's settings can be changed");
+			com.github.noamm9.NoammAddons.isCheat = false;
+		});
+	}
+
 	private static void screen(ClientGameTestContext context) {
 		ModsScreen screen = context.computeOnClient(mc -> new ModsScreen(null, ""));
 		context.setScreen(() -> screen);
@@ -147,6 +207,10 @@ public class ModsTest implements FabricClientGameTest {
 				m.setOpener((parent, query) -> { });
 				screen.modsForTest().add(m);
 			}
+			ModEntry sodium = new ModEntry("sodium", "Sodium");
+			sodium.settings.add(ModList.elsewhere(sodium, "Esc → Options → Video Settings"));
+			screen.modsForTest().add(sodium);
+			screen.modsForTest().add(read(new BladeAddonsAdapter(), "blade-addons", "blade-addons"));
 			screen.showForTest(null, "");
 			return ModConfig.get().centerCursor;
 		});
@@ -156,6 +220,12 @@ public class ModsTest implements FabricClientGameTest {
 		context.runOnClient(mc -> screen.showForTest(null, "title"));
 		context.waitTicks(2);
 		context.takeScreenshot("mods-search");
+		context.runOnClient(mc -> screen.showForTest("sodium", ""));
+		context.waitTicks(2);
+		context.takeScreenshot("mods-elsewhere");
+		context.runOnClient(mc -> screen.showForTest("blade-addons", ""));
+		context.waitTicks(2);
+		context.takeScreenshot("mods-blade");
 		// Typed on the keyboard: the text has to reach the search box
 		context.runOnClient(mc -> screen.showForTest(null, ""));
 		context.getInput().typeChars("cursor middle");

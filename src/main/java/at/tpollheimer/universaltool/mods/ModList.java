@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -25,10 +26,16 @@ public final class ModList {
 	static final Logger LOG = LoggerFactory.getLogger("Universal Tool");
 	/** Most specific first. */
 	private static final List<Adapter> READERS = List.of(new MoulConfigAdapter(), new SboAdapter(), new ButcherAdapter(), new OdinAdapter(),
-			new NoFrillsAdapter(), new ResourcefulConfigAdapter(), new YaclAdapter());
+			new NoFrillsAdapter(), new NoammAddonsAdapter(), new BladeAddonsAdapter(), new MidnightLibAdapter(), new ResourcefulConfigAdapter(), new YaclAdapter());
 	/** Libraries whose menu is a demo or only for developers. */
 	private static final Set<String> LIBRARIES = Set.of("yet_another_config_lib_v3", "resourcefulconfig", "resourcefulconfigkt", "resourcefullib",
 			"moulconfig", "owo", "owo-lib", "cloth-config", "midnightlib", "fabric-api", "modmenu-badges-lib");
+
+	/** Mods with settings but without a menu that can be opened from here: where to find it. */
+	private static final Map<String, String> ELSEWHERE = Map.of(
+			"sodium", "Esc → Options → Video Settings",
+			"waypointer", "Type /wp",
+			"catharsis", "Esc → Options → Resource Packs");
 
 	private ModList() {
 	}
@@ -66,7 +73,12 @@ public final class ModList {
 		entry.setSaver(null);
 		entry.setOpener(ModMenuBridge.plainOpener(entry.id));
 		if (entry.hasMenu()) entry.settings.add(Setting.link(entry, entry.name + " settings", entry.problem != null ? entry.problem : "Its settings can't be read one by one, only opened", "", () -> ""));
+		else if (ELSEWHERE.containsKey(entry.id)) entry.settings.add(elsewhere(entry, ELSEWHERE.get(entry.id)));
 		return entry;
+	}
+
+	static Setting elsewhere(ModEntry entry, String where) {
+		return Setting.link(entry, entry.name + " settings", "Not in here. " + where, "", () -> where);
 	}
 
 	/** Our own settings, from the settings screen. */

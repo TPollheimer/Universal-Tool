@@ -22,11 +22,11 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.3.1 was released on 2026-12-27.** 1.4.0 is next (search over all mods' settings, settings saver, low health warning). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.4.0 was released on 2026-12-29** (search over all mods' settings, settings saver, low health warning). 1.4.1 is next (more readers). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
-| Settings of all mods (`/ut mods`), new in 1.4.0 | In-game test with the real Zoomify (YACL) and stand-ins for SkyHanni, Odin, SBO, NoFrills and SkyOcean's library, written from their source. **Not tried with the real mods.** Skyblocker and Butcher aren't covered by a test. |
+| Settings of all mods (`/ut mods`), new in 1.4.0 | In-game test with the real Zoomify (YACL) and stand-ins for SkyHanni, Odin, SBO, NoFrills and SkyOcean's library, written from their source. On the owner's 26.2 pack all of these read their real mods (2026-12-29: 6379 settings of 26 mods, Skyblocker and Butcher too). **Changing and saving in the real mods isn't confirmed.** The 1.4.1 readers (MidnightLib, blade-addons, NoammAddons) only know stand-ins so far. |
 | Settings saver (`/ut keep`), new in 1.4.0 | Unit tests (Linux, Windows, macOS) and an in-game test of its screens. **Not tried with a real modpack change.** |
 | Low health warning (`/ut health`), new in 1.4.0 | Unit tests and an in-game test. It takes the hearts' share of the maximum; **not confirmed on Hypixel**. |
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
@@ -92,6 +92,9 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - Odin's `saveConfigurations` is gone in its current source, so we save each of `ModuleManager.configs`. One For All (559a939) didn't have that yet.
 - **SBO warns about bans before it turns some settings on (`warning`, `risk`).** Those stay "Open" here. Check for the same in every mod you add.
 - Buttons of other mods aren't pressed from here: they can reset or delete things.
+- **NoammAddons:** its "cheat" build plays for you. The reader checks `NoammAddons.isCheat` and gives that build only an "Open" button: keep it that way. The owner uses the "legit" build since 2026-12-29. (`AutoSessionIdStealer` in its source is a joke: it only shows a picture.)
+- Enhanced Storage's `layoutDensity` changes other settings through its own menu, so it stays "Open". blade-addons is read from its menu's widgets, built but never shown.
+- `ModList.ELSEWHERE`: mods without a menu to open, with where their settings are.
 - NoFrills' menu widgets don't say which setting they change, so only its features can be switched.
 - The stand-ins in `src/gametest/java` (`at/hannibal2`, `com/odtheking`, `net/sbo`, `nofrills`, `com/teamresourceful`) have the real names, because the readers look classes up by name.
 
