@@ -22,10 +22,12 @@ README.md describes the features for players. This file is what you need to work
 
 ## State
 
-**1.3.0 was released on 2026-12-26.** 1.3.1 is next (lines for all his figs, his way at the first one, "next tree" instead of "you can leave"). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
+**1.3.1 was released on 2026-12-27.** 1.4.0 is next (search over all mods' settings, settings saver). Since 2026-12-25 everything is on `main` (the owner agreed), and **releases are made from `main`**: GitHub picks it by default. Work on another branch has to be merged into `main` before a release. A release only gets jars when its tag is new: delete the old tag too before making it again.
 
 | Feature | Checked how |
 |---|---|
+| Settings of all mods (`/ut mods`), new in 1.4.0 | In-game test with the real Zoomify (YACL) and stand-ins for SkyHanni, Odin, SBO, NoFrills and SkyOcean's library, written from their source. **Not tried with the real mods.** Skyblocker and Butcher aren't covered by a test. |
+| Settings saver (`/ut keep`), new in 1.4.0 | Unit tests (Linux, Windows, macOS) and an in-game test of its screens. **Not tried with a real modpack change.** |
 | Mouse settings, ROCCAT Kone Aimo Remastered (`1e7d:2e2c`), Linux | Byte tests and a fake device. On the owner's real mouse: reading and the backup work. **Writing to a real mouse has not been confirmed.** |
 | Mouse settings on Windows and macOS | **Untested with a mouse**, and the screen says so. CI runs the system calls there (listing devices, opening one that's gone). |
 | Etherwarp zoom, works together with Zoomify | In-game test with the real Zoomify. Not confirmed on Hypixel. |
@@ -70,6 +72,8 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 |---|---|
 | `UniversalTool` | Start, commands, key, tick |
 | `config/ModConfig`, `util/Migration` | Settings, and taking them over from Greenhouse Tool once |
+| `mods/`, `ui/ModsScreen` | The search over all mods: `ModList` (finds and searches), `Setting`, `ModEntry`, one `*Adapter` per kind of mod, `Reflect` |
+| `keep/`, `ui/KeepScreen` | The settings saver: `EarlyStart` (pre-launch), `Keeper` (decides), `SettingsStore` (zips), `KeepState` (`keep.json`). No Minecraft classes |
 | `mouse/` | `MouseService` (one worker thread, states), `MouseDriver` / `MouseCaps` / `MouseProfile` (the general interface), `MouseDrivers` (the list of drivers), `AimoDriver` (the Kone Aimo behind it), `KoneAimo` (its reports), `AimoSettings` / `AimoButtons` (reports to and from bytes), `HidSystem` / `HidDevice` with `LinuxHid`, `WindowsHid`, `MacHid`, `Os`, `MouseFinder` (all mice), `MouseReport` (issue links), `FakeAimo` (tests) |
 | `zoom/` | `EtherwarpZoom`, and `ZoomMath` (no Minecraft classes, so unit tests can load it) |
 | `record/` | `Recorder` (watches the game), `RecordLog` (writes the file, counts warps; no Minecraft classes), `Waypointer` (reads its route through its public API by name, no dependency) |
@@ -78,6 +82,23 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 | `util/CursorCenter` | Holds mouse movement off for 2 frames, at most 50 ms |
 | `meme/`, `mixin/HudMixin` | `GemstoneMeme` (triggers, drawing), `DropText` (reads drop messages), `FrameClip` (your own clips); `HudMixin` hides the HUD during the montage |
 | `packs/`, `accounts/`, `theme/`, `ui/` | Server packs, accounts, themes, screens |
+
+### Settings of all mods
+
+- The owner asked for it on 2026-12-29 after seeing One For All (MIT). Its readers are copied almost unchanged (commit in the first line of each file), so its fixes can be taken over. Its big menu, tracker and sharing are left out on purpose: keep it small.
+- Everything goes through reflection, never a compile-time link. A reader that throws only costs that one mod.
+- Odin's `saveConfigurations` is gone in its current source, so we save each of `ModuleManager.configs`. One For All (559a939) didn't have that yet.
+- **SBO warns about bans before it turns some settings on (`warning`, `risk`).** Those stay "Open" here. Check for the same in every mod you add.
+- Buttons of other mods aren't pressed from here: they can reset or delete things.
+- NoFrills' menu widgets don't say which setting they change, so only its features can be switched.
+- The stand-ins in `src/gametest/java` (`at/hannibal2`, `com/odtheking`, `net/sbo`, `nofrills`, `com/teamresourceful`) have the real names, because the readers look classes up by name.
+
+### Settings saver
+
+- Mods keep settings in memory and write them when the game closes, so a copy can only be put back in `preLaunch`. Mods that read their file in a mixin plugin (Sodium's mixin options) are even earlier: those take one more start.
+- While the question is open nothing is saved, or the new pack's settings would push his out.
+- "Changed" means two or more mods' files differ from the last clean end, not counting files written within a minute of it. After a crash it doesn't ask.
+- Never copied: names with account, token, session, credential, password; `keep.json`; repos and caches; `fabric_loader_dependencies.json` (would break a newer pack).
 
 ### Memes
 

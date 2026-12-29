@@ -104,7 +104,8 @@ public class ModsTest implements FabricClientGameTest {
 			check(Configurations.INSTANCE.config.saves == 1, "SkyOcean wasn't saved");
 
 			List<Setting> hits = ModList.search(mods, "title drop");
-			check(!hits.isEmpty() && hits.getFirst().title().equals("Pet drop title"), "best hit: " + (hits.isEmpty() ? "none" : hits.getFirst().title()));
+			List<String> best = hits.stream().limit(2).map(Setting::title).sorted().toList();
+			check(best.equals(List.of("Dropped Title", "Pet drop title")), "the names with both words come first, not " + best);
 			check(ModList.search(mods, "skyhanni price").getFirst() == price, "a mod's name and a setting's name together find nothing");
 			check(ModList.search(mods, "xyzzy").isEmpty(), "found something for nonsense");
 			// Back to how they were, for the pictures

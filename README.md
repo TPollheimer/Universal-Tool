@@ -5,7 +5,7 @@
   <sub>Picture: <a href="https://commons.wikimedia.org/wiki/File:Observable_universe_pbudassi.png">Observable universe</a> by Pablo Carlos Budassi, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></sub>
 </p>
 
-Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game mode: your gaming mouse's settings in game, an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, server packs that stay loaded, and a gemstone meme.
+Client tools for Minecraft 26.2 and 26.3 (Fabric) that aren't tied to one game mode: every mod's settings in one search and saved for your next modpack, your gaming mouse's settings in game, an account switcher, an etherwarp zoom for Hypixel SkyBlock, menus that open with the cursor in the middle, server packs that stay loaded, and a gemstone meme.
 
 Split off from [Greenhouse Tool](https://github.com/TPollheimer/Greenhouse-Tool) (its 1.20.0). The first start takes your saved accounts, mouse backups, themes and these settings over from it.
 
@@ -25,12 +25,38 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
 | Command | What it does |
 |---|---|
 | `/ut` | Settings (also bindable to a key under Controls) |
+| `/ut mods [search]` | Search and change every mod's settings (also bindable) |
+| `/ut keep` | Your saved settings |
 | `/ut mouse` | Your mouse's settings |
 | `/ut accounts` | Switch Minecraft accounts |
 | `/ut meme cat` / `glossy` / `dye` / `phoenix` / `dragon` / `daedalus` / `reload` | Try the meme, or reload your meme files |
 | `/ut theme [id]` | List or pick a theme |
 
 `/universaltool` works the same as `/ut`.
+
+### Every mod's settings in one search
+
+`/ut mods` lists the settings of your installed mods. Type to search all of them at once, or pick a mod on the left. Each hit shows which mod it's from and where it is in that mod's own menu, and you can change it right there: switches, choices (right-click: the one before), numbers (click one to type, `1.5m` works too) and text. **Undo** takes back your changes one by one.
+
+- Read setting by setting: SkyHanni, Skyblocker, Odin, SkyOcean, SBO, Butcher, NoFrills (its features on and off) and other mods that use YACL or ResourcefulConfig.
+- **Open** and **Menu** open the mod's own menu, for colours, keys, lists, buttons and HUD positions. Settings that SBO shows a warning for can only be changed there, so you don't miss the warning.
+- Mods it can't read are listed with a button that opens their menu. For those and for most YACL mods you need [Mod Menu](https://modrinth.com/mod/modmenu).
+- It reads other mods from the inside, so an update of one of them can break it for that mod. The mod is then marked and the others keep working.
+
+### Settings saver: keep your settings in a new modpack
+
+When you close the game, a copy of every mod's settings and your keybinds is saved **outside** the modpack: `~/.local/share/universal-tool/settings` on Linux, `%APPDATA%\universal-tool\settings` on Windows, `~/Library/Application Support/universal-tool/settings` on macOS. The last 8 copies of each instance are kept.
+
+1. Install the new modpack and put Universal Tool into it.
+2. Start the game. It notices that the pack is new and asks if you want your settings back. You can leave out single mods.
+3. Close the game and start it again. That's when they come back, because running mods would write their own settings over them.
+
+- It also asks after an update of the same instance, when the settings of two or more mods were changed while the game was closed.
+- Until you answer, nothing is changed and nothing is saved.
+- What was there before is saved first: `/ut keep` → **Undo**.
+- Newer mod versions get your older files and have to read them, as with any update. If a mod can't, leave it out.
+- Account logins (this mod's and other account switchers'), downloaded data and files over 4 MB are never copied. Settings can contain API keys, so **don't share that folder**. Nothing is sent anywhere.
+- Tested on Linux. The file code is also tested on Windows and macOS, but nobody has tried it in the game there yet.
 
 ### Mouse settings
 
@@ -112,7 +138,7 @@ This moved here from Greenhouse Tool in 1.1.0. The first start copies your setti
 
 ## Staying within Hypixel's rules
 
-Universal Tool never plays for you: no clicks, movement or macros. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, the tree helper only counts logs and shows text, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
+Universal Tool never plays for you: no clicks, movement or macros. The settings search only changes what you could change in each mod's own menu; whether a mod or a setting is allowed is up to that mod. Mouse buttons get one action each. The etherwarp zoom only changes your field of view, the route recorder only writes down what happens, the cutting line only draws, the tree helper only counts logs and shows text, and the memes only draw on your screen and play sounds. With "keep server packs loaded", the mod sends the same three replies Minecraft itself sends once per pack.
 
 ## Building and testing
 
@@ -127,6 +153,7 @@ Shared code lives in `src/`; everything that depends on the Minecraft version is
 
 ## Credits
 
+- Reading other mods' settings: [One For All](https://github.com/OFASkyblock/one-for-all) by OFASkyblock (MIT, [license](src/main/resources/licenses/one-for-all-MIT.txt)). Its readers for SkyHanni, Skyblocker/YACL, Odin, SkyOcean, SBO and Butcher are in this mod, slightly changed. If you want more (one switch per feature, conflicts between mods, sharing setups), use One For All itself.
 - ROCCAT Kone Aimo protocol: [roccat-kone-aimo-linux](https://github.com/phiph-s/roccat-kone-aimo-linux) (GPL-3.0, phiph-s), which credits libratbag PR #1883 and OpenRGB. Names of the actions only Swarm can set: [libratbag](https://github.com/libratbag/libratbag) (MIT).
 - How to reach mice on Windows and macOS: read in [hidapi](https://github.com/libusb/hidapi) (GPL-3.0 / BSD, among others). The mod has its own code and doesn't include hidapi.
 - Account sign-in: Prism Launcher's Microsoft app id and device-code flow.

@@ -22,6 +22,8 @@ final class ModMenuBridge {
 		if (factories != null) return factories;
 		Map<String, Function<Screen, Screen>> found = new HashMap<>();
 		Map<String, Function<Screen, Screen>> provided = new HashMap<>();
+		// Without Mod Menu none of these entrypoints can be loaded
+		if (!FabricLoader.getInstance().isModLoaded("modmenu")) return factories = found;
 		try {
 			for (EntrypointContainer<Object> container : FabricLoader.getInstance().getEntrypointContainers("modmenu", Object.class)) {
 				String modId = container.getProvider().getMetadata().getId();
