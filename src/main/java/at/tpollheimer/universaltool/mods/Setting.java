@@ -142,6 +142,10 @@ public final class Setting {
 		return search;
 	}
 
+	WordSearch.Doc doc() {
+		return new WordSearch.Doc(title(), mod.name + " " + path(), placeholder ? "" : description);
+	}
+
 	/** How well it fits, lower is better, or -1 if a word is missing. Words count in the name first, then its place, then the description. */
 	int rank(String query, String[] words) {
 		String all = search();

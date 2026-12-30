@@ -39,6 +39,8 @@ Plus Fabric API and Java 25. No other mods needed. If you also use Greenhouse To
 
 `/ut mods` lists the settings of your installed mods. Type to search all of them at once, or pick a mod on the left. Each hit shows which mod it's from and where it is in that mod's own menu, and you can change it right there: switches, choices (right-click: the one before), numbers (click one to type, `1.5m` works too) and text. **Undo** takes back your changes one by one.
 
+You don't have to know the name. Say what it should do, like `stop me from dropping important items`: filler words are skipped, similar words count too (health, hp, heart), typos are forgiven, and some German works. It compares words with the mods' own descriptions, on your computer. A setting without a description can only be found by its name.
+
 - Read setting by setting: SkyHanni, Skyblocker, Odin, SkyOcean, SBO, Butcher, NoFrills (its features on and off), NoammAddons (only the "legit" build), blade-addons, Enhanced Storage and other mods that use YACL, ResourcefulConfig or MidnightLib.
 - **Open** and **Menu** open the mod's own menu, for colours, keys, lists, buttons and HUD positions. Settings that SBO shows a warning for can only be changed there, so you don't miss the warning.
 - Mods it can't read are listed with a button that opens their menu. For those and for most YACL mods you need [Mod Menu](https://modrinth.com/mod/modmenu). Sodium, Waypointer and Catharsis are listed with where to find their settings.

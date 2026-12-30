@@ -27,13 +27,17 @@ import at.tpollheimer.universaltool.theme.Theme;
 public class ModsScreen extends BaseScreen {
 	private static final int ROW_H = 25, HEADING_H = 17, SIDE_H = 15;
 
-	/** A heading (setting == null) or a setting. */
-	private record Line(String heading, Setting setting) {
+	/** A heading (setting == null) or a setting; {@code meant}: found by its meaning, not by its words. */
+	private record Line(String heading, Setting setting, boolean meant) {
+		Line(String heading, Setting setting) {
+			this(heading, setting, false);
+		}
 	}
 
 	private final Screen parent;
 	private final Hits hits = new Hits(), rightHits = new Hits();
 	private List<ModEntry> mods;
+	private ModList.Meaning meaning;
 	/** The mod picked on the left; null: all. Remembered by id, because the mods are read again. */
 	private String picked;
 	private String query;
@@ -59,9 +63,10 @@ public class ModsScreen extends BaseScreen {
 	protected void init() {
 		super.init();
 		if (mods == null) mods = ModList.read(this);
+		if (meaning == null) meaning = new ModList.Meaning(mods);
 		searchBox = new EditBox(font, 0, 0, 200, 14, Component.literal("Search"));
 		searchBox.setMaxLength(80);
-		searchBox.setHint(Component.literal("Search all mods, e.g. drop title"));
+		searchBox.setHint(Component.literal("Search a name, or say what it should do"));
 		searchBox.setValue(query);
 		searchBox.setResponder(text -> {
 			if (text.equals(query)) return;
@@ -86,9 +91,18 @@ public class ModsScreen extends BaseScreen {
 		Map<ModEntry, Integer> n = new LinkedHashMap<>();
 		boolean searching = !query.isBlank();
 		if (searching) {
-			for (Setting s : ModList.search(mods, query)) {
+			List<Setting> exact = ModList.search(mods, query);
+			for (Setting s : exact) {
 				n.merge(s.mod, 1, Integer::sum);
 				if (picked == null || s.mod.id.equals(picked)) out.add(new Line(null, s));
+			}
+			boolean first = true;
+			for (Setting s : meaning.search(query, exact)) {
+				n.merge(s.mod, 1, Integer::sum);
+				if (picked != null && !s.mod.id.equals(picked)) continue;
+				if (first) out.add(new Line(out.isEmpty() ? "Closest to what you typed" : "Similar", null));
+				first = false;
+				out.add(new Line(null, s, true));
 			}
 		} else {
 			String path = null;
@@ -170,6 +184,7 @@ public class ModsScreen extends BaseScreen {
 			readAgain = false;
 			undo.clear();
 			mods = ModList.read(this);
+			meaning = new ModList.Meaning(mods);
 			list();
 		}
 		hits.begin();
@@ -226,7 +241,7 @@ public class ModsScreen extends BaseScreen {
 		Theme t = p.t;
 		if (lines.isEmpty()) {
 			int total = mods.stream().mapToInt(m -> m.settings.size()).sum();
-			String text = !query.isBlank() ? "Nothing found" + (picked != null ? " in this mod. Click \"All mods\" to search everywhere." : ". Try one word, or a different one.")
+			String text = !query.isBlank() ? "Nothing found" + (picked != null ? " in this mod. Click \"All mods\" to search everywhere." : ". Say it in other words, or try just one.")
 					: "Type to search " + total + " settings of " + mods.size() + " mods, or pick a mod on the left.";
 			int y = top + 8;
 			for (FormattedCharSequence line : g.wrap(text, x1 - x0 - 12)) {
@@ -248,7 +263,7 @@ public class ModsScreen extends BaseScreen {
 				if (l.setting == null) {
 					p.label(g.clip(l.heading, x1 - x0 - 6), x0 + 2, y + 5);
 					g.fill(x0, y + 15, x1, y + 16, Painter.alpha(t.accentPrimary, 0x70));
-				} else drawSetting(p, l.setting, x0, x1, y, i, top, bottom);
+				} else drawSetting(p, l.setting, l.meant, x0, x1, y, i, top, bottom);
 			}
 			if (l.setting != null) i++;
 			y += h;
@@ -257,7 +272,7 @@ public class ModsScreen extends BaseScreen {
 		p.scrollbar(x1 + 3, top, bottom, scroll, max);
 	}
 
-	private void drawSetting(Painter p, Setting s, int x0, int x1, int y, int index, int top, int bottom) {
+	private void drawSetting(Painter p, Setting s, boolean meant, int x0, int x1, int y, int index, int top, int bottom) {
 		Gfx g = p.g;
 		Theme t = p.t;
 		int hy = Math.max(y, top), hh = Math.min(y + ROW_H, bottom) - hy;
@@ -296,7 +311,8 @@ public class ModsScreen extends BaseScreen {
 		int textW = x - x0 - 12;
 		g.text(g.clip(s.title(), textW), x0 + 6, y + 4, s.readOnly ? t.textFaint : t.heading, t.textShadow);
 		String path = s.path();
-		String below = query.isBlank() ? s.description.replace('\n', ' ') : s.mod.name + (path.isEmpty() ? "" : " › " + path);
+		// Found by its meaning: the description says why
+		String below = meant && !s.description.isEmpty() ? s.mod.name + ": " + s.description.replace('\n', ' ') : query.isBlank() ? s.description.replace('\n', ' ') : s.mod.name + (path.isEmpty() ? "" : " › " + path);
 		g.text(g.clip(below, textW), x0 + 6, y + 14, s.error != null ? t.bad : t.textFaint, false);
 	}
 
@@ -404,6 +420,7 @@ public class ModsScreen extends BaseScreen {
 	}
 
 	public void showForTest(String mod, String search) {
+		meaning = new ModList.Meaning(mods);
 		picked = mod;
 		searchBox.setValue(search);
 		scroll = 0;

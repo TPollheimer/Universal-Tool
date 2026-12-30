@@ -1,11 +1,16 @@
 package at.tpollheimer.universaltool.mods;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,6 +121,44 @@ public final class ModList {
 		// Sorting keeps the mods' order within a rank
 		hits.sort(Comparator.comparingInt(Hit::rank));
 		return hits.stream().map(Hit::setting).toList();
+	}
+
+	/** The search by meaning: "warn me when my health is low". For what {@link #search} doesn't find by its exact words. */
+	public static final class Meaning {
+		private static final int MOST = 100;
+		private static List<String> similar;
+		private final List<Setting> settings = new ArrayList<>();
+		/** Built beside the game: it takes a moment for thousands of settings. */
+		private final CompletableFuture<WordSearch> words;
+
+		public Meaning(List<ModEntry> mods) {
+			List<WordSearch.Doc> docs = new ArrayList<>();
+			for (ModEntry mod : mods) {
+				for (Setting s : mod.settings) {
+					settings.add(s);
+					docs.add(s.doc());
+				}
+			}
+			words = CompletableFuture.supplyAsync(() -> new WordSearch(docs, similarWords()));
+		}
+
+		/** Best first, without the ones in {@code found}. */
+		public List<Setting> search(String query, List<Setting> found) {
+			Set<Setting> known = new HashSet<>(found);
+			return words.join().search(query, MOST).stream().map(h -> settings.get(h.doc())).filter(s -> !known.contains(s)).toList();
+		}
+
+		private static synchronized List<String> similarWords() {
+			if (similar == null) {
+				try (InputStream in = ModList.class.getResourceAsStream("/assets/universal-tool/search-words.txt")) {
+					similar = in == null ? List.of() : new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+				} catch (IOException e) {
+					LOG.warn("Couldn't read the similar words", e);
+					similar = List.of();
+				}
+			}
+			return similar;
+		}
 	}
 
 	static void setScreen(Screen screen) {

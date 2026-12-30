@@ -2,6 +2,7 @@
 
 ## New in the settings search (`/ut mods`)
 
+- **Search by what a setting does**, not only by its name: "warn me when my health is low". It knows similar words, forgives typos and understands some German. It all runs on your computer
 - **Enhanced Storage**, and any other mod that uses MidnightLib, can be searched and changed
 - **blade-addons** too
 - **NoammAddons** too, but only the "legit" build. The "cheat" build keeps its "Open" button, because its settings can get you banned

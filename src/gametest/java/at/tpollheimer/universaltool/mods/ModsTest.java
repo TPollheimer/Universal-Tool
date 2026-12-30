@@ -220,6 +220,14 @@ public class ModsTest implements FabricClientGameTest {
 		context.runOnClient(mc -> screen.showForTest(null, "title"));
 		context.waitTicks(2);
 		context.takeScreenshot("mods-search");
+		// By what it does, with a typo and not one word of its name
+		context.runOnClient(mc -> screen.showForTest(null, "tell me when a costly item is piked up"));
+		context.waitTicks(2);
+		context.takeScreenshot("mods-meaning");
+		context.runOnClient(mc -> {
+			String best = screen.shownForTest().isEmpty() ? "nothing" : screen.shownForTest().getFirst().title();
+			check(best.equals("Title Warning") || best.equals("Title Price"), "the search by meaning found " + best);
+		});
 		context.runOnClient(mc -> screen.showForTest("sodium", ""));
 		context.waitTicks(2);
 		context.takeScreenshot("mods-elsewhere");

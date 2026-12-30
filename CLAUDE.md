@@ -95,6 +95,7 @@ Known about the Turtle Beach **Kone II Air** (model MWBB0009), dongle `10f5:5007
 - **NoammAddons:** its "cheat" build plays for you. The reader checks `NoammAddons.isCheat` and gives that build only an "Open" button: keep it that way. The owner uses the "legit" build since 2026-12-29. (`AutoSessionIdStealer` in its source is a joke: it only shows a picture.)
 - Enhanced Storage's `layoutDensity` changes other settings through its own menu, so it stays "Open". blade-addons is read from its menu's widgets, built but never shown.
 - `ModList.ELSEWHERE`: mods without a menu to open, with where their settings are.
+- **Search by meaning** (`WordSearch`, no Minecraft classes; asked for on 2026-12-30): exact hits come first, then "Similar". Similar words are in `search-words.txt`, one group a line. Checked with 44 player-like questions against 5595 names and descriptions taken from the mods' sources: 40 have the right setting in the first 5 (22 of 24 for those not used while tuning), the exact search finds 1. His example "new chat line, jumps back down" has no such setting in any mod it can read.
 - NoFrills' menu widgets don't say which setting they change, so only its features can be switched.
 - The stand-ins in `src/gametest/java` (`at/hannibal2`, `com/odtheking`, `net/sbo`, `nofrills`, `com/teamresourceful`) have the real names, because the readers look classes up by name.
 

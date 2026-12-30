@@ -1,0 +1,74 @@
+# Words that mean about the same, for the search over all mods' settings (/ut mods). One group a line. The last ones are German.
+health hp life heart leben herz herzen
+hide remove disable invisible disappear gone ausblenden verstecken weg entfernen
+show display render visible see anzeigen zeigen sehen
+warn warning alert notify notification title popup remind reminder announce warnung warnen meldung erinnern
+sound noise audio volume ton sounds geräusch lautstärke
+mute silent quiet stumm leise
+message chat nachricht
+line row zeile
+scroll jump scrollen springt springen
+bottom down below lower unten runter
+top up above upper oben hoch
+size scale big large huge bigger larger small tiny smaller groß größe größer klein kleiner
+fast speed quick faster schnell schneller geschwindigkeit
+slow delay lag langsam verzögerung
+time timer countdown cooldown duration clock zeit uhr
+money coin price cost value worth profit geld preis münzen wert gewinn
+death die dead kill tot tod sterben
+item gegenstand
+drop loot reward beute
+rare rng selten seltene
+inventory container menu gui screen inventar menü
+chest storage backpack enderchest kiste truhe
+color colour farbe farben
+highlight glow outline mark hervorheben markieren
+map minimap karte
+player people others spieler
+party team teammate gruppe
+crosshair cursor reticle fadenkreuz
+mouse maus
+zoom fov vergrößern
+key keybind hotkey button bind keyboard taste tasten
+mob enemy monster creature gegner
+boss miniboss
+pet haustier
+fish fishing sea angeln fisch fischen
+garden farm farming crop garten ernte
+mining mine ore pickaxe drill bergbau erz
+tree log wood foraging axe baum holz
+count counter number amount total tracker zählen anzahl zähler
+fps performance ruckeln
+damage dmg splash schaden
+armor armour helmet rüstung helm
+weapon sword waffe schwert
+hand held holding swing hands animation
+fire flame burning burn feuer flammen
+fog blindness darkness nebel dunkel
+weather rain thunder lightning wetter regen
+lock protect prevent stop avoid sperren schützen verhindern
+opacity transparent transparency durchsichtig
+copy clipboard kopieren
+compact stack merge combine join together duplicate repeated spam zusammenfassen doppelt
+potion effect buff trank effekt
+scoreboard sidebar
+tab tablist
+nametag name names namen
+arrow pfeil pfeile
+ping latency tps
+solver solve solution answer lösung lösen antwort
+puzzle quiz trivia rätsel
+search find suchen finden
+sort order sortieren
+distance range near nearby far entfernung nähe
+coordinate coord location position where place spot waypoint koordinaten wo ort
+leap teleport warp etherwarp
+mana intelligence
+percent percentage prozent
+bait hook bobber köder
+bank purse konto
+missing forgot forget reminder vergessen fehlt
+full voll
+empty leer
+ready done finished complete fertig bereit
+bright brightness fullbright gamma light hell helligkeit
